@@ -1,161 +1,78 @@
-// Core math, deterministic random, noise and small DOM helpers.
-export const TAU = Math.PI * 2;
-export const DEG = Math.PI / 180;
-
-export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+// Shared maths, seeded random numbers and noise.
+export const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 export const lerp = (a, b, t) => a + (b - a) * t;
-export const invLerp = (a, b, v) => clamp((v - a) / (b - a), 0, 1);
-export const smoothstep = (a, b, x) => {
-  const t = clamp((x - a) / (b - a), 0, 1);
-  return t * t * (3 - 2 * t);
-};
-export const damp = (cur, target, lambda, dt) => lerp(cur, target, 1 - Math.exp(-lambda * dt));
-export const rand = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a));
-export const randInt = (a, b) => Math.floor(rand(a, b + 1));
-export const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-export const chance = (p) => Math.random() < p;
-export const sign = () => (Math.random() < 0.5 ? -1 : 1);
-export const dist2D = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
-export const angleDiff = (a, b) => {
-  let d = (b - a) % TAU;
-  if (d > Math.PI) d -= TAU;
-  if (d < -Math.PI) d += TAU;
-  return d;
-};
-export const angleLerp = (a, b, t) => a + angleDiff(a, b) * t;
-export const round = (v, step = 1) => Math.round(v / step) * step;
-export const fmt = (n) => Math.round(n).toLocaleString('en-US');
-export const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
-export const uid = (() => { let n = 0; return (p = 'id') => `${p}_${Date.now().toString(36)}_${(n++).toString(36)}_${Math.floor(Math.random() * 1e5).toString(36)}`; })();
+export const invLerp = (a, b, v) => clamp((v - a) / (b - a));
+export const smoothstep = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+export const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
+export const TAU = Math.PI * 2;
+export const wrapAngle = a => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; };
+export const dampAngle = (a, b, k, dt) => a + wrapAngle(b - a) * (1 - Math.exp(-k * dt));
+export const turnToward = (a, b, max) => a + clamp(wrapAngle(b - a), -max, max);
+export const dist2 = (ax, az, bx, bz) => { const x = ax - bx, z = az - bz; return x * x + z * z; };
+export const dist2D = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
-export function formatClock(hours) {
-  const h = ((hours % 24) + 24) % 24;
-  const hh = Math.floor(h);
-  const mm = Math.floor((h - hh) * 60);
-  return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
-}
-export function formatDuration(sec) {
-  sec = Math.max(0, Math.floor(sec));
-  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
-  if (h > 0) return `${h}h ${m}m`;
-  if (m > 0) return `${m}m ${s}s`;
-  return `${s}s`;
-}
-export function compassLetter(angleRad) {
-  // angle 0 = north (-Z), clockwise east (+X)
-  const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-  let a = ((angleRad % TAU) + TAU) % TAU;
-  return dirs[Math.round(a / (TAU / 8)) % 8];
-}
-
-export function mulberry32(seed) {
-  let a = seed >>> 0;
-  return function () {
-    a |= 0; a = (a + 0x6D2B79F5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 export class RNG {
-  constructor(seed = 1) { this.seed = typeof seed === 'string' ? hashString(seed) : seed >>> 0; this.next = mulberry32(this.seed); }
+  constructor(seed = 1) { this.s = (seed >>> 0) || 1; }
+  next() { let t = this.s += 0x6D2B79F5; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
   range(a, b) { return a + (b - a) * this.next(); }
   int(a, b) { return Math.floor(this.range(a, b + 1)); }
   pick(arr) { return arr[Math.floor(this.next() * arr.length)]; }
   chance(p) { return this.next() < p; }
-  sign() { return this.next() < 0.5 ? -1 : 1; }
-  shuffle(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(this.next() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+}
+export const rnd = (a = 0, b = 1) => a + (b - a) * Math.random();
+export const rndInt = (a, b) => Math.floor(rnd(a, b + 1));
+export const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+export const hash2 = (x, y, s = 0) => { let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 1274126177); h = Math.imul(h ^ h >>> 13, 1274126177); return (h ^ h >>> 16) >>> 0; };
+
+export function weightedPick(list, r = Math.random()) {
+  let sum = 0; for (const e of list) sum += e[1];
+  r *= sum; for (const e of list) { r -= e[1]; if (r <= 0) return e[0]; }
+  return list[list.length - 1][0];
 }
 
-export function hashString(str) {
-  let h = 2166136261 >>> 0;
-  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-  return h >>> 0;
-}
-export function hash2(x, y, seed = 0) {
-  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(seed | 0, 1442695041);
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-}
-export function hash3(x, y, z) {
-  return hash2(x * 31 + z * 17, y * 13 - z * 7, 91);
-}
-
-// 2D Simplex noise (Gustavson style), seeded permutation.
-export class SimplexNoise {
-  constructor(seed = 1337) {
-    const rnd = mulberry32(typeof seed === 'string' ? hashString(seed) : seed);
-    const p = new Uint8Array(256);
-    for (let i = 0; i < 256; i++) p[i] = i;
-    for (let i = 255; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = p[i]; p[i] = p[j]; p[j] = t; }
-    this.perm = new Uint8Array(512);
-    this.permMod8 = new Uint8Array(512);
-    for (let i = 0; i < 512; i++) { this.perm[i] = p[i & 255]; this.permMod8[i] = this.perm[i] & 7; }
-    this.grad = [[1, 1], [-1, 1], [1, -1], [-1, -1], [1, 0], [-1, 0], [0, 1], [0, -1]];
+export class Simplex {
+  constructor(seed = 1) {
+    const r = new RNG(seed), p = new Uint8Array(256); for (let i = 0; i < 256; i++) p[i] = i;
+    for (let i = 255; i > 0; i--) { const j = Math.floor(r.next() * (i + 1)); const t = p[i]; p[i] = p[j]; p[j] = t; }
+    this.perm = new Uint8Array(512); for (let i = 0; i < 512; i++) this.perm[i] = p[i & 255];
+    this.gx = new Float32Array(512); this.gz = new Float32Array(512);
+    for (let i = 0; i < 512; i++) { const a = this.perm[i] / 256 * TAU; this.gx[i] = Math.cos(a); this.gz[i] = Math.sin(a); }
   }
-  noise2D(xin, yin) {
-    const F2 = 0.3660254037844386, G2 = 0.21132486540518713;
-    const s = (xin + yin) * F2;
-    const i = Math.floor(xin + s), j = Math.floor(yin + s);
-    const t = (i + j) * G2;
-    const x0 = xin - (i - t), y0 = yin - (j - t);
-    let i1, j1;
-    if (x0 > y0) { i1 = 1; j1 = 0; } else { i1 = 0; j1 = 1; }
-    const x1 = x0 - i1 + G2, y1 = y0 - j1 + G2;
-    const x2 = x0 - 1 + 2 * G2, y2 = y0 - 1 + 2 * G2;
-    const ii = i & 255, jj = j & 255;
-    let n0 = 0, n1 = 0, n2 = 0;
-    let t0 = 0.5 - x0 * x0 - y0 * y0;
-    if (t0 > 0) { const g = this.grad[this.permMod8[ii + this.perm[jj]]]; t0 *= t0; n0 = t0 * t0 * (g[0] * x0 + g[1] * y0); }
-    let t1 = 0.5 - x1 * x1 - y1 * y1;
-    if (t1 > 0) { const g = this.grad[this.permMod8[ii + i1 + this.perm[jj + j1]]]; t1 *= t1; n1 = t1 * t1 * (g[0] * x1 + g[1] * y1); }
-    let t2 = 0.5 - x2 * x2 - y2 * y2;
-    if (t2 > 0) { const g = this.grad[this.permMod8[ii + 1 + this.perm[jj + 1]]]; t2 *= t2; n2 = t2 * t2 * (g[0] * x2 + g[1] * y2); }
-    return 70 * (n0 + n1 + n2);
+  // Gradient noise, -1..1
+  n2(x, y) {
+    const X = Math.floor(x), Y = Math.floor(y), fx = x - X, fy = y - Y, xi = X & 255, yi = Y & 255, P = this.perm, gx = this.gx, gz = this.gz;
+    const u = fx * fx * fx * (fx * (fx * 6 - 15) + 10), v = fy * fy * fy * (fy * (fy * 6 - 15) + 10);
+    const a = P[xi] + yi, b = P[xi + 1] + yi;
+    const n00 = gx[a] * fx + gz[a] * fy, n10 = gx[b] * (fx - 1) + gz[b] * fy;
+    const n01 = gx[a + 1] * fx + gz[a + 1] * (fy - 1), n11 = gx[b + 1] * (fx - 1) + gz[b + 1] * (fy - 1);
+    return ((n00 + (n10 - n00) * u) * (1 - v) + (n01 + (n11 - n01) * u) * v) * 1.5;
   }
-  fbm(x, y, oct = 4, lac = 2.0, gain = 0.5) {
-    let a = 1, f = 1, sum = 0, norm = 0;
-    for (let o = 0; o < oct; o++) { sum += a * this.noise2D(x * f, y * f); norm += a; a *= gain; f *= lac; }
-    return sum / norm;
+  n3(x, y, z) { // cheap pseudo-3D noise built from 2D slices
+    const zi = Math.floor(z), f = z - zi, w = f * f * (3 - 2 * f);
+    const a = this.n2(x + zi * 17.13, y + zi * 9.71), b = this.n2(x + (zi + 1) * 17.13, y + (zi + 1) * 9.71);
+    return a + (b - a) * w;
+  }
+  fbm(x, y, o = 4, lac = 2, g = .5) { let a = 1, s = 0, n = 0; for (let i = 0; i < o; i++) { s += a * this.n2(x, y); n += a; a *= g; x = x * lac + 13.7; y = y * lac - 7.3; } return s / n; }
+  ridged(x, y, o = 4) { let a = 1, s = 0, n = 0, prev = 1; for (let i = 0; i < o; i++) { let v = 1 - Math.abs(this.n2(x, y)); v *= v; s += a * v * prev; n += a; prev = v; a *= .5; x = x * 2.05 + 5.1; y = y * 2.05 + 3.7; } return s / n; }
+}
+
+export class Emitter {
+  constructor() { this.m = new Map(); }
+  on(e, f) { if (!this.m.has(e)) this.m.set(e, []); this.m.get(e).push(f); return () => { const a = this.m.get(e), i = a.indexOf(f); if (i >= 0) a.splice(i, 1); }; }
+  emit(e, ...a) { const l = this.m.get(e); if (l) for (const f of l.slice()) f(...a); }
+}
+
+// Uniform-grid spatial hash for static circular colliders.
+export class SpatialHash {
+  constructor(cell = 8) { this.c = cell; this.m = new Map(); }
+  key(x, z) { return (Math.floor(x / this.c) + 4096) * 16384 + Math.floor(z / this.c) + 4096; }
+  add(o) { const k = this.key(o.x, o.z); let a = this.m.get(k); if (!a) this.m.set(k, a = []); a.push(o); o._k = k; }
+  remove(o) { const a = this.m.get(o._k); if (!a) return; const i = a.indexOf(o); if (i >= 0) { a[i] = a[a.length - 1]; a.pop(); } if (!a.length) this.m.delete(o._k); }
+  query(x, z, r, out = []) {
+    out.length = 0; const c = this.c, x0 = Math.floor((x - r) / c), x1 = Math.floor((x + r) / c), z0 = Math.floor((z - r) / c), z1 = Math.floor((z + r) / c);
+    for (let i = x0; i <= x1; i++) for (let j = z0; j <= z1; j++) { const a = this.m.get((i + 4096) * 16384 + j + 4096); if (a) for (const o of a) out.push(o); }
+    return out;
   }
 }
-
-export function polylineDist(px, pz, pts) {
-  let best = 1e12;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const ax = pts[i][0], az = pts[i][1], bx = pts[i + 1][0], bz = pts[i + 1][1];
-    const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;
-    let t = l2 === 0 ? 0 : ((px - ax) * dx + (pz - az) * dz) / l2;
-    t = t < 0 ? 0 : t > 1 ? 1 : t;
-    const qx = ax + dx * t, qz = az + dz * t;
-    const d = Math.hypot(px - qx, pz - qz);
-    if (d < best) best = d;
-  }
-  return best;
-}
-
-export function projectToScreen(pos, camera, w, h) {
-  const v = pos.clone().project(camera);
-  return { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h, visible: v.z < 1 && v.z > -1 };
-}
-
-export function el(tag, cls, html) {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (html !== undefined) e.innerHTML = html;
-  return e;
-}
-export function $(sel, root = document) { return root.querySelector(sel); }
-export function $$(sel, root = document) { return [...root.querySelectorAll(sel)]; }
-
-export function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
-export function roman(n) {
-  const map = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
-  let out = ''; for (const [v, s] of map) while (n >= v) { out += s; n -= v; } return out;
-}
-export function deepClone(o) { return JSON.parse(JSON.stringify(o)); }
-export function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
-}
+export const fmt = n => n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1) + 'k' : String(Math.round(n));
+export const uid = () => Math.random().toString(36).slice(2, 10);

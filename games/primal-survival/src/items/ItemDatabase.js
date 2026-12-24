@@ -1,180 +1,42 @@
-// 138 hand-authored items. Everything is data-driven so UI, crafting and loot share one source of truth.
-const ITEMS = {};
-const add = (o) => { ITEMS[o.id] = o; return o; };
-
-// ---------------- Resources (30) ----------------
-const res = (id, name, tint, desc, icon = 'stone', extra = {}) => add({ id, name, cat: 'resource', icon, tint, desc, stack: 100, weight: 0.25, rarity: 'common', ...extra });
-res('fiber', 'Fiber', '#b8cf7a', 'Tough plant strands. The beginning of almost everything.', 'fiber', { weight: 0.08 });
-res('thatch', 'Thatch', '#d6b96a', 'Dry palm leaves and reeds, good for roofs and kindling.', 'thatch', { weight: 0.06 });
-res('wood', 'Wood', '#b5814a', 'Seasoned timber from the island forests.', 'wood', { weight: 0.5 });
-res('stone', 'Stone', '#a8adb0', 'Common rock, useful for tools and masonry.', 'stone', { weight: 0.6 });
-res('flint', 'Flint', '#6d7680', 'A sharp-edged stone for blades and sparks.', 'flint', { weight: 0.35 });
-res('hide', 'Hide', '#a8794f', 'Raw animal hide. Scrape and tan it for leather.', 'hide', { weight: 0.3 });
-res('pelt', 'Thick Pelt', '#d9c39a', 'Warm winter fur from the high peaks.', 'pelt', { weight: 0.35, rarity: 'uncommon' });
-res('chitin', 'Chitin', '#6d8f7a', 'Hard shell plates from armoured creatures.', 'chitin', { weight: 0.3, rarity: 'uncommon' });
-res('keratin', 'Keratin', '#e0cf9c', 'Horn and claw sheaths, strong and light.', 'horn', { weight: 0.25 });
-res('bone', 'Bone', '#e8e0c8', 'Sturdy bone, for tools, glue and fetishes.', 'bone', { weight: 0.3 });
-res('obsidian', 'Obsidian', '#5b4b86', 'Volcanic glass that fractures into wicked edges.', 'obsidian', { weight: 0.4, rarity: 'uncommon' });
-res('metal_ore', 'Metal Ore', '#b9916c', 'Rock veined with rich ferrous ore.', 'ore', { weight: 0.8 });
-res('metal_ingot', 'Metal Ingot', '#c7ced4', 'A refined ingot ready for the forge.', 'ingot', { weight: 0.5, rarity: 'uncommon' });
-res('crystal', 'Primal Crystal', '#7fe1e8', 'Luminous crystal that hums with stored energy.', 'crystal', { weight: 0.3, rarity: 'rare' });
-res('sulfur', 'Sulfur', '#e5c94a', 'Brimstone from the caldera. Burns with a blue flame.', 'sulfur', { weight: 0.4 });
-res('oil', 'Black Oil', '#3d3b44', 'Thick seep-oil, fuel for fire and preserving.', 'oil', { weight: 0.5 });
-res('coal', 'Coal', '#3b3f45', 'Dense charcoal that burns long and hot.', 'coal', { weight: 0.5 });
-res('sparkpowder', 'Sparkpowder', '#e9e2d0', 'A pinch ignites instantly. Handle with care.', 'powder', { weight: 0.1, stack: 200 });
-res('gunpowder', 'Gunpowder', '#55504a', 'The island\'s answer to thunder.', 'powder', { weight: 0.1, stack: 200, rarity: 'uncommon' });
-res('cementing_paste', 'Cementing Paste', '#d4cfc0', 'Chitin, stone and resin beaten into mortar.', 'paste', { weight: 0.3, rarity: 'uncommon' });
-res('clay', 'Clay', '#bd8a6b', 'Wet earth dug from riverbanks.', 'clay', { weight: 0.5 });
-res('sand', 'Sand', '#e3d2a1', 'Fine warm sand, for glass and grit.', 'sand', { weight: 0.4 });
-res('salt', 'Salt', '#f2efe6', 'Crystals scraped from tidal rocks.', 'salt', { weight: 0.15 });
-res('rare_mushroom', 'Glowcap Mushroom', '#8de3c2', 'A rare bioluminescent fungus with potent properties.', 'mushroom', { weight: 0.1, rarity: 'rare' });
-res('sunberry', 'Sunberry', '#ffc247', 'Sweet golden berries. Dodos adore them. Eat: +10 hunger, +4 thirst.', 'berry', { weight: 0.05, stack: 200, useKind: 'food', nutrition: { hunger: 10, thirst: 4, health: 1 }, cooldown: 0.8, handTame: 45 });
-res('azureberry', 'Azureberry', '#62aef2', 'Cool blue berries, juicy and hydrating. Eat: +5 hunger, +12 thirst.', 'berry', { weight: 0.05, stack: 200, useKind: 'food', nutrition: { hunger: 5, thirst: 12 }, cooldown: 0.8, handTame: 22 });
-res('narcoberry', 'Narcoberry', '#7766bf', 'Bitter purple berries. Increases torpor: use to keep knocked-out creatures asleep.', 'berry', { weight: 0.05, stack: 200, useKind: 'food', nutrition: { hunger: 3, torpor: 34 }, cooldown: 1.0, healTorporOnCreature: 28 });
-res('stimberry', 'Stimberry', '#e85b5b', 'Sharp red berries that banish drowsiness. -18 torpor, +8 stamina.', 'berry', { weight: 0.05, stack: 200, useKind: 'food', nutrition: { hunger: 3, torpor: -18, stamina: 8 }, cooldown: 1.0 });
-res('prime_hide', 'Prime Pelt', '#c99762', 'Supple, unblemished hide prized by crafters.', 'hide', { weight: 0.4, rarity: 'rare' });
-res('ancient_dust', 'Ancient Dust', '#b6e38a', 'Glowing residue left behind by relics of the old ones.', 'dust', { weight: 0.05, stack: 200, rarity: 'rare' });
-
-// ---------------- Food & Tonics (22) ----------------
-const food = (id, name, icon, tint, desc, nutrition, extra = {}) => add({ id, name, cat: 'food', icon, tint, desc, stack: 50, weight: 0.2, rarity: 'common', useKind: 'food', cooldown: 1.1, nutrition, ...extra });
-food('raw_meat', 'Raw Meat', 'meat', '#c96a6a', 'Fresh meat. Cook it to make it safe and filling.', { hunger: 12, health: -1 });
-food('cooked_meat', 'Cooked Meat', 'meat', '#b77a4a', 'Seared over a campfire. Restores a solid meal.', { hunger: 32, health: 4 });
-food('prime_meat', 'Prime Meat', 'meat', '#d8747d', 'Rich, tender cut from a prime creature.', { hunger: 18, health: 1 }, { rarity: 'uncommon' });
-food('cooked_prime_meat', 'Cooked Prime Meat', 'meat', '#c6844d', 'The best meal on the island. Restores plenty.', { hunger: 52, health: 12 }, { rarity: 'uncommon' });
-food('jerky', 'Dried Jerky', 'jerky', '#8d5a3c', 'Salted and smoked. Light, filling and long-lasting.', { hunger: 26, health: 3 }, { weight: 0.1 });
-food('raw_fish', 'Raw Fish', 'fish', '#7fb3c9', 'Slippery catch. Better cooked.', { hunger: 8, thirst: 4, health: -1 });
-food('cooked_fish', 'Cooked Fish', 'fish', '#d1a779', 'Flaky fish, a healthy meal.', { hunger: 24, thirst: 4, health: 5 });
-food('berry_jam', 'Berry Jam', 'jar', '#b04a72', 'Sunberries and azureberries reduced into a sweet spread.', { hunger: 28, thirst: 16, stamina: 15 }, { rarity: 'uncommon' });
-food('mushroom_stew', 'Mushroom Stew', 'stew', '#cfa26a', 'Hearty glowcap stew. Warms the bones.', { hunger: 44, thirst: 12, health: 15, temp: 8 }, { rarity: 'uncommon' });
-food('salt_ration', 'Salted Ration', 'ration', '#d7b46f', 'Compact travel food wrapped in leaves.', { hunger: 30, thirst: -4 });
-food('energy_bar', 'Energy Bar', 'bar', '#cfa95a', 'Dense seeds, berries and fat. Quick stamina.', { hunger: 20, stamina: 35 });
-food('med_brew', 'Healing Brew', 'brew', '#e0514f', 'A bitter red tonic that closes wounds quickly.', { health: 45 }, { rarity: 'uncommon', useKind: 'tonic' });
-food('stamina_tonic', 'Stamina Tonic', 'brew', '#e7c14a', 'Bracing yellow tonic. Restores 65 stamina.', { stamina: 65 }, { rarity: 'uncommon', useKind: 'tonic' });
-food('oxygen_tonic', 'Oxygen Tonic', 'brew', '#59b6e0', 'Fizzing blue draught that lets you hold your breath far longer.', { oxygen: 80 }, { rarity: 'uncommon', useKind: 'tonic' });
-food('antidote', 'Antidote', 'brew', '#83c96a', 'Neutralises venom and clears poison.', { cure: ['poison'], health: 8 }, { rarity: 'uncommon', useKind: 'tonic' });
-food('tonic_torpor', 'Torpor Tonic', 'brew', '#8f7ad6', 'Sharp stimulant that clears torpor.', { torpor: -55, stamina: 10 }, { rarity: 'uncommon', useKind: 'tonic' });
-food('warming_broth', 'Warming Broth', 'stew', '#e09a54', 'Spiced bone broth. Raises body temperature.', { hunger: 16, temp: 22 }, { useKind: 'food' });
-food('cooling_sherbet', 'Cooling Sherbet', 'sherbet', '#9edbe8', 'Iced azureberry sherbet. Lowers body temperature.', { thirst: 22, temp: -22 }, { useKind: 'food' });
-food('soothing_salve', 'Soothing Salve', 'salve', '#9fc97a', 'Herbal balm that stops bleeding and mends burns.', { health: 20, cure: ['bleed', 'burn'] }, { rarity: 'uncommon', useKind: 'tonic' });
-food('honey_cake', 'Honey Cake', 'cake', '#e4b55c', 'A rare treat. Restores hunger, health and mood.', { hunger: 48, health: 20, stamina: 25 }, { rarity: 'rare' });
-food('feast_platter', 'Explorer\'s Feast', 'platter', '#d79a5e', 'A full meal that restores almost everything.', { hunger: 80, thirst: 30, health: 35, stamina: 40, temp: 10 }, { rarity: 'rare', weight: 0.6 });
-food('trail_mix', 'Trail Mix', 'bar', '#c9975c', 'Nuts, dried berries and jerky. Restores a little of everything.', { hunger: 22, thirst: 6, stamina: 18, health: 5 });
-
-// ---------------- Tools & Weapons (25) ----------------
-const tool = (id, name, icon, tint, desc, extra) => add({ id, name, icon, tint, desc, stack: 1, weight: 1, rarity: 'common', cat: 'tool', ...extra });
-const weapon = (id, name, icon, tint, desc, weaponStats, extra = {}) => add({ id, name, cat: 'weapon', icon, tint, desc, stack: 1, weight: 1.5, rarity: 'common', useKind: 'weapon', weapon: weaponStats, ...extra });
-
-weapon('spear', 'Stone Spear', 'spear', '#b99a6a', 'A long reach and a flint point. Good for keeping teeth at bay.', { kind: 'melee', damage: 26, range: 3.5, cooldown: 0.78, durability: 140, sneakMult: 1.8 }, { weight: 2.0 });
-weapon('club', 'Wooden Club', 'club', '#a97a4a', 'Heavy and blunt. Builds torpor quickly and knocks creatures out.', { kind: 'melee', damage: 16, torpor: 22, range: 2.7, cooldown: 0.65, durability: 160, sneakMult: 2.2 }, { weight: 2.2 });
-weapon('sword', 'Iron Sword', 'sword', '#d3d9de', 'Forged for the expedition. Fast, sharp and reliable.', { kind: 'melee', damage: 42, range: 3.05, cooldown: 0.6, durability: 300, sneakMult: 1.8 }, { rarity: 'uncommon', weight: 2.0 });
-weapon('pike', 'Iron Pike', 'pike', '#c3c8cb', 'A long anti-predator pike. Strikes from safety.', { kind: 'melee', damage: 34, range: 4.5, cooldown: 0.95, durability: 260, sneakMult: 1.6 }, { rarity: 'uncommon', weight: 3.0 });
-weapon('slingshot', 'Slingshot', 'slingshot', '#b08556', 'Fires stones that deal little damage but plenty of torpor. Start here for taming.', { kind: 'ranged', damage: 5, torpor: 20, range: 46, cooldown: 0.85, durability: 120, ammo: ['stone_ammo'], spread: 0.03, aimZoom: 1.25, projectile: 'stone' }, { weight: 0.8 });
-weapon('bow', 'Hunting Bow', 'bow', '#c49a62', 'A silent, accurate bow. Switch arrows with X.', { kind: 'ranged', damage: 24, range: 86, cooldown: 1.0, durability: 180, ammo: ['arrow_stone', 'arrow_tranq', 'arrow_fire'], spread: 0.016, aimZoom: 1.55, projectile: 'arrow' }, { rarity: 'uncommon', weight: 1.2 });
-weapon('crossbow', 'Crossbow', 'crossbow', '#9e7a52', 'Slow to cock, devastating at range. Fires bolts and flares.', { kind: 'ranged', damage: 44, range: 105, cooldown: 1.65, durability: 240, ammo: ['bolt_stone', 'bolt_tranq', 'flare'], spread: 0.008, aimZoom: 1.8, projectile: 'bolt' }, { rarity: 'rare', weight: 2.8 });
-weapon('rifle', 'Expedition Rifle', 'rifle', '#8c7d6a', 'A thunderous single-shot rifle. Headshots are lethal.', { kind: 'ranged', damage: 108, range: 190, cooldown: 1.45, durability: 300, ammo: ['rifle_round', 'rifle_tranq'], spread: 0.0035, aimZoom: 2.2, projectile: 'bullet', loud: true }, { rarity: 'epic', weight: 3.5 });
-
-tool('stone_pickaxe', 'Stone Pickaxe', 'pickaxe', '#9ba1a5', 'Chips stone and ore from the island\'s bones.', { rarity: 'common', weight: 1.8, durability: 100, useKind: 'weapon', weapon: { kind: 'melee', damage: 12, range: 2.8, cooldown: 0.55, durability: 100, tool: 'pickaxe', gather: { rock: 2.2, metal_ore: 2.0, crystal: 2.0, sulfur: 2.0, obsidian: 2.0, coal: 1.6, salt: 1.6, sand: 1.4, clay: 1.4, ancient_dust: 1.2 } } });
-tool('stone_hatchet', 'Stone Hatchet', 'hatchet', '#a39584', 'Fells saplings and splits palms for wood and thatch.', { weight: 1.6, durability: 100, useKind: 'weapon', weapon: { kind: 'melee', damage: 14, range: 2.8, cooldown: 0.58, durability: 100, tool: 'hatchet', gather: { wood: 2.2, thatch: 1.6, fiber: 1.2 } } });
-tool('metal_pickaxe', 'Iron Pickaxe', 'pickaxe', '#d2d9de', 'Bites deep into volcanic rock and crystal.', { rarity: 'uncommon', weight: 2.2, durability: 260, useKind: 'weapon', weapon: { kind: 'melee', damage: 21, range: 2.9, cooldown: 0.5, durability: 260, tool: 'pickaxe', gather: { rock: 3.4, metal_ore: 3.2, crystal: 3.2, sulfur: 3.0, obsidian: 3.2, coal: 2.6, salt: 2.4, sand: 2.2, clay: 2.2, ancient_dust: 2.0 } } });
-tool('metal_hatchet', 'Iron Hatchet', 'hatchet', '#c6d0d8', 'Fells the tallest redwood in a few swings.', { rarity: 'uncommon', weight: 2.0, durability: 260, useKind: 'weapon', weapon: { kind: 'melee', damage: 25, range: 2.9, cooldown: 0.52, durability: 260, tool: 'hatchet', gather: { wood: 3.4, thatch: 2.4, fiber: 1.8 } } });
-tool('torch', 'Torch', 'torch', '#ffb04a', 'A burning brand that lights the dark and keeps the cold at bay.', { weight: 0.8, durability: 220, useKind: 'weapon', light: true, weapon: { kind: 'melee', damage: 9, fire: true, range: 2.5, cooldown: 0.6, durability: 220, tool: 'torch', gather: {} } });
-tool('spyglass', 'Spyglass', 'spyglass', '#b08c5e', 'Far-seeing brass tube. Hold right mouse to zoom.', { weight: 0.6, useKind: 'tool', toolType: 'spyglass' });
-tool('compass', 'Brass Compass', 'compass', '#d4ad62', 'A needle that always finds north. (Passive: clearer compass)', { weight: 0.3, useKind: 'tool', toolType: 'compass' });
-tool('waterskin', 'Waterskin', 'waterskin', '#9a6f4c', 'A skin of fresh water. Drink to restore 38 thirst.', { weight: 0.5, useKind: 'food', cooldown: 1.2, nutrition: { thirst: 38 }, stack: 10 });
-tool('canteen', 'Iron Canteen', 'canteen', '#9aa4ab', 'Keeps water cool and clean. Restores 70 thirst.', { rarity: 'uncommon', weight: 0.6, useKind: 'food', cooldown: 1.2, nutrition: { thirst: 70 }, stack: 10 });
-tool('bola', 'Bola', 'bola', '#b7986c', 'Three weighted cords. Left click to throw and root a creature for 6 seconds.', { weight: 1.2, stack: 5, useKind: 'throwable', weapon: { kind: 'thrown', range: 26, cooldown: 1.8, root: 6, durability: 1 }, rarity: 'uncommon' });
-tool('shield', 'Wooden Shield', 'shield', '#b28856', 'Straps to your offhand. Adds 8 armour and steadies your guard.', { weight: 2.5, durability: 200, equipSlot: 'offhand', armor: 8, rarity: 'uncommon' });
-tool('fishing_rod', 'Fishing Rod', 'rod', '#bf9a62', 'Cast into calm water with left click to catch fish. Patience required.', { weight: 0.8, durability: 80, useKind: 'tool', toolType: 'fishing_rod' });
-tool('climbing_pick', 'Climbing Pick', 'climbpick', '#a8b0b6', 'Makes steep climbing faster and cheaper on stamina. (Hold while equipped)', { rarity: 'uncommon', weight: 1.4, durability: 140, useKind: 'tool', toolType: 'climbing_pick' });
-tool('lantern', 'Storm Lantern', 'lantern', '#ffd27a', 'A warm, windproof light. Keep it in your hotbar to see at night.', { rarity: 'uncommon', weight: 1.1, useKind: 'tool', toolType: 'lantern', light: true });
-tool('repair_hammer', 'Repair Hammer', 'hammer', '#9fa6ac', 'Tap structures with left click to restore their health.', { weight: 1.8, durability: 180, useKind: 'tool', toolType: 'repair_hammer' });
-tool('tracking_whistle', 'Tracking Whistle', 'whistle', '#d8c08a', 'Left click to call all nearby tamed creatures to your side.', { weight: 0.2, useKind: 'tool', toolType: 'tracking_whistle' });
-tool('camp_kit', 'Field Camp Kit', 'kit', '#c7a76a', 'A small bundle of rations, salve and dry socks. Use for a quick pick-me-up.', { rarity: 'uncommon', weight: 1.0, useKind: 'food', cooldown: 2.0, nutrition: { hunger: 25, thirst: 25, health: 20, temp: 8 } });
-
-// ---------------- Ammo (9) ----------------
-const ammo = (id, name, tint, desc, extra) => add({ id, name, cat: 'ammo', icon: 'arrow', tint, desc, stack: 200, weight: 0.03, rarity: 'common', ammoType: 'arrow', ...extra });
-ammo('stone_ammo', 'Sling Stones', '#a9adb0', 'Smooth pebbles for a slingshot. Low damage, solid torpor.', { ammoType: 'stone', damage: 0, torpor: 0, icon: 'stone' });
-ammo('arrow_stone', 'Stone Arrow', '#b9a488', 'Flint-tipped arrow. Standard hunting ammunition.', { ammoType: 'arrow', damage: 0, torpor: 0 });
-ammo('arrow_tranq', 'Tranq Arrow', '#8e7ad8', 'Coated in sedative. Deals little damage but fills torpor.', { ammoType: 'arrow', damage: -14, torpor: 40, rarity: 'uncommon' });
-ammo('arrow_fire', 'Fire Arrow', '#ff8c3a', 'Burning pitch arrow. Sets targets alight.', { ammoType: 'arrow', damage: 8, torpor: 0, fire: true, rarity: 'uncommon' });
-ammo('bolt_stone', 'Iron Bolt', '#b8c0c7', 'Heavy crossbow bolt with an iron head.', { ammoType: 'bolt', damage: 10, torpor: 0, icon: 'bolt', rarity: 'uncommon' });
-ammo('bolt_tranq', 'Tranq Bolt', '#927bdc', 'Powerful sedative bolt for the crossbow.', { ammoType: 'bolt', damage: -18, torpor: 70, icon: 'bolt', rarity: 'rare' });
-ammo('rifle_round', 'Rifle Round', '#d8b25c', 'High-velocity brass cartridge.', { ammoType: 'rifle', damage: 0, torpor: 0, icon: 'bullet', rarity: 'rare' });
-ammo('rifle_tranq', 'Tranq Cartridge', '#9a82e2', 'Rifle cartridge tipped with a concentrated sedative payload.', { ammoType: 'rifle', damage: -60, torpor: 110, icon: 'bullet', rarity: 'epic' });
-ammo('flare', 'Signal Flare', '#ff6d4a', 'Burns bright red and frightens creatures. Fired from a crossbow.', { ammoType: 'flare', damage: 4, torpor: 0, fire: true, icon: 'flare', rarity: 'uncommon' });
-
-// ---------------- Armor (25) ----------------
-const ARMOR_TIERS = [
-  { key: 'hide', name: 'Hide', mat: '#a97b50', rarity: 'common', armor: { helm: 15, chest: 30, legs: 20, gloves: 10, boots: 12 }, dur: 110, cold: 0, desc: 'Stitched hides. Better than bare skin.' },
-  { key: 'fur', name: 'Fur', mat: '#d6c29a', rarity: 'uncommon', armor: { helm: 25, chest: 45, legs: 30, gloves: 15, boots: 18 }, dur: 150, cold: 0.08, desc: 'Thick pelts that keep the mountain wind out.' },
-  { key: 'chitin', name: 'Chitin', mat: '#6f9783', rarity: 'uncommon', armor: { helm: 40, chest: 70, legs: 50, gloves: 25, boots: 28 }, dur: 210, cold: 0.02, desc: 'Layered carapace plates. Light and tough.' },
-  { key: 'iron', name: 'Iron', mat: '#c3ccd3', rarity: 'rare', armor: { helm: 60, chest: 100, legs: 75, gloves: 35, boots: 40 }, dur: 320, cold: 0, desc: 'Hammered iron plate for the serious explorer.' },
-  { key: 'obsidian', name: 'Obsidian', mat: '#7560a8', rarity: 'epic', armor: { helm: 85, chest: 140, legs: 105, gloves: 50, boots: 55 }, dur: 420, cold: 0.03, desc: 'Volcanic glass alloy. The island\'s finest protection.', heat: 0.06 },
-];
-const ARMOR_SLOTS = [
-  { key: 'helm', name: 'Helm', icon: 'helm', weight: 0.8 },
-  { key: 'chest', name: 'Cuirass', icon: 'chest', weight: 2.2 },
-  { key: 'legs', name: 'Greaves', icon: 'legs', weight: 1.6 },
-  { key: 'gloves', name: 'Gauntlets', icon: 'gloves', weight: 0.6 },
-  { key: 'boots', name: 'Boots', icon: 'boots', weight: 0.9 },
-];
-for (const t of ARMOR_TIERS) {
-  for (const s of ARMOR_SLOTS) {
-    add({
-      id: `${t.key}_${s.key}`, name: `${t.name} ${s.name}`, cat: 'armor', icon: s.icon, tint: t.mat,
-      desc: `${t.desc} Armour +${t.armor[s.key]}${t.cold ? `, Cold resist +${Math.round(t.cold * 100)}%` : ''}.`,
-      stack: 1, weight: s.weight, rarity: t.rarity, equipSlot: s.key, armor: t.armor[s.key], durability: t.dur, coldResist: t.cold || 0, heatResist: t.heat || 0, tier: t.key,
-    });
-  }
-}
-
-// ---------------- Saddles (7) ----------------
-const saddle = (id, name, icon, tint, desc, extra) => add({ id, name, cat: 'saddle', icon, tint, desc, stack: 1, weight: 4, rarity: 'uncommon', useKind: 'saddle', ...extra });
-saddle('hide_saddle', 'Hide Saddle', 'saddle', '#a97b50', 'Simple riding saddle for small and medium land creatures.', { fits: ['land'], weight: 3 });
-saddle('reinforced_saddle', 'Reinforced Saddle', 'saddle', '#c4a36a', 'Padded, buckled saddle. Fits all standard land creatures.', { fits: ['land', 'land_large'], rarity: 'uncommon' });
-saddle('aerial_saddle', 'Aerial Saddle', 'saddle', '#8fbfd9', 'Lightweight harness with safety straps for flying mounts.', { fits: ['air'], rarity: 'rare' });
-saddle('aquatic_saddle', 'Aquatic Saddle', 'saddle', '#5fb0c9', 'Streamlined saddle with grip straps for ocean mounts.', { fits: ['water'], rarity: 'rare' });
-saddle('war_saddle', 'War Saddle', 'saddle', '#c56a4e', 'Armoured saddle that adds +15% mounted damage.', { fits: ['land', 'land_large'], rarity: 'rare', war: true });
-saddle('cargo_saddle', 'Cargo Saddle', 'saddle', '#b8975c', 'Framed saddle with extra pack space (+25 carry slots).', { fits: ['land', 'land_large'], rarity: 'rare', cargo: true });
-saddle('titan_saddle', 'Titan Saddle', 'saddle', '#8a6fc0', 'Massive platform saddle required for giant land creatures.', { fits: ['land_giant'], rarity: 'epic' });
-
-// ---------------- Eggs, Relics & Trophies (20) ----------------
-const egg = (id, name, species, tint, rarity = 'rare') => add({ id, name, cat: 'egg', icon: 'egg', tint, desc: `A ${name.toLowerCase()} with a warm, faintly moving shell.`, stack: 1, weight: 1.2, rarity, eggSpecies: species, useKind: 'egg' });
-egg('dodo_egg', 'Dodo Egg', 'dodo', '#e8d8b0', 'uncommon');
-egg('parasaur_egg', 'Parasaur Egg', 'parasaur', '#9fc188', 'uncommon');
-egg('raptor_egg', 'Raptor Egg', 'raptor', '#b9855a', 'rare');
-egg('trike_egg', 'Triceratops Egg', 'triceratops', '#c48c5e', 'rare');
-egg('stego_egg', 'Stegosaurus Egg', 'stegosaurus', '#8aa77a', 'rare');
-egg('ptera_egg', 'Pteranodon Egg', 'pteranodon', '#c9b59a', 'rare');
-egg('carno_egg', 'Carnotaurus Egg', 'carnotaurus', '#b96b5c', 'rare');
-egg('rex_egg', 'Tyrannosaurus Egg', 'tyrannosaurus', '#a8795e', 'epic');
-
-const relic = (id, name, tint, desc, index, rarity = 'epic') => add({ id, name, cat: 'relic', icon: 'relic', tint, desc, stack: 1, weight: 2.5, rarity, useKind: 'relic', relicIndex: index });
-relic('relic_tide', 'Relic of Tides', '#5fc3df', 'A wave-carved stone that still drips brine. One of five keys to the Ashcrown Gate.', 0);
-relic('relic_ember', 'Relic of Embers', '#ff8547', 'A warm coal-like idol that pulses like a heartbeat. One of five keys to the Ashcrown Gate.', 1);
-relic('relic_frost', 'Relic of Frost', '#a9dcf2', 'Cold enough to sting. One of five keys to the Ashcrown Gate.', 2, 'epic');
-relic('relic_verdant', 'Relic of Verdance', '#8ed17b', 'A moss-grown idol that smells of rain. One of five keys to the Ashcrown Gate.', 3);
-relic('relic_void', 'Relic of the Void', '#b08be6', 'Light seems to fall into it. One of five keys to the Ashcrown Gate.', 4, 'legendary');
-
-const trophy = (id, name, icon, tint, desc, extra = {}) => add({ id, name, cat: 'trophy', icon, tint, desc, stack: 1, weight: 0.8, rarity: 'rare', ...extra });
-trophy('alpha_claw', 'Alpha Claw', 'claw', '#d8c6a0', 'A trophy claw from a mighty predator.', { rarity: 'rare' });
-trophy('alpha_fang', 'Alpha Fang', 'fang', '#eee4c8', 'A curved fang the length of a forearm.', { rarity: 'epic' });
-trophy('alpha_horn', 'Alpha Horn', 'horn', '#e0cf9c', 'A crown-like horn from a herd guardian.', { rarity: 'rare' });
-trophy('boss_heart', 'Heart of Ashcrown', 'heart', '#ff7a45', 'Still warm. Proof that the tyrant of the caldera has fallen.', { rarity: 'legendary' });
-trophy('ancient_key', 'Ancient Key', 'key', '#c9b26a', 'An obsidian-and-brass key found in a hidden cave vault.', { rarity: 'rare' });
-trophy('cave_map', 'Cave Survey Map', 'map', '#cdb88e', 'Charcoal rubbings showing all five cave entrances.', { rarity: 'uncommon', useKind: 'map' });
-trophy('primal_sigil', 'Primal Sigil', 'sigil', '#8fd1b0', 'A resonant sigil left by the first survivors. Unlocks an extra insight point.', { rarity: 'rare', useKind: 'sigil' });
-
-export const ITEM_LIST = Object.values(ITEMS);
-export const ITEM_COUNT = ITEM_LIST.length;
-export const ITEMS_BY_ID = ITEMS;
-export function getItem(id) { return ITEMS[id] || null; }
-export function itemName(id) { const it = ITEMS[id]; return it ? it.name : id; }
-export function isStackable(item) { return !!item && (item.stack || 1) > 1; }
-export function itemRarityClass(item) { return `rarity-${item?.rarity || 'common'}`; }
-
-export const RARITY_COLORS = { common: '#b8c2b2', uncommon: '#7fcf9a', rare: '#66b8e8', epic: '#c08bf0', legendary: '#ffc247' };
-export const CATEGORY_LABELS = { resource: 'Resources', food: 'Food & Tonics', tool: 'Tools', weapon: 'Weapons', ammo: 'Ammunition', armor: 'Armour', saddle: 'Saddles', egg: 'Eggs', relic: 'Relics', trophy: 'Trophies' };
-
-// Sanity check in development.
-if (ITEM_COUNT !== 138) console.warn(`[ItemDatabase] expected 138 items, found ${ITEM_COUNT}`);
+// cat: resource | food | consumable | tool | weapon | ammo | armor | structure | saddle | special
+// feed = who eats it (herb/meat/any). food/water/heal/sta = effect on the player when consumed.
+const I = {}; const add = (cat, list) => { for (const id in list) I[id] = { id, cat, stack: 100, weight: .1, ...list[id] }; };
+add('resource', {
+  wood: { name: 'Wood', weight: .4, m: ['log', '#8a6b45'], desc: 'Split logs. The backbone of every shelter.' }, stone: { name: 'Stone', weight: .45, m: ['rock', '#9a938a'], desc: 'Heavy, dependable, everywhere.' }, thatch: { name: 'Thatch', stack: 200, weight: .02, m: ['bundle', '#c0a050'], desc: 'Bark strips and dry leaves.' }, fiber: { name: 'Fiber', stack: 300, weight: .01, m: ['bundle', '#8aa050'], desc: 'Plant fibre for cord and cloth.' }, flint: { name: 'Flint', weight: .05, m: ['shard', '#565a66'], desc: 'Takes and keeps an edge.' },
+  metal_ore: { name: 'Metal Ore', weight: .9, m: ['ore', '#b07a4a'], desc: 'Smelt in a Refining Forge.' }, metal_ingot: { name: 'Metal Ingot', weight: .8, m: ['ingot', '#b8c0c6'], desc: 'Refined metal, ready for the smithy.' }, crystal: { name: 'Crystal', weight: .2, m: ['crystal', '#9adcf0'], desc: 'Clear mountain quartz.' }, obsidian: { name: 'Obsidian', weight: .25, m: ['shard', '#2a2236'], desc: 'Volcanic glass with an edge finer than steel.' }, charcoal: { name: 'Charcoal', weight: .1, m: ['rock', '#26221f'], desc: 'Burn wood in a campfire or forge to make it.' },
+  hide: { name: 'Hide', weight: .05, m: ['hide', '#8c6844'], desc: 'Tough skin from fallen creatures.' }, pelt: { name: 'Pelt', weight: .06, m: ['hide', '#d0c4b0'], desc: 'Thick fur from cold-weather beasts.' }, keratin: { name: 'Keratin', weight: .05, m: ['horn', '#c8b48a'], desc: 'Horn, spike and plate.' }, chitin: { name: 'Chitin', weight: .05, m: ['plate', '#6a4a3a'], desc: 'Shell from armoured and aquatic creatures.' }, bone: { name: 'Bone', weight: .2, m: ['bone', '#e0d8c0'], desc: 'Good for clubs and cooking pots.' }, feather: { name: 'Feather', stack: 200, weight: .01, m: ['feather', '#a89a88'], desc: 'Fletching for straighter arrows.' },
+  oil: { name: 'Oil', weight: .4, m: ['jar', '#17141a'], desc: 'Seeps from the seabed. Burns long and hot.' }, pearl: { name: 'Black Pearl', weight: .02, m: ['pearl', '#50465a'], desc: 'From deep-water clams.' }, resin: { name: 'Binding Resin', weight: .06, m: ['jar', '#c87a28'], desc: 'Chitin or keratin ground with stone. Sets like rock.' }, black_powder: { name: 'Black Powder', weight: .05, m: ['pile', '#2c2a2c'], desc: 'Charcoal, flint and patience.' }, plant_seed: { name: 'Plant Seeds', weight: .01, m: ['seeds', '#a88a4a'], feed: 'herb', foodValue: 2, desc: 'Plant them in a Crop Plot.' }
+});
+add('food', {
+  sunberry: { name: 'Sunberries', weight: .02, m: ['berries', '#e8a02c'], feed: 'herb', foodValue: 8, eat: { food: 3, water: 3 }, desc: 'Sweet and watery. Every herbivore loves them.' }, emberberry: { name: 'Emberberries', weight: .02, m: ['berries', '#d23a30'], feed: 'herb', foodValue: 8, eat: { food: 2.5, water: 1, sta: 12, warm: 20 }, desc: 'Peppery. Restores stamina and warms you.' }, duskberry: { name: 'Duskberries', weight: .02, m: ['berries', '#4a3a88'], feed: 'herb', foodValue: 6, eat: { food: 1.5, torpor: 9 }, desc: 'Makes the world go soft and dark. Keeps knocked-out creatures under.' }, mushroom: { name: 'Mushrooms', weight: .03, m: ['shroom', '#a8603a'], feed: 'herb', foodValue: 10, eat: { food: 6 }, desc: 'Earthy and filling.' }, rare_mushroom: { name: 'Glowcap', weight: .03, m: ['shroom', '#4ab8a0'], feed: 'herb', foodValue: 14, eat: { food: 4, heal: 6, torpor: 4 }, desc: 'A rare luminous mushroom with strong medicinal properties.' },
+  raw_meat: { name: 'Raw Meat', stack: 40, weight: .12, m: ['meat', '#b8403c'], feed: 'meat', foodValue: 18, eat: { food: 7, heal: -4 }, cook: 'cooked_meat', desc: 'Cook it. Really.' }, cooked_meat: { name: 'Cooked Meat', stack: 40, weight: .1, m: ['meat', '#7a4426'], feed: 'meat', foodValue: 16, eat: { food: 20, heal: 4 }, desc: 'Charred outside, safe inside.' }, prime_meat: { name: 'Raw Prime Meat', stack: 10, weight: .2, m: ['meat', '#d84a58'], feed: 'meat', foodValue: 45, eat: { food: 12, heal: -4 }, cook: 'cooked_prime', spoil: 900, desc: 'The best cut from the largest beasts. Spoils quickly; big carnivores go mad for it.' }, cooked_prime: { name: 'Prime Roast', stack: 20, weight: .18, m: ['meat', '#8a4a20'], feed: 'meat', foodValue: 40, eat: { food: 45, heal: 14 }, desc: 'Worth the danger.' }, raw_fish: { name: 'Raw Fish', stack: 40, weight: .1, m: ['fish', '#8aa8b8'], feed: 'meat', foodValue: 16, eat: { food: 6, heal: -2 }, cook: 'cooked_fish', desc: 'Favoured by water hunters and fliers.' }, cooked_fish: { name: 'Grilled Fish', stack: 40, weight: .08, m: ['fish', '#a87a48'], feed: 'meat', foodValue: 15, eat: { food: 16, water: 2, heal: 4 }, desc: 'Flaky and hot.' },
+  egg: { name: 'Egg', stack: 20, weight: .2, m: ['egg', '#e8dcc0'], feed: 'meat', foodValue: 14, eat: { food: 9 }, cook: 'cooked_egg', desc: 'Unfertilised. A cooking ingredient.' }, cooked_egg: { name: 'Boiled Egg', stack: 20, weight: .18, m: ['egg', '#c89a68'], feed: 'any', foodValue: 14, eat: { food: 18, heal: 3 }, desc: 'Simple and good.' }, stew: { name: "Survivor's Stew", stack: 10, weight: .3, m: ['bowl', '#9a5a2a'], feed: 'any', foodValue: 40, eat: { food: 55, water: 15, heal: 20, warm: 90 }, desc: 'A hot meal that keeps you warm for a while.' }, savory_ration: { name: 'Savory Ration', stack: 20, weight: .15, m: ['ration', '#c89440'], feed: 'any', foodValue: 60, eat: { food: 25 }, desc: 'Egg, meat and glowcap pressed into a cake. Almost any creature will take it, and take you with it.' }
+});
+add('consumable', {
+  waterskin: { name: 'Waterskin', stack: 1, weight: .6, m: ['skin', '#8a5a38'], charges: 5, drink: 24, desc: 'Refill at any lake or river, or leave it out in the rain. Use to drink.' }, healing_salve: { name: 'Healing Salve', stack: 20, weight: .1, m: ['jar', '#68a860'], eat: { heal: 38 }, desc: 'Glowcap and sunberry poultice. Heals over a few seconds.' }, sedative_tonic: { name: 'Sedative Tonic', stack: 40, weight: .1, m: ['vial', '#6a48b8'], eat: { torpor: 38 }, desc: 'Keeps a large creature unconscious. Do not taste.' }, vigor_tonic: { name: 'Vigor Tonic', stack: 40, weight: .1, m: ['vial', '#e0602c'], eat: { sta: 80, torpor: -40, water: -6 }, desc: 'Restores stamina and clears the head.' }, fertile_egg: { name: 'Fertilised Egg', stack: 1, weight: 2, m: ['egg', '#d8b888'], place: 'egg', desc: 'Set it down somewhere at the right temperature and keep it safe.' }
+});
+const tool = (name, m, o) => ({ name, m, stack: 1, weight: 1.5, ...o });
+add('tool', {
+  stone_pick: tool('Stone Pickaxe', ['pick', '#9a938a'], { tool: 'pick', power: 1, dmg: 9, dur: 90, speed: .62, reach: 2.6, desc: 'Breaks rock for stone and ore. On a carcass it yields more meat.' }), stone_hatchet: tool('Stone Hatchet', ['hatchet', '#9a938a'], { tool: 'hatchet', power: 1, dmg: 11, dur: 90, speed: .6, reach: 2.6, desc: 'Fells trees for wood. On a carcass it yields more hide.' }), metal_pick: tool('Metal Pickaxe', ['pick', '#c0c8d0'], { tool: 'pick', power: 2, dmg: 18, dur: 260, speed: .55, reach: 2.7, weight: 3, desc: 'Twice the yield of stone.' }), metal_hatchet: tool('Metal Hatchet', ['hatchet', '#c0c8d0'], { tool: 'hatchet', power: 2, dmg: 22, dur: 260, speed: .52, reach: 2.7, weight: 3, desc: 'Twice the yield of stone.' }),
+  torch: tool('Torch', ['torch', '#8a6b45'], { tool: 'torch', dmg: 8, dur: 420, speed: .6, reach: 2.3, light: true, weight: .5, desc: 'Light and a little warmth. Burns down slowly while held.' }), climb_claws: tool('Climbing Claws', ['claws', '#c0c8d0'], { weight: 2, passive: true, desc: 'Carry them to climb cliffs with half the effort.' })
+});
+add('weapon', {
+  spear: tool('Spear', ['spear', '#8a8d98'], { melee: true, dmg: 21, dur: 70, speed: .7, reach: 3.6, tool: 'blade', desc: 'Keeps teeth at arm\'s length.' }), club: tool('Bone Club', ['club', '#d8cca8'], { melee: true, dmg: 7, torpor: 17, dur: 90, speed: .72, reach: 2.6, desc: 'Knocks small creatures out without much harm.' }), sword: tool('Sword', ['sword', '#ccd4da'], { melee: true, dmg: 52, dur: 240, speed: .5, reach: 2.9, tool: 'blade', weight: 4, desc: 'Fast, sharp and expensive.' }), pike: tool('Metal Pike', ['spear', '#d0d8de'], { melee: true, dmg: 44, dur: 200, speed: .72, reach: 4, tool: 'blade', weight: 3, desc: 'The longest reach you can carry.' }),
+  slingshot: tool('Slingshot', ['sling', '#8a6b45'], { ranged: true, ammo: ['stone'], dmg: 11, torpor: 13, speed: .8, vel: 34, dur: 120, weight: .8, desc: 'Fires stones. Stuns small game; headshots hit much harder.' }), bow: tool('Bow', ['bow', '#8a6b45'], { ranged: true, draw: .7, ammo: ['stone_arrow', 'sedative_arrow', 'metal_arrow'], dmg: 1, speed: .5, vel: 52, dur: 150, weight: 1, desc: 'Hold to draw. Right-click to aim, R to change arrows.' }), crossbow: tool('Crossbow', ['xbow', '#6a5438'], { ranged: true, ammo: ['metal_arrow', 'sedative_arrow', 'stone_arrow'], dmg: 1.75, speed: 1.9, vel: 78, dur: 240, weight: 4, underwater: true, desc: 'Slow to load, hits like a horn. Works underwater.' }), carbine: tool('Meridian Carbine', ['rifle', '#5a5044'], { ranged: true, ammo: ['cartridge', 'sedative_dart'], dmg: 1, speed: 1.35, vel: 190, dur: 320, weight: 5, loud: 110, zoom: 26, desc: 'An expedition rifle rebuilt from salvage. Everything on the island will hear it.' })
+});
+add('ammo', {
+  stone_arrow: { name: 'Stone Arrow', stack: 50, weight: .05, m: ['arrow', '#7a7d88'], proj: { dmg: 26 }, desc: 'Flint-tipped.' }, sedative_arrow: { name: 'Sedative Arrow', stack: 50, weight: .05, m: ['arrow', '#6a48b8'], proj: { dmg: 13, torpor: 34 }, desc: 'Coated in Sedative Tonic. The standard taming tool.' }, metal_arrow: { name: 'Metal Arrow', stack: 50, weight: .07, m: ['arrow', '#c8d0d8'], proj: { dmg: 44 }, desc: 'Flies true, punches deep.' }, cartridge: { name: 'Cartridge', stack: 60, weight: .04, m: ['bullet', '#c8a048'], proj: { dmg: 135, bullet: true }, desc: 'For the Meridian Carbine.' }, sedative_dart: { name: 'Sedative Dart', stack: 40, weight: .04, m: ['bullet', '#8a68d8'], proj: { dmg: 18, torpor: 165, bullet: true }, desc: 'A full dose at two hundred metres a second.' }
+});
+const SL = { head: ['Hood', 'hat', .8], chest: ['Tunic', 'shirt', 1.4], legs: ['Trousers', 'pants', 1.2], feet: ['Boots', 'boots', .7] };
+const set = (id, name, col, armor, cold, heat, w, dur, desc, names = {}) => { for (const s in SL) I[`${id}_${s}`] = { id: `${id}_${s}`, cat: 'armor', slot: s, name: `${name} ${names[s] || SL[s][0]}`, stack: 1, weight: w * SL[s][2], armor, cold, heat, dur, tint: col, set: id, m: [SL[s][1], col], desc }; };
+set('cloth', 'Cloth', '#c2b28a', 3, 3, 4, .7, 120, 'Woven fibre. Cool in the heat, better than nothing at night.'); set('hide', 'Hide', '#8a5f3a', 8, 6, 0, 1.6, 200, 'Stiff, warm and smells of its last owner.', { head: 'Cap', chest: 'Jerkin' }); set('fur', 'Fur', '#cfc3b0', 10, 14, -5, 2.4, 220, 'Made for the summits. Stifling anywhere else.', { chest: 'Coat' }); set('scale', 'Scale', '#5a4638', 15, 4, 2, 3, 300, 'Overlapping chitin plates.', { head: 'Helm', chest: 'Cuirass', legs: 'Greaves' }); set('metal', 'Metal', '#a8b2ba', 25, 5, -3, 6, 480, 'Hammered plate. Heavy, but teeth break on it.', { head: 'Helm', chest: 'Breastplate', legs: 'Greaves' });
+I.diving_mask = { id: 'diving_mask', cat: 'armor', slot: 'head', name: 'Diving Mask', stack: 1, weight: 1.5, armor: 4, cold: 2, heat: 0, dur: 260, tint: '#3a5a68', set: 'dive', oxygen: 2.6, m: ['mask', '#3a5a68'], desc: 'Crystal lens and a bladder of air. Oxygen lasts far longer.' };
+add('saddle', { saddle_light: { name: 'Light Saddle', stack: 1, weight: 6, m: ['saddle', '#9a6a40'], desc: 'Fits runners: raptors, parasaurs, carnotaurs and their kin.' }, saddle_heavy: { name: 'Heavy Saddle', stack: 1, weight: 14, m: ['saddle', '#6a4a34'], desc: 'Fits the big beasts, from triceratops to tyrannosaur.' }, saddle_sky: { name: 'Sky Harness', stack: 1, weight: 7, m: ['saddle', '#b88848'], desc: 'Chest straps and nerve. Fits flyers.' }, saddle_aqua: { name: 'Tide Saddle', stack: 1, weight: 9, m: ['saddle', '#48788a'], desc: 'Sealed hide and a grab rail for aquatic mounts.' } });
+add('special', { relic_echo: { name: 'Relic of Echoes', stack: 1, weight: 1, m: ['relic', '#e0b050'], desc: 'Hums when you speak near it. From the Echoing Hollow.' }, relic_mire: { name: 'Relic of the Mire', stack: 1, weight: 1, m: ['relic', '#78c050'], desc: 'Always damp. From Mirefall Den.' }, relic_frost: { name: 'Relic of Frost', stack: 1, weight: 1, m: ['relic', '#a0e0ff'], desc: 'Never warms in the hand. From Frostvein Cavern.' }, relic_ember: { name: 'Relic of Embers', stack: 1, weight: 1, m: ['relic', '#ff7030'], desc: 'Beats slowly, like a heart. From Emberdeep.' }, relic_tide: { name: 'Relic of Tides', stack: 1, weight: 1, m: ['relic', '#40a0e0'], desc: 'Tastes of salt. From the Drowned Grotto.' }, warden_crest: { name: "Warden's Crest", stack: 1, weight: .5, m: ['relic', '#ffd860'], desc: 'Taken from the Old King. The island knows you now.' }, field_note: { name: 'Field Note', stack: 20, weight: .01, m: ['paper', '#d8c8a0'], desc: 'A page from a Meridian Survey journal.' } });
+// Structures: s = part id used by the building system.
+const TIER = { wood: ['Wooden', 1], stone: ['Stone', 2.2], metal: ['Metal', 2.6] }, PART = { foundation: ['Foundation', 6, 'The floor everything else stands on.'], wall: ['Wall', 4, 'Snaps to foundations, ceilings and other walls.'], doorframe: ['Door Frame', 4, 'A wall with an opening for a door.'], window: ['Window Wall', 4, 'A wall with a view.'], door: ['Door', 2, 'Fits a door frame. Interact to open.'], ceiling: ['Ceiling', 4, 'A roof for this floor, a floor for the next.'], roof: ['Sloped Roof', 4, 'Place two back to back for a ridge.'], stairs: ['Stairs', 4, 'One storey per flight.'], pillar: ['Pillar', 2, 'Holds ceilings up without walls.'], fence: ['Fence', 2, 'Keeps small things out and small tames in.'], gate: ['Gate', 5, 'A wide gate for creatures to pass through.'] };
+for (const t in TIER) for (const p in PART) I[`${t}_${p}`] = { id: `${t}_${p}`, cat: 'structure', name: `${TIER[t][0]} ${PART[p][0]}`, stack: 50, weight: PART[p][1] * TIER[t][1] * .35, s: p, tier: t, m: ['struct', t], desc: PART[p][2] };
+add('structure', { campfire: { name: 'Campfire', stack: 5, weight: 3, desc: 'Cooks food, gives light and warmth. Burns wood.' }, mortar: { name: 'Mortar and Pestle', stack: 5, weight: 3, desc: 'Grinds medicines, tonics, resin and powder.' }, storage_box: { name: 'Storage Box', stack: 5, weight: 4, desc: 'Holds 24 stacks.' }, large_storage: { name: 'Large Storage Chest', stack: 5, weight: 8, desc: 'Holds 48 stacks.' }, sleeping_bag: { name: 'Sleeping Bag', stack: 5, weight: 2, desc: 'Sleep through the night. Respawn here if you die.' }, bed: { name: 'Bed', stack: 5, weight: 6, desc: 'Sleep, respawn and wake fully rested.' }, forge: { name: 'Refining Forge', stack: 3, weight: 14, desc: 'Smelts ore into ingots. Burns wood or oil.' }, smithy: { name: 'Smithy', stack: 3, weight: 16, desc: 'Workbench for metal tools, saddles and advanced gear.' }, standing_torch: { name: 'Standing Torch', stack: 10, weight: 1.5, desc: 'Lights a camp and warms an egg a little.' }, trough: { name: 'Feeding Trough', stack: 3, weight: 6, desc: 'Stock it and nearby tames feed themselves.' }, crop_plot: { name: 'Crop Plot', stack: 5, weight: 5, desc: 'Add seeds and water to grow berries.' }, water_barrel: { name: 'Rain Barrel', stack: 3, weight: 6, desc: 'Collects rain. Drink from it or refill your waterskin.' }, incubator: { name: 'Warming Nest', stack: 3, weight: 6, desc: 'A bed of hot stones that holds eggs at the right temperature.' } });
+for (const id of ['campfire', 'mortar', 'storage_box', 'large_storage', 'sleeping_bag', 'bed', 'forge', 'smithy', 'standing_torch', 'trough', 'crop_plot', 'water_barrel', 'incubator']) { I[id].s = id; I[id].m = ['struct', 'station']; }
+export const ITEMS = I;
+export const ARMOR_SLOTS = ['head', 'chest', 'legs', 'feet'];

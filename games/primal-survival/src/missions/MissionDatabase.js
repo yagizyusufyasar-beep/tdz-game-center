@@ -1,205 +1,24 @@
-// 19 expedition missions — from waking on the beach to dethroning the Ashcrown.
-const obj = (type, target, count, label) => ({ type, target, count: count || 1, label: label || '' });
-
+// Each mission lists steps; a step is {text, ev, n, test} where ev is a game event and test filters its arguments.
+export const PERKS = { forager: ['Forager', 'Half again as much from every plant'], forester: ['Forester', '20% more from trees and rock'], beastfriend: ['Beastfriend', 'Creatures tame 30% faster'], artisan: ['Artisan', 'Craft 35% faster'], ghost: ['Quiet Step', 'Predators notice you later'], warden: ['Warden of the Island', 'You bested the Old King'] };
+const M = (id, title, chain, blurb, steps, reward, o = {}) => ({ id, title, chain, blurb, steps, reward, ...o });
 export const MISSIONS = [
-  {
-    id: 'castaway', title: 'Castaway', chapter: 'I · The Shore', subtitle: 'First hour',
-    desc: 'You wake on a nameless beach with salt in your lungs and an island humming beyond the treeline. Start with what the shore provides.',
-    objectives: [
-      obj('gather', 'fiber', 12, 'Gather Fiber from bushes'),
-      obj('gather', 'stone', 6, 'Pick up Stone from rocks'),
-      obj('gather', 'flint', 2, 'Find Flint along the beach'),
-      obj('gather', 'wood', 4, 'Punch trees for Wood'),
-    ],
-    rewards: { xp: 140, insight: 2, items: [['waterskin', 1], ['sunberry', 4]] },
-  },
-  {
-    id: 'tools', title: 'Tools of the Trade', chapter: 'I · The Shore', subtitle: 'Knap your first tools',
-    desc: 'Bare hands will only get you so far. Craft a Stone Pickaxe and a Stone Hatchet — then the island\'s resources are truly open to you.',
-    objectives: [
-      obj('craft', 'stone_pickaxe', 1, 'Craft a Stone Pickaxe'),
-      obj('craft', 'stone_hatchet', 1, 'Craft a Stone Hatchet'),
-    ],
-    rewards: { xp: 180, insight: 2, items: [['fiber', 10], ['stone', 4]] },
-  },
-  {
-    id: 'flame', title: 'Feed the Flame', chapter: 'I · The Shore', subtitle: 'Fire, food and warmth',
-    desc: 'Night is cold and meat is risky raw. Place a Campfire and cook your first meal. Open Build Mode with B, choose Stations & Furniture, then Campfire.',
-    objectives: [
-      obj('build', 'campfire', 1, 'Build a Campfire (B → Stations)'),
-      obj('craft', 'cooked_meat', 1, 'Cook Cooked Meat at a Campfire'),
-    ],
-    rewards: { xp: 220, insight: 2, items: [['raw_meat', 2], ['thatch', 12]] },
-  },
-  {
-    id: 'dodo', title: 'Friendly Feathers', chapter: 'I · The Shore', subtitle: 'Hand taming',
-    desc: 'Dodos are trusting creatures. Hold Sunberries in your hotbar, walk slowly up to a wild Dodo and press E to hand-feed it until it follows you.',
-    objectives: [obj('tame', 'dodo', 1, 'Hand-tame a Dodo with Sunberries')],
-    rewards: { xp: 240, insight: 2, items: [['sunberry', 6], ['hide', 2]] },
-  },
-  {
-    id: 'sling', title: 'Slingshot Savvy', chapter: 'II · The Wilds', subtitle: 'Your first knockout',
-    desc: 'Bigger animals need patience and a sedative. Craft a Slingshot, load it with Sling Stones, and fill a wild creature\'s torpor bar until it collapses.',
-    objectives: [
-      obj('craft', 'slingshot', 1, 'Craft a Slingshot'),
-      obj('knockout', 'any', 1, 'Knock out a wild creature with torpor'),
-    ],
-    rewards: { xp: 280, insight: 2, items: [['stone_ammo', 15], ['hide', 4]] },
-  },
-  {
-    id: 'trailblazer', title: 'Trail Blazer', chapter: 'II · The Wilds', subtitle: 'Read the island',
-    desc: 'The old ones left marks across the island: ruins, research camps, lookout vistas. Discover two landmarks and recover one journal page.',
-    objectives: [
-      obj('discover', 'any', 2, 'Discover landmarks (ruins, camps, vistas)'),
-      obj('journal', 'any', 1, 'Collect a journal page'),
-    ],
-    rewards: { xp: 300, insight: 2, items: [['berry_jam', 1], ['fiber', 20]] },
-  },
-  {
-    id: 'shelter', title: 'Shelter from the Storm', chapter: 'II · The Wilds', subtitle: 'A roof of your own',
-    desc: 'Build a Foundation, raise two Walls and lay a Sleeping Bag. A bed sets your respawn point and lets you sleep through the dangerous night.',
-    objectives: [
-      obj('build', 'foundation', 1, 'Place a Foundation'),
-      obj('build', 'wall', 2, 'Place 2 Walls'),
-      obj('build', 'sleeping_bag', 1, 'Place a Sleeping Bag'),
-    ],
-    rewards: { xp: 340, insight: 3, items: [['wood', 24], ['thatch', 20], ['hide', 4]] },
-  },
-  {
-    id: 'rodeo', title: 'First Rodeo', chapter: 'II · The Wilds', subtitle: 'Saddle up',
-    desc: 'Craft a Hide Saddle at a Workbench, tame a Parasaur, then equip the saddle from its creature panel (F) and mount up with E.',
-    objectives: [
-      obj('build', 'workbench', 1, 'Build a Workbench'),
-      obj('craft', 'hide_saddle', 1, 'Craft a Hide Saddle'),
-      obj('tame', 'parasaur', 1, 'Tame a Parasaur'),
-      obj('ride', 'any', 1, 'Ride a tamed creature'),
-    ],
-    rewards: { xp: 420, insight: 3, items: [['hide', 10], ['metal_ingot', 2]] },
-  },
-  {
-    id: 'ruins', title: 'Echoes of the Fallen', chapter: 'III · The Deep Places', subtitle: 'Ruins and research camps',
-    desc: 'Three ruined temples and three abandoned research camps dot the island. Find one of each and reach level 8.',
-    objectives: [
-      obj('discover', 'ruin', 1, 'Discover an ancient ruin'),
-      obj('discover', 'research', 1, 'Discover a research site'),
-      obj('level', 'any', 8, 'Reach level 8'),
-    ],
-    rewards: { xp: 460, insight: 4, items: [['crystal', 1], ['sparkpowder', 6]] },
-  },
-  {
-    id: 'depths', title: 'Into the Depths', chapter: 'III · The Deep Places', subtitle: 'The first cave',
-    desc: 'Five cave systems burrow beneath the island, each holding a relic of the old ones. Enter any cave, claim its relic and return to the daylight.',
-    objectives: [
-      obj('cave', 'any', 1, 'Enter a cave level'),
-      obj('relic', 'any', 1, 'Claim a cave relic'),
-    ],
-    rewards: { xp: 520, insight: 4, items: [['oxygen_tonic', 2], ['torch', 2]] },
-  },
-  {
-    id: 'biggame', title: 'Big Game', chapter: 'III · The Deep Places', subtitle: 'Bow and tranq arrows',
-    desc: 'The giants shrug off sling stones. Craft a Hunting Bow and Tranq Arrows, then bring down and tame a Triceratops.',
-    objectives: [
-      obj('craft', 'bow', 1, 'Craft a Hunting Bow'),
-      obj('craft', 'arrow_tranq', 5, 'Craft 5 Tranq Arrows'),
-      obj('tame', 'triceratops', 1, 'Tame a Triceratops'),
-    ],
-    rewards: { xp: 560, insight: 4, items: [['rare_mushroom', 4], ['prime_meat', 2]] },
-  },
-  {
-    id: 'nest', title: 'Nest Egg', chapter: 'III · The Deep Places', subtitle: 'The next generation',
-    desc: 'Tamed creatures left together may breed. Hatch an egg or welcome a live-born calf, and raise the young to adulthood with care.',
-    objectives: [
-      obj('breed', 'any', 1, 'Breed two tamed creatures'),
-      obj('hatch', 'any', 1, 'Hatch or birth a creature'),
-      obj('adult', 'any', 1, 'Raise a creature to adulthood'),
-    ],
-    rewards: { xp: 520, insight: 5, items: [['rare_mushroom', 4], ['sunberry', 15]] },
-  },
-  {
-    id: 'forge', title: 'Forge of Ages', chapter: 'III · The Deep Places', subtitle: 'Iron and fire',
-    desc: 'Build a Stone Forge, smelt Metal Ingots from ore and hammer out an Iron Sword.',
-    objectives: [
-      obj('build', 'forge', 1, 'Build a Stone Forge'),
-      obj('craft', 'metal_ingot', 2, 'Smelt 2 Metal Ingots'),
-      obj('craft', 'sword', 1, 'Forge an Iron Sword'),
-    ],
-    rewards: { xp: 620, insight: 4, items: [['metal_ore', 8], ['hide', 8]] },
-  },
-  {
-    id: 'sky', title: 'Skybound', chapter: 'IV · Sky and Sea', subtitle: 'Wings of the island',
-    desc: 'Tame a Pteranodon, craft an Aerial Saddle and take to the skies. Press Space to climb and C to descend while flying.',
-    objectives: [
-      obj('tame', 'pteranodon', 1, 'Tame a Pteranodon'),
-      obj('craft', 'aerial_saddle', 1, 'Craft an Aerial Saddle'),
-      obj('ride', 'pteranodon', 1, 'Fly a Pteranodon'),
-    ],
-    rewards: { xp: 680, insight: 5, items: [['crystal', 2], ['stamina_tonic', 3]] },
-  },
-  {
-    id: 'tides', title: 'Terrors of the Deep', chapter: 'IV · Sky and Sea', subtitle: 'Beneath the waves',
-    desc: 'Tame an Ichthyosaurus, craft an Aquatic Saddle and dive beneath the ocean surface. Watch your oxygen — and what circles below.',
-    objectives: [
-      obj('tame', 'ichthyosaurus', 1, 'Tame an Ichthyosaurus'),
-      obj('craft', 'aquatic_saddle', 1, 'Craft an Aquatic Saddle'),
-      obj('ride', 'ichthyosaurus', 1, 'Ride an Ichthyosaurus'),
-    ],
-    rewards: { xp: 680, insight: 5, items: [['oxygen_tonic', 3], ['oil', 6]] },
-  },
-  {
-    id: 'relics', title: 'Relic Hunter', chapter: 'IV · Sky and Sea', subtitle: 'Five keys to the gate',
-    desc: 'Every cave holds one relic. Gather all five and explore at least three cave levels — the relics are the only keys that can open the Ashcrown Gate.',
-    objectives: [
-      obj('relic', 'any', 5, 'Collect all 5 cave relics'),
-      obj('cave', 'any', 3, 'Explore 3 cave levels'),
-    ],
-    rewards: { xp: 1000, insight: 8, items: [['med_brew', 3], ['crystal', 4]] },
-  },
-  {
-    id: 'cartographer', title: 'Island Cartographer', chapter: 'IV · Sky and Sea', subtitle: 'Every secret',
-    desc: 'Stand at all five vistas, recover ten journal pages and uncover at least four hidden resource pockets.',
-    objectives: [
-      obj('discover', 'vista', 5, 'Reach all 5 vistas'),
-      obj('journal', 'any', 10, 'Recover 10 journal pages'),
-      obj('discover', 'pocket', 4, 'Uncover 4 hidden resource pockets'),
-    ],
-    rewards: { xp: 900, insight: 7, items: [['primal_sigil', 1], ['feast_platter', 1]] },
-  },
-  {
-    id: 'wake', title: 'Wake the Caldera', chapter: 'V · The Ashcrown', subtitle: 'Prepare for the tyrant',
-    desc: 'The Ashcrown Gate stands in the caldera of the great volcano. Reach level 25, gather Obsidian and travel to the Ashen Caldera.',
-    objectives: [
-      obj('level', 'any', 25, 'Reach level 25'),
-      obj('gather', 'obsidian', 6, 'Gather 6 Obsidian'),
-      obj('biome', 'volcano', 1, 'Enter the Ashen Caldera'),
-    ],
-    rewards: { xp: 1200, insight: 9, items: [['rifle_round', 10], ['med_brew', 3], ['cooked_prime_meat', 2]] },
-  },
-  {
-    id: 'ashcrown', title: 'Primal Survival', chapter: 'V · The Ashcrown', subtitle: 'The end boss',
-    desc: 'Present all five relics at the Ashcrown Gate in the caldera and face the ancient tyrant. End its reign, and the island is yours.',
-    objectives: [obj('boss', 'ashcrown', 1, 'Defeat Ashcrown, the Caldera Tyrant')],
-    rewards: { xp: 3000, insight: 12, items: [['boss_heart', 1], ['primal_sigil', 1]] },
-  },
-];
-
-export const MISSION_MAP = Object.fromEntries(MISSIONS.map((m, i) => [m.id, { ...m, index: i }]));
-export function getMission(id) { return MISSION_MAP[id]; }
-if (MISSIONS.length !== 19) console.warn(`[MissionDatabase] expected 19 missions, found ${MISSIONS.length}`);
-
-export const JOURNAL_PAGES = [
-  { id: 'journal_1', title: 'Landfall', text: 'Day 1. The storm took the Meridian and all hands but me. This island is not on any chart I have ever seen. The birds here do not fly from me — they have never learned to fear people.' },
-  { id: 'journal_2', title: 'The First Camp', text: 'Day 4. Flint on the tideline, fiber in every thicket. We — I — will manage. I keep saying we. Old habit from the ship.' },
-  { id: 'journal_3', title: 'Notes on Dodos', text: 'Day 9. The fat birds will eat sunberries straight from my palm. They follow me now. It is absurd how much courage one small, stupid companion lends a person.' },
-  { id: 'journal_4', title: 'Sergeant Halloway', text: 'Day 15. Found a survey stake with a brass cap: HALLOWAY, N. — GEOLOGICAL SURVEY. So there were others. His handwriting is very neat for a man about to be eaten.' },
-  { id: 'journal_5', title: 'The Glowing Caves', text: 'Day 22. Crystal seams in the sea caves. They hum when the tide comes in. The old ones — whoever they were — built walls around some of them, and then built walls inside those walls.' },
-  { id: 'journal_6', title: 'Sailing the Skies', text: 'Day 30. A pteranodon let me close enough to drop a sedated fish at its feet. Three fish later, it wore a saddle. I have never felt so alive as I did leaving the cliff edge.' },
-  { id: 'journal_7', title: 'The Caldera', text: 'Day 41. Smoke rises in the north-east. Halloway\'s notes call it "the Crown". They stop mid-sentence there, every time. I do not think that is a coincidence.' },
-  { id: 'journal_8', title: 'Field Notes: Megalodon', text: 'Day 52. The sharks here are the size of longboats. I watched one breach beside the reef and understood, very clearly, that the sea is not mine.' },
-  { id: 'journal_9', title: 'The Relics', text: 'Day 68. Five idols: tide, ember, frost, verdance, void. Each cave guardian sits on one. They fit together like a key — and everything about the gate they open feels like a warning.' },
-  { id: 'journal_10', title: 'The Breeding Pens', text: 'Day 80. My trike pair left an egg in the warm ash by the fire. I kept it warm for two nights, and on the third morning a tiny frill poked through the shell. Care for them, and they grow bold and strong.' },
-  { id: 'journal_11', title: 'Halloway\'s Last Entry', text: 'Day 94. The gate does not want strength. It wants all five relics, and it does not care whether you are ready. If you are reading this, bring arrows. Bring many arrows.' },
-  { id: 'journal_12', title: 'On the Deep Ones', text: 'Day 106. Mosasaurs sing at dusk. I thought it was the wind in the cliffs until one surfaced beside my raft and looked at me with a very old eye.' },
-  { id: 'journal_13', title: 'The Ashcrown', text: 'Day 121. It is not a dinosaur. It is what the island made when it decided it had had enough of being hunted. It wears a crown of lava and the mountain answers when it roars.' },
-  { id: 'journal_14', title: 'Seeds of Tomorrow', text: 'Day 140. Planted sunberries along the south beach today. In a year there will be a thicket. In ten, a feast. This is how you survive a place: you leave it richer.' },
-  { id: 'journal_15', title: 'For Whoever Comes Next', text: 'If you found all these pages, you know this island now: gentle where it can be, terrible where it must be. Tame what you can. Build what you need. Leave the rest wild.' },
+  M('land', 'Washed Ashore', 'Survivor', 'Everything you owned is at the bottom of the bay. Start with what the beach gives you.', [{ text: 'Gather Fiber from bushes', ev: 'gain', n: 15, test: i => i === 'fiber' }, { text: 'Pick up Stone and Flint', ev: 'gain', n: 4, test: i => i === 'stone' || i === 'flint' }, { text: 'Punch a tree for Wood', ev: 'gain', n: 5, test: i => i === 'wood' }], { xp: 30, items: { sunberry: 10 } }),
+  M('tools', 'Edge and Point', 'Survivor', 'Flint, stick, twine. People have done more with less.', [{ text: 'Craft a Stone Pickaxe', ev: 'craft', n: 1, test: i => i === 'stone_pick' }, { text: 'Craft a Stone Hatchet', ev: 'craft', n: 1, test: i => i === 'stone_hatchet' }, { text: 'Collect 50 Wood', ev: 'gain', n: 50, test: i => i === 'wood', sum: true }], { xp: 50, items: { cooked_meat: 5 } }, { needs: 'land' }),
+  M('fire', 'First Night', 'Survivor', 'It gets cold, and the small crested ones hunt after dark. Fire helps with both.', [{ text: 'Craft and place a Campfire', ev: 'build', n: 1, test: s => s.part === 'campfire' }, { text: 'Drink fresh water', ev: 'drink', n: 1 }, { text: 'Cook some meat', ev: 'craft', n: 2, test: i => i === 'cooked_meat', sum: true }], { xp: 70, items: { torch: 1, hide: 12 } }, { needs: 'tools' }),
+  M('shelter', 'Four Walls', 'Survivor', 'A roof makes the weather someone else\'s problem.', [{ text: 'Place a Foundation', ev: 'build', n: 1, test: s => s.part === 'foundation' }, { text: 'Place 4 walls, frames or windows', ev: 'build', n: 4, test: s => ['wall', 'doorframe', 'window'].includes(s.part) }, { text: 'Add a Ceiling or Sloped Roof', ev: 'build', n: 1, test: s => s.part === 'ceiling' || s.part === 'roof' }, { text: 'Hang a Door', ev: 'build', n: 1, test: s => s.part === 'door' }], { xp: 160, items: { sleeping_bag: 1 } }, { needs: 'fire' }),
+  M('metal', 'The Age of Metal', 'Survivor', 'Ore veins glint in the pines and higher up. A forge and a smithy turn them into tools that last.', [{ text: 'Mine Metal Ore', ev: 'gain', n: 20, test: i => i === 'metal_ore', sum: true }, { text: 'Smelt a Metal Ingot', ev: 'craft', n: 6, test: i => i === 'metal_ingot', sum: true }, { text: 'Craft a metal tool', ev: 'craft', n: 1, test: i => i === 'metal_pick' || i === 'metal_hatchet' }], { xp: 320, perk: 'artisan', items: { resin: 10 } }, { needs: 'shelter' }),
+  M('dodo', 'A Friend Called Lunch', 'Tamer', 'Dodos fear nothing and love Sunberries. Hold some and offer them by hand.', [{ text: 'Tame a Dodo', ev: 'tamed', n: 1, test: d => d.sp === 'dodo' }], { xp: 60, items: { sunberry: 30 } }, { needs: 'land' }),
+  M('ko', 'Out Cold', 'Tamer', 'Bigger creatures must be knocked out first. Raise their torpor, then feed them while they sleep.', [{ text: 'Knock a creature unconscious', ev: 'knockout', n: 1 }, { text: 'Tame one with food', ev: 'tamed', n: 1, test: d => d.def.tame.method === 'knockout' }], { xp: 130, items: { sedative_tonic: 6 } }, { needs: 'dodo' }),
+  M('ride', 'Off the Ground', 'Tamer', 'A saddle changes the size of the island.', [{ text: 'Craft a saddle', ev: 'craft', n: 1, test: i => i.startsWith('saddle') }, { text: 'Ride a creature', ev: 'ride', n: 1 }, { text: 'Whistle a command', ev: 'command', n: 1 }], { xp: 160, perk: 'beastfriend' }, { needs: 'ko' }),
+  M('wings', 'Varga\'s Day 41', 'Tamer', 'The journal pages are clear: the sky is worth it.', [{ text: 'Tame a flying creature', ev: 'tamed', n: 1, test: d => d.def.group === 'flyer' }, { text: 'Ride it', ev: 'ride', n: 1, test: d => d.def.group === 'flyer' }], { xp: 450, items: { savory_ration: 5 } }, { needs: 'ride' }),
+  M('brood', 'New Blood', 'Tamer', 'Two tames of one kind, a safe place, and patience.', [{ text: 'Breed two creatures', ev: 'bred', n: 1 }, { text: 'Raise a baby to adulthood', ev: 'grown', n: 1 }], { xp: 600, items: { savory_ration: 8 } }, { needs: 'ride' }),
+  M('look', 'Lay of the Land', 'Explorer', 'You cannot plan a route across a place you have never seen.', [{ text: 'Discover 4 named places', ev: 'discover', n: 4 }], { xp: 100, perk: 'forager' }, { needs: 'land' }),
+  M('ruins', 'Older Than Us', 'Explorer', 'Something built these colonnades, and it was not the Survey.', [{ text: 'Visit a ruin', ev: 'discover', n: 1, test: p => p.type === 'ruin' }, { text: 'Read 3 journal pages', ev: 'note', n: 3 }, { text: 'Open an urn or coffer', ev: 'loot', n: 1, test: c => c.kind === 'urn' || c.kind === 'ruin' }], { xp: 180, items: { obsidian: 10 } }, { needs: 'look' }),
+  M('cave', 'Down in the Dark', 'Explorer', 'The hillsides breathe. Bring light, a pickaxe, and someone with teeth.', [{ text: 'Enter a cave', ev: 'cave', n: 1 }, { text: 'Collect 10 Crystal', ev: 'gain', n: 10, test: i => i === 'crystal', sum: true }], { xp: 240, items: { healing_salve: 6 } }, { needs: 'ruins' }),
+  M('peak', 'Roof of the World', 'Explorer', 'Mount Varkuun. Bring fur or a mammoth.', [{ text: 'Reach Mount Varkuun Summit', ev: 'discover', n: 1, test: p => p.id === 'summit' }], { xp: 500, perk: 'ghost' }, { needs: 'look' }),
+  M('deep', 'Below the Swell', 'Explorer', 'The seabed is a second island nobody has mapped.', [{ text: 'Collect Black Pearls', ev: 'gain', n: 5, test: i => i === 'pearl', sum: true }, { text: 'Collect Oil', ev: 'gain', n: 5, test: i => i === 'oil', sum: true }], { xp: 320, items: { diving_mask: 1 } }, { needs: 'look' }),
+  M('hunt', 'Not Prey', 'Hunter', 'Sooner or later one of them picks a fight.', [{ text: 'Craft a weapon', ev: 'craft', n: 1, test: i => ['spear', 'club', 'bow', 'slingshot', 'sword', 'pike', 'crossbow'].includes(i) }, { text: 'Defeat 3 predators', ev: 'kill', n: 3, test: d => d.def.group === 'carnivore' }], { xp: 150, items: { stone_arrow: 30 } }, { needs: 'tools' }),
+  M('alpha', 'Bigger Teeth', 'Hunter', 'Take down something that has never lost.', [{ text: 'Defeat an apex predator', ev: 'kill', n: 1, test: d => d.def.temper === 'apex' }], { xp: 700, perk: 'forester' }, { needs: 'hunt' }),
+  M('relics', 'The Five Deep Places', 'Legend', 'Five caves, five relics. Oduya thought joining them was a bad idea. He was probably right.', [{ text: 'Recover all five relics', ev: 'relic', n: 5 }], { xp: 1500, items: { savory_ration: 20 } }, { needs: 'cave' }),
+  M('king', 'The Old King', 'Legend', 'Carry the five to the Sunken Court and use one on the dais. He will hear it.', [{ text: 'Call the Old King at the Sunken Court', ev: 'summon', n: 1 }, { text: 'Defeat him', ev: 'kill', n: 1, test: d => d.king }], { xp: 5000, perk: 'warden', items: { warden_crest: 1 } }, { needs: 'relics' })
 ];

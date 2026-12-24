@@ -1,757 +1,103 @@
-// Construction system: 46 placeable options, snapping ghost preview, support rules, stations,
-// storage inventories, lighting, sleeping/respawn, drying and persistence.
 import * as THREE from 'three';
-import { allBuildOptions, findBuildOption, STATION_MAP, TIERS } from './BuildingData.js';
-import { Inventory } from '../items/Inventory.js';
-import { getItem, itemName } from '../items/ItemDatabase.js';
-import { rawHeight, WATER_LEVEL, slopeAt, findLandNear } from '../world/Terrain.js';
-import { clamp, damp, rand, TAU, uid } from '../core/Utils.js';
-
-const SNAP_PIECE = 4;
-const SNAP_STATION = 1;
-const BUILD_OPTS = allBuildOptions();
-const OPT_MAP = Object.fromEntries(BUILD_OPTS.map((o) => [o.id, o]));
-
-const TIER_COLORS = { wood: 0x8a6945, stone: 0x8b908e, metal: 0x9aa7b2 };
-const TIER_ROOF = { wood: 0xb08a52, stone: 0x6f7479, metal: 0x7f8d99 };
-
+import { clamp, damp, wrapAngle, uid, dist2D } from '../core/Utils.js';
+import { PART, TILE, STOREY, TIER_HP, pieceGeometry } from './BuildingPieces.js';
+import { Inventory } from '../items/Item.js';
+const _v = new THREE.Vector3(), _w = new THREE.Vector3(), HB = 40;
+// Snap building, station state (fuel, cooking, crops, water), damage and persistence.
 export class BuildingSystem {
   constructor(game) {
-    this.game = game;
-    this.structures = [];
-    this.root = new THREE.Group();
-    this.root.name = 'structures';
-    game.scene.add(this.root);
-    this.ghostRoot = new THREE.Group();
-    this.ghostRoot.visible = false;
-    game.scene.add(this.ghostRoot);
-    this.buildMode = null; // { option, rot, valid, reason, x, y, z, ghost, mats }
-    this.optionIndex = 0;
-    this.time = 0;
-    this.fxTimer = 0;
-    this.dryTimer = 0;
-    this.respawnId = null;
-    this._matCache = new Map();
-    this.ghostOption = null;
+    this.game = game; this.list = []; this.hash = new Map(); this.placing = null; this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .84, side: THREE.DoubleSide }); this.matMetal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .4, side: THREE.DoubleSide }); const gh = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .42, depthWrite: false, side: THREE.DoubleSide }); this.ok = gh('#58d868'); this.bad = gh('#e04838'); this.ghost = new THREE.Mesh(new THREE.BufferGeometry(), this.ok); this.ghost.visible = false; this.ghost.renderOrder = 8; game.sm.scene.add(this.ghost); this.rot = 0; this.tick = 0; this.lastDecay = 0;
   }
-
-  // -------------------------------------------------------------------------
-  // Materials & meshes
-  // -------------------------------------------------------------------------
-  _mat(color, opts = {}) {
-    const key = `${color}|${opts.rough ?? ''}|${opts.metal ?? ''}|${opts.emissive ?? ''}|${opts.ei ?? ''}|${opts.opacity ?? ''}`;
-    if (this._matCache.has(key)) return this._matCache.get(key);
-    const m = new THREE.MeshStandardMaterial({
-      color, roughness: opts.rough ?? 0.82, metalness: opts.metal ?? 0.05,
-      emissive: opts.emissive ?? 0x000000, emissiveIntensity: opts.ei ?? 0,
-      transparent: opts.opacity != null && opts.opacity < 1, opacity: opts.opacity ?? 1,
-      side: opts.side ?? THREE.FrontSide,
-    });
-    this._matCache.set(key, m);
-    return m;
+  // ---- spatial index ----
+  cells(s, f) { const r = 5, a = Math.floor((s.pos.x - r) / HB), b = Math.floor((s.pos.x + r) / HB), c = Math.floor((s.pos.z - r) / HB), d = Math.floor((s.pos.z + r) / HB); for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) f(i + ',' + j); }
+  around(x, z) { return this.hash.get(Math.floor(x / HB) + ',' + Math.floor(z / HB)) || []; }
+  near(x, z, r) { return this.list.some(s => Math.abs(s.pos.x - x) < r && Math.abs(s.pos.z - z) < r); }
+  // ---- create / destroy ----
+  create(o) {
+    const g = this.game, D = g.items[o.item], part = D.s, P = PART[part], s = { id: o.id || uid(), item: o.item, part, tier: D.tier, P, pos: new THREE.Vector3(...o.pos), yaw: o.yaw || 0, max: P.hpAbs || TIER_HP[D.tier] * P.hp, name: D.name }; s.hp = o.hp ?? s.max; s.cos = Math.cos(s.yaw); s.sin = Math.sin(s.yaw); s.open = !!o.open;
+    s.mesh = new THREE.Group(); const m = new THREE.Mesh(g.itemModels.geometry(o.item), D.tier === 'metal' ? this.matMetal : this.mat); m.castShadow = m.receiveShadow = true; s.mesh.add(m); if (part === 'gate') { s.leaf = new THREE.Mesh(pieceGeometry(o.item, '_door'), D.tier === 'metal' ? this.matMetal : this.mat); s.leaf.castShadow = true; s.mesh.add(s.leaf); } if (part === 'door') { m.position.x = .63; s.leaf = new THREE.Group(); s.mesh.remove(m); s.leaf.add(m); s.leaf.position.x = -.63; s.mesh.add(s.leaf); } s.swing = s.open ? 1 : 0; s.mesh.position.copy(s.pos); s.mesh.rotation.y = s.yaw; g.sm.scene.add(s.mesh);
+    if (P.slots) { s.inv = new Inventory(g, P.slots); if (o.inv) s.inv.load(o.inv); } if (P.fuel) { s.on = !!o.on; s.fuelT = o.fuelT || 0; s.cook = o.cook || 0; } if (part === 'standing_torch') s.on = o.on ?? true; if (P.light) { s.light = { pos: new THREE.Vector3(), ...P.light, pos: this.world(s, 0, P.light.y, P.light.z || 0), flicker: true, off: !s.on }; g.sm.addLight(s.light); s.fire = { pos: this.world(s, 0, part === 'forge' ? .35 : part === 'campfire' ? .18 : 2, part === 'forge' ? .75 : 0), s: part === 'standing_torch' ? .55 : .9, off: !s.on }; g.fx.fires.add(s.fire); } if (P.water) s.water = o.water || 0; if (P.crop) { s.crop = o.crop || null; s.wet = o.wet ?? 0; this.cropMesh(s); } if (P.incubate) s.heatOn = true;
+    if (part === 'foundation' || (P.hpAbs && P.r > .5)) g.terrain.trample(s.pos.x, s.pos.z, part === 'foundation' ? 2.7 : P.r);
+    this.list.push(s); this.cells(s, k => { let a = this.hash.get(k); if (!a) this.hash.set(k, a = []); a.push(s); }); return s;
   }
-
-  _add(group, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, shadow = true) {
-    const m = new THREE.Mesh(geo, mat);
-    m.position.set(x, y, z); m.rotation.set(rx, ry, rz);
-    m.castShadow = shadow; m.receiveShadow = true;
-    group.add(m);
-    return m;
+  destroy(s, quiet) { const g = this.game, i = this.list.indexOf(s); if (i < 0) return; this.list.splice(i, 1); this.cells(s, k => { const a = this.hash.get(k); a.splice(a.indexOf(s), 1); }); g.sm.scene.remove(s.mesh); if (s.light) g.sm.removeLight(s.light); if (s.fire) g.fx.fires.delete(s.fire); if (s.inv && !s.inv.empty) g.loot.bag(s.pos, s.inv.slots.filter(Boolean), s.name); if (!quiet) { g.audio.play('break', s.pos); g.fx.burst(this.world(s, 0, 1, 0), s.tier === 'stone' ? '#9a9388' : '#8f6d47', 26, 4); } if (g.ui.target === s) g.ui.close(); this.collapse(); }
+  // Pieces that lost everything holding them up fall too.
+  collapse() { for (const s of this.list.slice()) if (!s.P.hpAbs && !['foundation', 'fence', 'gate'].includes(s.part) && this.list.includes(s) && !this.supported(s.part, s.pos, s.yaw, s)) { this.destroy(s); return; } }
+  damage(s, n) { const armor = { stone: .45, metal: .22 }[s.tier] || 1; s.hp -= n * armor; this.game.fx.burst(this.world(s, 0, 1.4, 0), '#8f6d47', 6, 2); this.game.audio.play(s.tier === 'wood' ? 'chop' : 'mine', s.pos); if (s.hp <= 0) { this.game.ui.notify(`Your ${s.name} was destroyed`, 'bad'); this.destroy(s); } }
+  world(s, x, y, z, out = new THREE.Vector3()) { return out.set(s.pos.x + x * s.cos + z * s.sin, s.pos.y + y, s.pos.z - x * s.sin + z * s.cos); }
+  toLocal(s, x, z) { const dx = x - s.pos.x, dz = z - s.pos.z; return [dx * s.cos - dz * s.sin, dx * s.sin + dz * s.cos]; }
+  // ---- queries used by movement, AI and survival ----
+  floorAt(x, z, top) { let h = -1e9; for (const s of this.around(x, z)) { const f = s.P.floor; if (!f) continue; const [lx, lz] = this.toLocal(s, x, z); if (Math.abs(lx) > f.hx + .02 || Math.abs(lz) > f.hz + .02) continue; const y = s.pos.y + (f.h2 ? f.h2 * (f.hz - lz) / (f.hz * 2) : 0); if (y <= top + .06 && y > h) h = y; } return h; }
+  ceilingAt(x, z, from) { let h = 1e9; for (const s of this.around(x, z)) { if (s.part !== 'ceiling' && s.part !== 'roof') continue; const [lx, lz] = this.toLocal(s, x, z); if (Math.abs(lx) > 2 || Math.abs(lz) > 2) continue; const y = s.pos.y + (s.part === 'roof' ? 2.2 * (2 - lz) / 4 : 0) - .25; if (y > from && y < h) h = y; } return h; }
+  isSheltered(x, y, z) { if (this.game.zoneOf({ x })) return true; if (this.ceilingAt(x, z, y + .6) > y + 9) return false; let n = 0; for (const s of this.around(x, z)) if (['wall', 'window', 'doorframe'].includes(s.part) && Math.abs(s.pos.y - y) < 3.2 && Math.hypot(s.pos.x - x, s.pos.z - z) < 9) n++; return n >= 3; }
+  heatAt(x, y, z) { let t = 0; for (const s of this.around(x, z)) { const h = s.P.heat; if (!h || !s.on) continue; const d = Math.hypot(s.pos.x - x, s.pos.y - y, s.pos.z - z); if (d < 7) t += h * (1 - d / 7); } return Math.min(t, 26); }
+  boxes(s, f) { if (s.part === 'door') { const o = s.open; if (!o) f(0, 0, 2.28, .63, .06); return; } for (const [hx, y0, y1, hz, ox = 0, tag] of s.P.boxes) if (!(tag === 'door' && s.open)) f(ox, y0, y1, hx, hz); }
+  // Push a vertical capsule out of walls. Returns true when touching.
+  resolve(p, r, h, step = .5) { let hit = false; for (const s of this.around(p.x, p.z)) { if (Math.abs(s.pos.x - p.x) > 6 || Math.abs(s.pos.z - p.z) > 6) continue; this.boxes(s, (ox, y0, y1, hx, hz) => { if (p.y > s.pos.y + y1 - step * .8 || p.y + h < s.pos.y + y0 + .05) return; const [lx, lz] = this.toLocal(s, p.x, p.z), x = lx - ox, cx = clamp(x, -hx, hx), cz = clamp(lz, -hz, hz); let dx = x - cx, dz = lz - cz, d = Math.hypot(dx, dz); if (d >= r) return; if (d < 1e-4) { if (hx - Math.abs(x) < hz - Math.abs(lz)) { dx = Math.sign(x) || 1; dz = 0; d = -(hx - Math.abs(x)); } else { dx = 0; dz = Math.sign(lz) || 1; d = -(hz - Math.abs(lz)); } } else { dx /= d; dz /= d; } const k = r - d; p.x += (dx * s.cos + dz * s.sin) * k; p.z += (-dx * s.sin + dz * s.cos) * k; hit = true; }); if (s.part === 'stairs' || s.part === 'roof') { const [lx, lz] = this.toLocal(s, p.x, p.z); if (Math.abs(lx) < 2 && Math.abs(lz) < 2 + r * .5) { const y = s.pos.y + s.P.floor.h2 * (2 - clamp(lz, -2, 2)) / 4; if (p.y < y - .7 && p.y + h > y - .1 && p.y > s.pos.y - 1.5) { const k = .12; p.x += s.sin * k; p.z += s.cos * k; hit = true; } } } } return hit; }
+  raycast(a, b, filter) { // segment against piece boxes → {t, s}
+    let best = null; const seen = new Set(), n = Math.ceil(a.distanceTo(b) / 12) + 1; for (let i = 0; i <= n; i++) { const x = a.x + (b.x - a.x) * i / n, z = a.z + (b.z - a.z) * i / n; for (const s of this.around(x, z)) { if (seen.has(s) || (filter && !filter(s))) continue; seen.add(s); const [ax, az] = this.toLocal(s, a.x, a.z), [bx, bz] = this.toLocal(s, b.x, b.z), test = (ox, y0, y1, hx, hz) => { let t0 = 0, t1 = 1; for (const [p, q, lo, hi] of [[ax - ox, bx - ox, -hx, hx], [a.y - s.pos.y, b.y - s.pos.y, y0, y1], [az, bz, -hz, hz]]) { const d = q - p; if (Math.abs(d) < 1e-7) { if (p < lo || p > hi) return; continue; } let u = (lo - p) / d, v = (hi - p) / d; if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); if (t0 > t1) return; } if (!best || t0 < best.t) best = { t: t0, s }; }; this.boxes(s, test); if (s.part === 'roof' || s.part === 'stairs') for (let k = 0; k < 6; k++) test(0, s.P.floor.h2 * (k / 6) - .2, s.P.floor.h2 * ((k + 1) / 6), 2, .35); if (!s.P.boxes.length && s.P.r) test(0, 0, .5, s.P.r, s.P.r); } } return best;
   }
-
-  _buildStructureMesh(opt, st, ghost = false) {
-    const g = new THREE.Group();
-    if (opt.kind === 'piece') this._buildPiece(g, opt, st);
-    else this._buildStation(g, opt, st);
-    if (ghost) {
-      const mats = [];
-      g.traverse((o) => {
-        if (o.isMesh) {
-          o.material = o.material.clone();
-          o.material.transparent = true; o.material.opacity = 0.55; o.material.depthWrite = false;
-          o.castShadow = false; o.receiveShadow = false;
-          if (o.userData.noGhostTint !== true) { o.material.emissive = new THREE.Color(0x6bff9a); o.material.emissiveIntensity = 0.35; mats.push(o.material); }
-        }
-        if (o.isLight) o.visible = false;
-      });
-      g.userData.ghostMats = mats;
+  nearestStructure(p, r) { let b = null, bd = r; for (const s of this.around(p.x, p.z)) { const d = Math.hypot(s.pos.x - p.x, s.pos.z - p.z) - 1.8; if (d < bd && Math.abs(s.pos.y - p.y) < 6) { bd = d; b = s; } } return b; }
+  nearestTrough(p, r) { let b = null, bd = r; for (const s of this.list) if (s.part === 'trough') { const d = dist2D(s.pos, p); if (d < bd && !s.inv.empty) { bd = d; b = s; } } return b; }
+  homePos() { let b = null; for (const s of this.list) if (s.P.sleep) b = s; if (!b) b = this.list.find(s => s.part === 'foundation'); return b ? b.pos : null; }
+  spawnBeds() { return this.list.filter(s => s.P.sleep); }
+  blocksNode(x, z) { return this.around(x, z).some(s => Math.hypot(s.pos.x - x, s.pos.z - z) < (s.P.r || 2.8) + .6); }
+  stationsNear(p, r = 4.5) { const o = new Set(['hand']); for (const s of this.around(p.x, p.z)) if (s.P.station && Math.hypot(s.pos.x - p.x, s.pos.y - p.y, s.pos.z - p.z) < r) o.add(s.P.station); return o; }
+  // ---- placement ----
+  begin(item) { if (this.placing === item) return; this.placing = item; this.ghost.geometry = this.game.itemModels.geometry(item); this.ghost.visible = false; this.valid = null; }
+  cancel() { this.placing = null; this.ghost.visible = false; this.valid = null; }
+  updatePlacing(dt) {
+    const g = this.game, i = g.input, p = g.player, D = g.items[this.placing], P = PART[D.s]; if (i.wheel) this.rot += i.wheel * Math.PI / 12; if (i.hit('KeyR')) this.rot += D.s === 'foundation' || P.snap === 'free' ? Math.PI / 8 : Math.PI / 2; const aim = g.camera.aimPoint(14, _v).clone(), hp = _w.copy(p.pos).setY(p.pos.y + 1.2); let r = this.solve(D, P, aim, p); if (r) { const d = Math.hypot(r.pos.x - hp.x, r.pos.z - hp.z); if (d > 9.5) r.why ||= 'Too far away'; if (!r.why) r.why = this.blocked(D.s, r); } this.valid = r; this.ghost.visible = !!r; if (r) { this.ghost.position.copy(r.pos); this.ghost.rotation.y = r.yaw; this.ghost.material = r.why ? this.bad : this.ok; }
+    if (i.mousePressed[0]) this.place(); if (i.mousePressed[2] || i.hit('KeyX')) { p.select(-1); this.cancel(); }
+  }
+  place() {
+    const g = this.game, r = this.valid, id = this.placing, p = g.player; if (!r) return; if (r.why) { g.ui.notify(r.why, 'bad'); g.audio.play('bad'); return; } if (!p.inv.remove(id, 1)) return; const s = this.create({ item: id, pos: r.pos.toArray(), yaw: r.yaw, open: false }); g.audio.play('place', s.pos); g.fx.dust(s.pos, 1); g.progress.xp(s.P.hpAbs ? 6 : { wood: 3, stone: 8, metal: 14 }[s.tier]); g.events.emit('build', s); p.playAction('grab'); for (const c of [...g.veg.chunks.values()]) for (const it of c) if (!it.dead && Math.hypot(it.x - s.pos.x, it.z - s.pos.z) < (s.P.r || (s.part === 'foundation' ? 2.9 : 0)) && it.type.small) g.veg.deplete(it); if (!p.inv.count(id)) this.cancel(); return s;
+  }
+  solve(D, P, aim, p) {
+    const g = this.game, near = this.list.filter(s => !s.P.hpAbs && Math.hypot(s.pos.x - aim.x, s.pos.z - aim.z) < 7 && Math.abs(s.pos.y - aim.y) < 8), T = TILE / 2, cand = [], push = (s, x, y, z, yaw, w = 0) => { const q = this.world(s, x, y, z); cand.push({ pos: q, yaw: s.yaw + yaw, s: Math.hypot(q.x - aim.x, q.z - aim.z) + Math.abs(q.y - aim.y) * .8 + w, from: s }); }, Q = Math.PI / 2, tiles = near.filter(s => s.part === 'foundation' || s.part === 'ceiling'), face = Math.round(this.rot / Q) * Q;
+    switch (P.snap) {
+      case 'foundation': for (const s of near) if (s.part === 'foundation') for (let k = 0; k < 4; k++) { const x = Math.sin(k * Q) * TILE, z = Math.cos(k * Q) * TILE, w = this.world(s, x, 0, z), h = g.baseGround(w.x, w.z); if (w.y - h > -.4 && w.y - h < 2.9) push(s, x, 0, z, 0); } break;
+      case 'ceiling': for (const s of near) { if (['wall', 'doorframe', 'window'].includes(s.part)) { push(s, 0, STOREY, T, 0); push(s, 0, STOREY, -T, 0); } if (s.part === 'ceiling') for (let k = 0; k < 4; k++) push(s, Math.sin(k * Q) * TILE, 0, Math.cos(k * Q) * TILE, 0, .3); if (s.part === 'pillar') for (const a of [-1, 1]) for (const b of [-1, 1]) push(s, a * T, STOREY, b * T, 0, .2); } break;
+      case 'wall': for (const s of tiles) for (let k = 0; k < 4; k++) push(s, Math.sin(k * Q) * T, 0, Math.cos(k * Q) * T, k * Q); for (const s of near) if (['wall', 'doorframe', 'window'].includes(s.part)) push(s, 0, STOREY, 0, 0, .6); break;
+      case 'door': for (const s of near) if (s.part === 'doorframe') push(s, 0, .02, 0, 0); break;
+      case 'roof': for (const s of near) { if (['wall', 'doorframe', 'window'].includes(s.part)) { push(s, 0, STOREY, T, Math.PI + face); push(s, 0, STOREY, -T, face); push(s, 0, STOREY, T, face, .4); push(s, 0, STOREY, -T, Math.PI + face, .4); } if (s.part === 'ceiling') push(s, 0, 0, 0, face, .5); if (s.part === 'roof') { push(s, TILE, 0, 0, face); push(s, -TILE, 0, 0, face); push(s, 0, 0, -TILE, Math.PI + face); push(s, 0, 2.2, -TILE, face, .2); } } break;
+      case 'stairs': for (const s of tiles) push(s, 0, 0, 0, face); for (const s of near) if (s.part === 'foundation') for (let k = 0; k < 4; k++) push(s, Math.sin(k * Q) * TILE, -STOREY, Math.cos(k * Q) * TILE, k * Q, .5); break;
+      case 'pillar': for (const s of tiles) for (const a of [-1, 1]) for (const b of [-1, 1]) push(s, a * 1.76, 0, b * 1.76, 0); for (const s of near) if (s.part === 'pillar') push(s, 0, STOREY, 0, 0, .3); break;
+      case 'fence': for (const s of near) if (s.part === 'fence') for (const q of [-1, 1]) { const w = this.world(s, q * TILE, 0, 0), h = g.baseGround(w.x, w.z); push(s, q * TILE, clamp(h - s.pos.y, -.8, .8), 0, 0); for (const e of [-1, 1]) { const c = this.world(s, q * T, 0, e * T), h2 = g.baseGround(c.x, c.z); push(s, q * T, clamp(h2 - s.pos.y, -.8, .8), e * T, Q, .1); } } for (const s of tiles) for (let k = 0; k < 4; k++) push(s, Math.sin(k * Q) * T, 0, Math.cos(k * Q) * T, k * Q); break;
     }
-    return g;
+    if (cand.length) { cand.sort((a, b) => a.s - b.s); const occ = cand.find(c => c.s < 3.6 && !this.occupied(D.s, c)); if (occ) return occ; if (cand[0].s < 2) return { ...cand[0], why: 'Something is already there' }; }
+    if (!['foundation', 'fence', 'free'].includes(P.snap)) return { pos: aim.clone(), yaw: g.camera.yaw + face, why: { door: 'Needs a door frame', wall: 'Needs a foundation or ceiling', ceiling: 'Needs a wall or pillar', roof: 'Needs a wall', stairs: 'Needs a foundation', pillar: 'Needs a foundation' }[P.snap] };
+    // free placement on ground or floors
+    const yaw = Math.round((g.camera.yaw + this.rot) / (Math.PI / 24)) * Math.PI / 24, y = g.groundAt(aim.x, aim.z, aim.y + 1), pos = new THREE.Vector3(aim.x, y, aim.z), r = { pos, yaw }; if (P.snap === 'foundation') { let hi = -1e9, lo = 1e9; for (const a of [-2, 0, 2]) for (const b of [-2, 0, 2]) { const h = g.baseGround(aim.x + a, aim.z + b); hi = Math.max(hi, h); lo = Math.min(lo, h); } pos.y = hi + .18; if (hi - lo > 2.4) r.why = 'Ground is too steep'; } else if (y - g.baseGround(aim.x, aim.z) < .3 && !p.zone && g.gen.slopeAt(aim.x, aim.z) > .8) r.why = 'Ground is too steep'; return r;
   }
-
-  _buildPiece(g, opt, st) {
-    const tier = opt.tier || 'wood';
-    const base = TIER_COLORS[tier] || TIER_COLORS.wood;
-    const roof = TIER_ROOF[tier] || TIER_ROOF.wood;
-    const wood = this._mat(base, { rough: 0.85, metal: tier === 'metal' ? 0.55 : 0.05 });
-    const woodDark = this._mat(new THREE.Color(base).multiplyScalar(0.72).getHex(), { rough: 0.9, metal: tier === 'metal' ? 0.5 : 0.05 });
-    const trim = this._mat(tier === 'metal' ? 0x4a535c : tier === 'stone' ? 0x707572 : 0x5c4530, { rough: 0.85 });
-    const piece = opt.piece;
-    if (piece === 'foundation') {
-      this._add(g, new THREE.BoxGeometry(3.95, 0.34, 3.95), wood, 0, 0.17, 0);
-      for (const sx of [-1.75, 1.75]) for (const sz of [-1.75, 1.75]) this._add(g, new THREE.BoxGeometry(0.4, 0.42, 0.4), trim, sx, 0.2, sz);
-      // plank lines
-      for (let i = -1; i <= 1; i++) this._add(g, new THREE.BoxGeometry(3.96, 0.035, 0.07), trim, 0, 0.35, i * 1.2, 0, 0, 0, false);
-    } else if (piece === 'wall') {
-      this._add(g, new THREE.BoxGeometry(3.9, 2.75, 0.24), wood, 0, 1.4, 0);
-      for (const sx of [-1.82, 1.82]) this._add(g, new THREE.BoxGeometry(0.24, 2.95, 0.32), trim, sx, 1.48, 0);
-      this._add(g, new THREE.BoxGeometry(4.0, 0.2, 0.3), trim, 0, 2.86, 0);
-      for (let i = -1; i <= 1; i++) this._add(g, new THREE.BoxGeometry(3.92, 0.06, 0.27), woodDark, 0, 0.7 + i * 0.72, 0, 0, 0, 0, false);
-    } else if (piece === 'doorframe') {
-      for (const sx of [-1.45, 1.45]) this._add(g, new THREE.BoxGeometry(0.34, 2.8, 0.36), trim, sx, 1.4, 0);
-      this._add(g, new THREE.BoxGeometry(3.6, 0.36, 0.4), trim, 0, 2.86, 0);
-    } else if (piece === 'door') {
-      const hinge = new THREE.Group();
-      hinge.position.set(-1.25, 0, 0);
-      g.add(hinge);
-      g.userData.hinge = hinge;
-      this._add(hinge, new THREE.BoxGeometry(2.45, 2.5, 0.14), wood, 1.25, 1.3, 0);
-      this._add(hinge, new THREE.BoxGeometry(2.55, 0.2, 0.2), trim, 1.25, 2.48, 0);
-      this._add(hinge, new THREE.BoxGeometry(2.55, 0.2, 0.2), trim, 1.25, 0.5, 0);
-      this._add(hinge, new THREE.SphereGeometry(0.09, 8, 6), this._mat(0xd9b25c, { metal: 0.7, rough: 0.35 }), 2.2, 1.35, 0.12);
-      hinge.rotation.y = st.doorOpen ? -1.45 : 0;
-    } else if (piece === 'window') {
-      this._add(g, new THREE.BoxGeometry(3.9, 0.95, 0.26), wood, 0, 0.62, 0);
-      this._add(g, new THREE.BoxGeometry(3.9, 0.55, 0.26), wood, 0, 2.55, 0);
-      for (const sx of [-1.82, 1.82]) this._add(g, new THREE.BoxGeometry(0.26, 2.9, 0.3), trim, sx, 1.48, 0);
-      for (const sx of [-0.62, 0.62]) this._add(g, new THREE.BoxGeometry(0.12, 1.15, 0.2), trim, sx, 1.78, 0);
-      this._add(g, new THREE.BoxGeometry(3.9, 0.12, 0.22), trim, 0, 1.78, 0);
-    } else if (piece === 'ceiling') {
-      this._add(g, new THREE.BoxGeometry(3.95, 0.26, 3.95), wood, 0, 0, 0);
-      this._add(g, new THREE.BoxGeometry(3.96, 0.1, 0.22), trim, 0, -0.17, -1.8);
-      this._add(g, new THREE.BoxGeometry(3.96, 0.1, 0.22), trim, 0, -0.17, 1.8);
-    } else if (piece === 'railing') {
-      for (const sx of [-1.8, 0, 1.8]) this._add(g, new THREE.BoxGeometry(0.16, 1.1, 0.16), trim, sx, 0.55, 0);
-      this._add(g, new THREE.BoxGeometry(3.9, 0.14, 0.18), wood, 0, 1.08, 0);
-      this._add(g, new THREE.BoxGeometry(3.9, 0.1, 0.12), trim, 0, 0.6, 0);
-    } else if (piece === 'ramp') {
-      this._add(g, new THREE.BoxGeometry(3.7, 0.22, 4.6), wood, 0, 0.85, 0, -0.42, 0, 0);
-      for (let i = 0; i < 6; i++) this._add(g, new THREE.BoxGeometry(3.72, 0.08, 0.24), trim, 0, 0.3 + i * 0.28, -1.75 + i * 0.72, -0.42, 0, 0, false);
-    } else if (piece === 'stairs') {
-      for (let i = 0; i < 7; i++) {
-        this._add(g, new THREE.BoxGeometry(3.3, 0.2, 0.55), i % 2 ? wood : woodDark, 0, 0.22 + i * 0.32, -1.65 + i * 0.52);
-      }
-      for (const sx of [-1.6, 1.6]) this._add(g, new THREE.BoxGeometry(0.16, 2.3, 3.9), trim, sx, 1.15, 0, -0.55, 0, 0);
-    } else if (piece === 'pillar') {
-      this._add(g, new THREE.BoxGeometry(0.95, 0.35, 0.95), trim, 0, 0.17, 0);
-      this._add(g, new THREE.CylinderGeometry(0.34, 0.42, 3.1, 8), wood, 0, 1.8, 0);
-      this._add(g, new THREE.BoxGeometry(0.95, 0.3, 0.95), trim, 0, 3.45, 0);
-    } else if (piece === 'roof') {
-      this._add(g, new THREE.ConeGeometry(3.25, 2.1, 4), this._mat(roof, { rough: 0.92 }), 0, 1.05, 0, 0, Math.PI / 4, 0);
-      this._add(g, new THREE.BoxGeometry(4.05, 0.18, 4.05), woodDark, 0, 0.05, 0);
-    }
+  occupied(part, c) { const kin = { wall: ['wall', 'doorframe', 'window', 'fence'], doorframe: ['wall', 'doorframe', 'window'], window: ['wall', 'doorframe', 'window'], foundation: ['foundation'], ceiling: ['ceiling'], roof: ['roof'], door: ['door'], pillar: ['pillar'], fence: ['fence', 'wall'], stairs: ['stairs'] }[part] || []; return this.around(c.pos.x, c.pos.z).some(s => kin.includes(s.part) && s.pos.distanceToSquared(c.pos) < .35 && (part !== 'roof' || Math.abs(wrapAngle(s.yaw - c.yaw)) < .3)); }
+  blocked(part, r) {
+    const g = this.game, x = r.pos.x, z = r.pos.z, P = PART[part], R = P.r || (part === 'foundation' ? 2 : 1); if (g.zone) { if (!P.hpAbs) return 'Cannot build inside caves'; } else { const dep = g.gen.depthAt(x, z); if (dep > .6 && part === 'foundation' ? dep > 1.6 : dep > .3 && P.hpAbs && this.floorAt(x, z, r.pos.y + .3) < r.pos.y - .3) return 'Water is too deep here'; if (g.gen.places.some(p => p.pad && ['cave', 'ruin', 'nest'].includes(p.type) && Math.hypot(p.x - x, p.z - z) < p.pad * .75)) return 'This place resists building'; }
+    if (part === 'foundation' || P.hpAbs || part === 'gate') for (const c of g.colliders.query(x, z, R + 3, [])) if (Math.hypot(c.x - x, c.z - z) < c.r + R * .92 && c.y1 > r.pos.y - .1 && !(P.hpAbs && this.floorAt(x, z, r.pos.y + .3) > g.baseGround(x, z) + .2)) return c.item ? `Blocked by a ${/tree|palm|pine|jungle|oak|acacia/i.test(c.item.t) ? 'tree' : 'rock'}` : 'Blocked'; if (P.hpAbs) for (const s of this.around(x, z)) if (s.P.hpAbs && Math.hypot(s.pos.x - x, s.pos.z - z) < (s.P.r + R) * .8 && Math.abs(s.pos.y - r.pos.y) < 1.5) return 'Too close to another object'; for (const d of g.dinos.list) if (!d.dead && Math.hypot(d.pos.x - x, d.pos.z - z) < d.radius * .7 + R * .7 && Math.abs(d.pos.y - r.pos.y) < 3) return `${d.label} is in the way`; return null;
   }
-
-  _buildStation(g, opt, st) {
-    const id = opt.station;
-    const wood = this._mat(0x7a5a3c, { rough: 0.9 });
-    const woodDark = this._mat(0x4c3826, { rough: 0.92 });
-    const stone = this._mat(0x7d807c, { rough: 0.95 });
-    const stoneDark = this._mat(0x5b5e5c, { rough: 0.95 });
-    const metal = this._mat(0x8a949c, { rough: 0.4, metal: 0.7 });
-    const hide = this._mat(0x8f6b4c, { rough: 0.95 });
-    const cloth = this._mat(0x41556b, { rough: 0.95 });
-    const flameMat = this._mat(0xffa23a, { emissive: 0xff7a1f, ei: 2.4, rough: 0.4 });
-    const emberMat = this._mat(0xffca5c, { emissive: 0xff9a2a, ei: 1.6, rough: 0.5 });
-    let flames = [];
-    if (id === 'campfire') {
-      for (let i = 0; i < 7; i++) { const a = (i / 7) * TAU; this._add(g, new THREE.DodecahedronGeometry(0.24, 0), i % 2 ? stone : stoneDark, Math.cos(a) * 0.72, 0.15, Math.sin(a) * 0.72); }
-      for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI; this._add(g, new THREE.CylinderGeometry(0.09, 0.11, 1.05, 6), woodDark, 0, 0.32, 0, 0.95, a, 0); }
-      this._add(g, new THREE.SphereGeometry(0.3, 8, 6), emberMat, 0, 0.24, 0, 0, 0, 0, false);
-      const f1 = this._add(g, new THREE.ConeGeometry(0.26, 0.8, 6), flameMat, 0, 0.72, 0, 0, 0, 0, false);
-      const f2 = this._add(g, new THREE.ConeGeometry(0.16, 0.55, 5), emberMat, 0.12, 0.62, 0.05, 0, 0, 0.18, false);
-      flames.push(f1, f2);
-      if (!st.lit) { g.children.forEach((c) => { if (c === f1 || c === f2) c.visible = false; }); }
-    } else if (id === 'standing_torch') {
-      this._add(g, new THREE.CylinderGeometry(0.2, 0.3, 0.24, 8), stone, 0, 0.12, 0);
-      this._add(g, new THREE.CylinderGeometry(0.055, 0.08, 2.3, 6), woodDark, 0, 1.25, 0);
-      this._add(g, new THREE.CylinderGeometry(0.2, 0.13, 0.3, 7), metal, 0, 2.4, 0);
-      const f = this._add(g, new THREE.ConeGeometry(0.19, 0.55, 6), flameMat, 0, 2.82, 0, 0, 0, 0, false);
-      flames.push(f);
-      if (!st.lit) f.visible = false;
-    } else if (id === 'sleeping_bag') {
-      this._add(g, new THREE.BoxGeometry(1.05, 0.16, 2.2), hide, 0, 0.1, 0);
-      this._add(g, new THREE.BoxGeometry(1.0, 0.2, 0.6), cloth, 0, 0.2, -0.78);
-      this._add(g, new THREE.SphereGeometry(0.26, 8, 6), this._mat(0xd9cbb2, { rough: 0.9 }), 0, 0.24, -1.02).scale.set(1.4, 0.45, 0.8);
-    } else if (id === 'bed') {
-      this._add(g, new THREE.BoxGeometry(1.35, 0.3, 2.35), woodDark, 0, 0.42, 0);
-      for (const sx of [-0.6, 0.6]) for (const sz of [-1.05, 1.05]) this._add(g, new THREE.BoxGeometry(0.16, 0.55, 0.16), wood, sx, 0.27, sz);
-      this._add(g, new THREE.BoxGeometry(1.42, 0.85, 0.14), wood, 0, 0.75, -1.14);
-      this._add(g, new THREE.BoxGeometry(1.24, 0.22, 2.1), hide, 0, 0.68, 0);
-      this._add(g, new THREE.BoxGeometry(1.18, 0.18, 0.75), cloth, 0, 0.86, 0.55);
-      this._add(g, new THREE.BoxGeometry(0.85, 0.16, 0.45), this._mat(0xe4dccb, { rough: 0.9 }), 0, 0.86, -0.75);
-    } else if (id === 'storage_chest') {
-      this._add(g, new THREE.BoxGeometry(1.35, 0.7, 0.85), wood, 0, 0.38, 0);
-      this._add(g, new THREE.BoxGeometry(1.4, 0.22, 0.9), woodDark, 0, 0.82, 0);
-      for (const sx of [-0.52, 0.52]) this._add(g, new THREE.BoxGeometry(0.12, 0.78, 0.9), metal, sx, 0.42, 0);
-      this._add(g, new THREE.BoxGeometry(0.2, 0.24, 0.07), this._mat(0xd9b25c, { metal: 0.7, rough: 0.3 }), 0, 0.72, 0.45);
-    } else if (id === 'large_crate') {
-      this._add(g, new THREE.BoxGeometry(1.75, 1.3, 1.3), wood, 0, 0.68, 0);
-      this._add(g, new THREE.BoxGeometry(1.82, 0.16, 1.38), woodDark, 0, 1.38, 0);
-      for (const sx of [-0.68, 0.68]) this._add(g, new THREE.BoxGeometry(0.14, 1.36, 1.36), metal, sx, 0.72, 0);
-      for (const sz of [-0.5, 0.5]) this._add(g, new THREE.BoxGeometry(1.8, 0.16, 0.14), metal, 0, 0.45, sz);
-      this._add(g, new THREE.BoxGeometry(0.26, 0.3, 0.08), this._mat(0xd9b25c, { metal: 0.7, rough: 0.3 }), 0, 0.95, 0.68);
-    } else if (id === 'workbench') {
-      this._add(g, new THREE.BoxGeometry(2.3, 0.16, 1.05), wood, 0, 1.0, 0);
-      for (const sx of [-1.0, 1.0]) for (const sz of [-0.4, 0.4]) this._add(g, new THREE.BoxGeometry(0.14, 0.95, 0.14), woodDark, sx, 0.5, sz);
-      this._add(g, new THREE.BoxGeometry(2.0, 0.1, 0.8), woodDark, 0, 0.42, 0);
-      this._add(g, new THREE.BoxGeometry(0.16, 0.28, 0.62), metal, -0.78, 1.22, 0);
-      this._add(g, new THREE.BoxGeometry(0.1, 0.5, 0.1), wood, -0.45, 1.3, 0.22, 0, 0, -0.4);
-      this._add(g, new THREE.BoxGeometry(0.42, 0.14, 0.16), metal, -0.36, 1.56, 0.22, 0, 0, -0.4);
-      this._add(g, new THREE.BoxGeometry(0.7, 0.09, 0.24), wood, 0.35, 1.13, -0.1, 0, 0.2, 0);
-      this._add(g, new THREE.TorusGeometry(0.2, 0.05, 6, 12), this._mat(0xb08a52, { rough: 0.7 }), 0.95, 1.16, -0.25, Math.PI / 2, 0, 0);
-    } else if (id === 'smithy') {
-      this._add(g, new THREE.BoxGeometry(2.6, 0.55, 1.7), stone, 0, 0.28, 0);
-      this._add(g, new THREE.BoxGeometry(2.2, 0.85, 1.25), stoneDark, 0, 0.92, 0);
-      this._add(g, new THREE.BoxGeometry(1.5, 0.16, 0.95), emberMat, 0, 1.28, 0, 0, 0, 0, false);
-      this._add(g, new THREE.BoxGeometry(0.5, 1.6, 0.5), stone, -1.05, 1.5, -0.4);
-      this._add(g, new THREE.BoxGeometry(0.8, 0.22, 0.7), this._mat(0x3b3f45, { metal: 0.6, rough: 0.5 }), -1.05, 2.32, -0.4);
-      // anvil
-      this._add(g, new THREE.BoxGeometry(0.7, 0.2, 0.3), this._mat(0x2f3338, { metal: 0.8, rough: 0.4 }), 1.85, 0.72, 0.35);
-      this._add(g, new THREE.BoxGeometry(0.38, 0.42, 0.3), woodDark, 1.85, 0.4, 0.35);
-      this._add(g, new THREE.CylinderGeometry(0.08, 0.11, 0.55, 6), metal, 2.3, 0.9, 0.35, 0, 0, Math.PI / 2);
-      const f = this._add(g, new THREE.ConeGeometry(0.3, 0.75, 6), flameMat, 0, 1.65, 0, 0, 0, 0, false);
-      flames.push(f);
-      if (!st.lit) f.visible = false;
-    } else if (id === 'forge') {
-      this._add(g, new THREE.BoxGeometry(2.3, 1.7, 1.8), stoneDark, 0, 0.85, 0);
-      this._add(g, new THREE.BoxGeometry(1.9, 1.1, 1.9), stone, 0, 0.75, 0.05);
-      const mouth = this._add(g, new THREE.BoxGeometry(1.15, 0.8, 0.12), this._mat(0x1d1614, { rough: 0.9 }), 0, 0.82, 0.93);
-      const glow = this._add(g, new THREE.BoxGeometry(0.95, 0.55, 0.1), emberMat, 0, 0.7, 0.96, 0, 0, 0, false);
-      this._add(g, new THREE.CylinderGeometry(0.5, 0.62, 1.9, 8), stone, 1.05, 2.4, -0.55);
-      this._add(g, new THREE.CylinderGeometry(0.62, 0.5, 0.25, 8), stoneDark, 1.05, 3.4, -0.55);
-      this._add(g, new THREE.BoxGeometry(0.8, 0.9, 0.08), woodDark, -0.2, 0.7, 1.0);
-      const f = this._add(g, new THREE.ConeGeometry(0.28, 0.7, 6), flameMat, 0, 1.16, 0.92, 0, 0, 0, false);
-      flames.push(f);
-      if (!st.lit) { f.visible = false; glow.material = this._mat(0x2a201c, { rough: 0.9 }); }
-    } else if (id === 'cookpot') {
-      for (const a of [-0.5, 0.5]) {
-        this._add(g, new THREE.BoxGeometry(0.1, 1.15, 0.1), woodDark, a, 0.58, 0.48, 0.32, 0, 0);
-        this._add(g, new THREE.BoxGeometry(0.1, 1.15, 0.1), woodDark, a, 0.58, -0.48, -0.32, 0, 0);
-      }
-      this._add(g, new THREE.CylinderGeometry(0.06, 0.06, 1.5, 6), metal, 0, 1.36, 0, 0, 0, Math.PI / 2);
-      this._add(g, new THREE.SphereGeometry(0.5, 12, 8, 0, TAU, Math.PI * 0.42, Math.PI * 0.58), this._mat(0x3a3e42, { metal: 0.65, rough: 0.45, side: THREE.DoubleSide }), 0, 0.72, 0);
-      this._add(g, new THREE.CylinderGeometry(0.48, 0.48, 0.05, 12), this._mat(0xb98a4a, { rough: 0.4 }), 0, 0.95, 0, 0, 0, 0, false);
-      for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU; this._add(g, new THREE.DodecahedronGeometry(0.2, 0), i % 2 ? stone : stoneDark, Math.cos(a) * 0.52, 0.12, Math.sin(a) * 0.52); }
-      const c = this._add(g, new THREE.ConeGeometry(0.15, 0.4, 5), flameMat, 0, 0.24, 0, 0, 0, 0, false);
-      if (st.lit) flames.push(c); else c.visible = false;
-    } else if (id === 'mortar_pestle') {
-      this._add(g, new THREE.CylinderGeometry(0.55, 0.65, 0.4, 10), wood, 0, 0.42, 0);
-      for (const sx of [-0.4, 0.4]) this._add(g, new THREE.BoxGeometry(0.14, 0.45, 0.14), woodDark, sx, 0.22, 0);
-      this._add(g, new THREE.CylinderGeometry(0.42, 0.32, 0.42, 12), stone, 0, 0.82, 0);
-      this._add(g, new THREE.CylinderGeometry(0.36, 0.36, 0.05, 12), this._mat(0x8fbf7a, { rough: 0.5, emissive: 0x3d7a3a, ei: 0.25 }), 0, 1.02, 0, 0, 0, 0, false);
-      this._add(g, new THREE.CylinderGeometry(0.07, 0.11, 0.8, 6), stoneDark, 0.16, 1.28, 0.05, 0.3, 0, -0.35);
-      for (let i = 0; i < 4; i++) { const a = i * 1.6; this._add(g, new THREE.SphereGeometry(0.11, 6, 5), this._mat(i % 2 ? 0xc84f55 : 0x6b8fd9, { rough: 0.6 }), Math.cos(a) * 0.75, 0.12, Math.sin(a) * 0.75); }
-    } else if (id === 'drying_rack') {
-      for (const sx of [-1.1, 1.1]) {
-        this._add(g, new THREE.CylinderGeometry(0.07, 0.09, 2.1, 6), woodDark, sx, 1.02, -0.55, 0.25, 0, 0);
-        this._add(g, new THREE.CylinderGeometry(0.07, 0.09, 2.1, 6), woodDark, sx, 1.02, 0.55, -0.25, 0, 0);
-      }
-      for (const sz of [-0.25, 0.25]) this._add(g, new THREE.CylinderGeometry(0.055, 0.055, 2.6, 6), wood, 0, 1.95, sz, 0, 0, Math.PI / 2);
-      for (let i = 0; i < 4; i++) this._add(g, new THREE.BoxGeometry(0.3, 0.5, 0.09), this._mat(i % 2 ? 0xa34d42 : 0x8a5d3c, { rough: 0.85 }), -0.85 + i * 0.56, 1.6, 0.1 + (i % 2 ? 0.1 : -0.1), 0.12, 0, 0);
-      const f = this._add(g, new THREE.ConeGeometry(0.14, 0.35, 5), flameMat, 0, 0.22, 0, 0, 0, 0, false);
-      flames.push(f);
-    } else if (id === 'preserving_bin') {
-      this._add(g, new THREE.BoxGeometry(1.45, 1.05, 1.0), wood, 0, 0.55, 0);
-      this._add(g, new THREE.BoxGeometry(1.52, 0.15, 0.12), metal, 0, 0.98, 0.5);
-      this._add(g, new THREE.BoxGeometry(1.52, 0.15, 0.12), metal, 0, 0.98, -0.5);
-      for (const sx of [-0.62, 0.62]) this._add(g, new THREE.BoxGeometry(0.14, 1.1, 1.06), woodDark, sx, 0.6, 0);
-      this._add(g, new THREE.CylinderGeometry(0.19, 0.19, 0.32, 9), this._mat(0x9a8d74, { rough: 0.6 }), -0.3, 1.24, 0);
-      this._add(g, new THREE.CylinderGeometry(0.19, 0.19, 0.32, 9), this._mat(0x9a8d74, { rough: 0.6 }), 0.18, 1.24, 0.05);
-      this._add(g, new THREE.CylinderGeometry(0.15, 0.15, 0.26, 9), this._mat(0x6f8f6a, { rough: 0.6 }), 0.5, 1.21, -0.1);
-    }
-    if (flames.length) g.userData.flames = flames;
-    g.userData.fireBaseY = 0.6;
+  supported(part, pos, yaw, self) {
+    for (const s of this.around(pos.x, pos.z)) { if (s === self) continue; const dy = s.pos.y - pos.y, d = Math.hypot(s.pos.x - pos.x, s.pos.z - pos.z), W = ['wall', 'doorframe', 'window'].includes(s.part), F = s.part === 'foundation' || s.part === 'ceiling'; switch (part) { case 'wall': case 'window': case 'doorframe': if ((F && Math.abs(dy) < .1 && d < 2.1) || (W && Math.abs(dy + STOREY) < .1 && d < .3)) return true; break; case 'door': if (s.part === 'doorframe' && d < .3 && Math.abs(dy) < .2) return true; break; case 'ceiling': case 'roof': if ((W && Math.abs(dy + STOREY) < .1 && d < 2.1) || (s.part === 'pillar' && Math.abs(dy + STOREY) < .1 && d < 3)) return true; if (s.part === 'ceiling' && part === 'ceiling' && Math.abs(dy) < .1 && d < 4.1 && this.anchored(s)) return true; if (part === 'roof' && (s.part === 'ceiling' && Math.abs(dy) < .1 && d < 4.1 || s.part === 'roof' && d < 4.7 && Math.abs(dy) < 2.3 && this.anchored(s))) return true; break; case 'stairs': if (F && d < 4.1 && Math.abs(dy) < 3.1) return true; break; case 'pillar': if ((F && Math.abs(dy) < .1 && d < 3) || (s.part === 'pillar' && Math.abs(dy + STOREY) < .1 && d < .3)) return true; break; } } return false;
   }
-
-  // -------------------------------------------------------------------------
-  // Structure lifecycle
-  // -------------------------------------------------------------------------
-  _createStructure(opt, x, y, z, rot, extra = {}) {
-    const st = {
-      id: extra.id || uid('st'), def: opt, optionId: opt.id, kind: opt.kind,
-
-      piece: opt.piece || null, tier: opt.tier || null, stationId: opt.station || null,
-      x, y, z, rot: rot || 0, hp: extra.hp ?? opt.hp, maxHp: extra.maxHp ?? opt.hp,
-      lit: extra.lit ?? true, doorOpen: !!extra.doorOpen, builtAt: Date.now(),
-      light: 0, role: null, warmth: 0, radius: opt.radius || 2, utility: null, respawn: false, storage: null, lightObj: null,
-      _flicker: rand(0, 10),
-    };
-    if (opt.kind === 'station') {
-      const def = STATION_MAP[opt.station] || {};
-      st.stationId = opt.station;
-      st.role = def.station || null;
-      st.light = def.light || 0;
-      st.warmth = def.warmth || 0;
-      st.radius = def.radius || 2;
-      st.utility = def.utility || null;
-      st.respawn = !!def.respawn;
-      st.foodStation = def.station || null;
-      st.isStation = true;
-      if (def.storage) {
-        const inv = new Inventory(def.storage, { kind: 'storage' });
-        inv.label = def.name;
-        if (extra.storage) inv.load(extra.storage);
-        st.storage = inv;
-      }
-    }
-    const group = new THREE.Group();
-    group.position.set(st.x, st.y, st.z);
-    group.rotation.y = st.rot;
-    st.mesh = this._buildStructureMesh(opt, st, false);
-    group.add(st.mesh);
-    st.group = group;
-    st.mesh.userData.structureId = st.id;
-    if (st.light > 0) {
-      const isFire = ['campfire', 'standing_torch', 'smithy', 'forge', 'cookpot', 'drying_rack'].includes(st.stationId);
-      const light = new THREE.PointLight(isFire ? 0xffa04a : 0xffd9a0, isFire ? 2.4 : 1.5, st.light * 2.2, 2);
-      light.position.set(0, st.stationId === 'standing_torch' ? 2.8 : 1.4, 0);
-      group.add(light);
-      st.lightObj = light;
-    }
-    this.root.add(group);
-    return st;
+  anchored(s) { return this.around(s.pos.x, s.pos.z).some(q => (['wall', 'doorframe', 'window'].includes(q.part) && Math.hypot(q.pos.x - s.pos.x, q.pos.z - s.pos.z) < 2.1 || q.part === 'pillar' && Math.hypot(q.pos.x - s.pos.x, q.pos.z - s.pos.z) < 3) && Math.abs(q.pos.y - s.pos.y + STOREY) < 2.4); }
+  // ---- interaction ----
+  prompt(s) { if (s.P.opens) return s.open ? 'Close' : 'Open'; if (s.P.sleep) return this.game.time.isNight ? 'Sleep until morning' : 'Rest here (set respawn)'; if (s.P.crop) return !s.crop ? 'Plant seeds' : s.crop.p >= 1 ? 'Harvest berries' : `${Math.round(s.crop.p * 100)}% grown${s.wet > 0 ? '' : ' · needs water (hold a waterskin)'}`; if (s.P.water) return `Drink / refill (${Math.round(s.water)} L)`; if (s.part === 'standing_torch') return s.on ? 'Put out' : 'Light'; if (s.P.fuel) return `Open ${s.name}`; if (s.inv) return `Open ${s.name}`; if (s.P.station) return `Craft at ${s.name}`; return null; }
+  use(s) {
+    const g = this.game, p = g.player; if (s.P.opens) { s.open = !s.open; g.audio.play('door', s.pos); return; } if (s.P.sleep) return p.sleepIn(s); if (s.P.crop) return this.useCrop(s); if (s.P.water) { if (s.water < 5) return g.ui.notify('The barrel is empty. It fills when it rains.', 'info'); s.water -= 5; p.drink(26); const w = p.inv.slots.find(q => q && q.id === 'waterskin' && (q.x?.c ?? 0) < 5); if (w) { w.x = { c: 5 }; s.water = Math.max(0, s.water - 5); p.inv.touch(); g.ui.notify('Waterskin refilled', 'item'); } return; } if (s.part === 'standing_torch') return this.toggle(s); if (s.inv) { g.ui.openContainer(s); g.audio.play('chest', s.pos); return; } if (s.P.station) g.ui.open('crafting');
   }
-
-  addStructure(st) {
-    this.structures.push(st);
-    return st;
-  }
-
-  placeFromOptionId(optionId, x, z, rot = 0, extra = {}) {
-    const opt = OPT_MAP[optionId];
-    if (!opt) return null;
-    const y = extra.y ?? rawHeight(x, z);
-    const st = this._createStructure(opt, x, y, z, rot, extra);
-    this.addStructure(st);
-    if (st.respawn) this.setRespawn(st);
-    return st;
-  }
-
-  removeStructure(st, opts = {}) {
-    const i = this.structures.indexOf(st);
-    if (i < 0) return;
-    this.structures.splice(i, 1);
-    if (st.group?.parent) st.group.parent.remove(st.group);
-    if (this.respawnId === st.id) {
-      this.respawnId = null;
-      const alt = this.structures.find((s) => s.respawn);
-      if (alt) this.respawnId = alt.id;
-    }
-    if (!opts.silent) {
-      const p = new THREE.Vector3(st.x, st.y + 0.6, st.z);
-      this.game.effects?.burst?.(p, { count: 18, colors: [0xcdbfa5, 0x8a6945, 0x9a9a92], speed: 4, life: 0.9, size: 0.35, gravity: -9, up: 1.4, spread: 0.8 });
-      this.game.effects?.dust?.(p, 8);
-      this.game.audio?.play?.('demolish', { vol: 0.8 });
-    }
-  }
-
-  damageStructure(st, amount, source = {}) {
-    if (!st || amount <= 0) return;
-    st.hp = Math.max(0, st.hp - amount);
-    this.game.effects?.sparks?.(new THREE.Vector3(st.x, st.y + 1, st.z), 6);
-    this.game.effects?.damageNumber?.(new THREE.Vector3(st.x, st.y + 2.2, st.z), Math.round(amount), 'rock');
-    if (st.hp <= 0) {
-      this.game.ui?.toast?.(`${st.def.name} was destroyed!`, 'danger', 4);
-      this.removeStructure(st);
-    }
-  }
-
-  repairStructure(st, amount, player) {
-    if (!st || st.hp >= st.maxHp) return false;
-    const add = Math.min(st.maxHp - st.hp, amount);
-    st.hp += add;
-    this.game.effects?.heal?.(new THREE.Vector3(st.x, st.y + 1, st.z), 6);
-    this.game.audio?.play?.('build', { vol: 0.5 });
-    return true;
-  }
-
-  // -------------------------------------------------------------------------
-  // Queries
-  // -------------------------------------------------------------------------
-  get(id) { return this.structures.find((s) => s.id === id) || null; }
-
-  getNearbyStations(pos, radius = 9) {
-    const out = new Set();
-    for (const st of this.structures) {
-      if (!st.role || st.hp <= 0) continue;
-      if (Math.hypot(st.x - pos.x, st.z - pos.z) <= radius + (st.radius || 0) * 0.5) out.add(st.role);
-    }
-    return out;
-  }
-
-  getNearestStructure(pos, maxDist = 4.5, filter = null) {
-    let best = null, bd = maxDist;
-    for (const st of this.structures) {
-      if (filter && !filter(st)) continue;
-      const d = Math.hypot(st.x - pos.x, st.z - pos.z);
-      const rr = st.radius || 1.5;
-      const lim = maxDist + rr * 0.75;
-      if (d < lim && d - rr * 0.5 < bd) { bd = d - rr * 0.5; best = st; }
-    }
-    return best;
-  }
-
-  getAimedStructure(origin, dir, maxDist = 4.2) {
-    let best = null, bs = maxDist;
-    for (const st of this.structures) {
-      const cx = st.x, cy = st.y + 1.2, cz = st.z;
-      const to = new THREE.Vector3(cx - origin.x, cy - origin.y, cz - origin.z);
-      const t = to.dot(dir);
-      if (t < 0 || t > maxDist) continue;
-      const perp = to.addScaledVector(dir, -t).length();
-      const rr = Math.max(1.1, (st.radius || 2) + 0.2);
-      if (perp < rr && t < bs) { bs = t; best = st; }
-    }
-    return best;
-  }
-
-  isOnStructure(pos) {
-    if (!pos) return false;
-    for (const st of this.structures) {
-      if (!st.piece) continue;
-      if (!['foundation', 'ceiling', 'ramp', 'stairs'].includes(st.piece)) continue;
-      if (Math.abs(pos.x - st.x) < 2.05 && Math.abs(pos.z - st.z) < 2.05 && Math.abs(pos.y - (st.y + (st.piece === 'ceiling' ? 2.9 : 0.34))) < 1.2) return true;
-    }
-    return false;
-  }
-
-  setRespawn(st) {
-    this.respawnId = st.id;
-    this.game.ui?.toast?.(`Respawn point set: ${st.def.name}.`, 'info', 3);
-  }
-
-  getRespawnPos() {
-    const st = this.get(this.respawnId);
-    if (!st) return null;
-    return { x: st.x + 1.2, y: rawHeight(st.x + 1.2, st.z + 1.2) + 0.2, z: st.z + 1.2 };
-  }
-
-  getNearestRespawn(pos, maxDist = 4.5) {
-    return this.getNearestStructure(pos, maxDist, (s) => !!s.respawn);
-  }
-
-  // -------------------------------------------------------------------------
-  // Build mode
-  // -------------------------------------------------------------------------
-  get options() { return BUILD_OPTS; }
-
-  enterBuildMode(optionId = null) {
-    if (optionId) {
-      const idx = BUILD_OPTS.findIndex((o) => o.id === optionId);
-      if (idx >= 0) this.optionIndex = idx;
-    }
-    const opt = BUILD_OPTS[this.optionIndex];
-    this.buildMode = { option: opt, rot: 0, valid: false, reason: '', x: 0, y: 0, z: 0 };
-    this._rebuildGhost();
-    this.ghostRoot.visible = true;
-    this.game.ui?.toast?.('Build mode — LMB place, R rotate, wheel next piece, RMB / B cancel.', 'info', 4);
-    return this.buildMode;
-  }
-
-  exitBuildMode() {
-    this.buildMode = null;
-    this.ghostRoot.visible = false;
-    this.ghostRoot.clear();
-  }
-
-  selectOption(optionId) {
-    const idx = BUILD_OPTS.findIndex((o) => o.id === optionId);
-    if (idx < 0) return;
-    this.optionIndex = idx;
-    if (this.buildMode) {
-      this.buildMode.option = BUILD_OPTS[idx]; this.buildMode.rot = 0;
-      this._rebuildGhost();
-    }
-  }
-
-  cycleOption(dir = 1) {
-    this.optionIndex = (this.optionIndex + dir + BUILD_OPTS.length) % BUILD_OPTS.length;
-    if (this.buildMode) {
-      this.buildMode.option = BUILD_OPTS[this.optionIndex]; this.buildMode.rot = 0;
-      this._rebuildGhost();
-    }
-    this.game.audio?.play?.('uiClick', { vol: 0.4 });
-    return this.buildMode?.option;
-  }
-
-  rotateBuild() {
-    if (!this.buildMode) return;
-    this.buildMode.rot += Math.PI / 2;
-    this._rebuildGhost();
-  }
-
-  _rebuildGhost() {
-    const bm = this.buildMode; if (!bm) return;
-    this.ghostRoot.clear();
-    const temp = { doorOpen: false, lit: true };
-    bm.ghost = this._buildStructureMesh(bm.option, temp, true);
-    bm.mats = bm.ghost.userData.ghostMats || [];
-    this.ghostRoot.add(bm.ghost);
-    this.ghostRoot.rotation.y = bm.rot;
-  }
-
-  _anchoredGrid(x, z, anchor) {
-    if (anchor) {
-      return { x: anchor.x + Math.round((x - anchor.x) / SNAP_PIECE) * SNAP_PIECE, z: anchor.z + Math.round((z - anchor.z) / SNAP_PIECE) * SNAP_PIECE };
-    }
-    return { x: Math.round(x / 2) * 2, z: Math.round(z / 2) * 2 };
-  }
-
-  _supportPieceNear(x, z, maxDist = 6.2) {
-    for (const st of this.structures) {
-      if (st.kind !== 'piece') continue;
-      if (!['wall', 'doorframe', 'window', 'pillar'].includes(st.piece)) continue;
-      if (Math.hypot(st.x - x, st.z - z) <= maxDist) return st;
-    }
-    return null;
-  }
-
-  _computeCandidate() {
-    const bm = this.buildMode, player = this.game.player, camera = this.game.camera;
-    const opt = bm.option;
-    // Ray-march look direction onto terrain.
-    const origin = camera.position.clone();
-    const dir = player.getLookDir(new THREE.Vector3());
-    let px = player.position.x - Math.sin(player.camYaw) * 4, pz = player.position.z - Math.cos(player.camYaw) * 4;
-    if (dir.y < -0.02) {
-      let t = 1.0, found = false;
-      while (t < 16) {
-        const x = origin.x + dir.x * t, y = origin.y + dir.y * t, z = origin.z + dir.z * t;
-        const h = rawHeight(x, z);
-        if (y <= h + 0.1) { px = x; pz = z; found = true; break; }
-        t += 0.5;
-      }
-      if (!found) { px = player.position.x + dir.x * 6; pz = player.position.z + dir.z * 6; }
-    }
-    // Clamp reach
-    const dx = px - player.position.x, dz = pz - player.position.z;
-    const dd = Math.hypot(dx, dz);
-    const maxReach = 9.5;
-    if (dd > maxReach) { px = player.position.x + dx / dd * maxReach; pz = player.position.z + dz / dd * maxReach; }
-    // Snap
-    let nx, nz;
-    let anchor = null;
-    if (opt.kind === 'piece') {
-      for (const st of this.structures) {
-        if (st.kind === 'piece' && Math.hypot(st.x - px, st.z - pz) < 16) {
-          if (!anchor || Math.hypot(st.x - px, st.z - pz) < Math.hypot(anchor.x - px, anchor.z - pz)) anchor = st;
-        }
-      }
-      const g = this._anchoredGrid(px, pz, anchor);
-      nx = g.x; nz = g.z;
-    } else {
-      nx = Math.round(px / SNAP_STATION) * SNAP_STATION;
-      nz = Math.round(pz / SNAP_STATION) * SNAP_STATION;
-    }
-    let ny = rawHeight(nx, nz);
-    const piece = opt.piece;
-    if (piece === 'ceiling' || piece === 'roof') ny += 2.95;
-    bm.x = nx; bm.y = ny; bm.z = nz;
-    // Validity checks
-    let valid = true, reason = '';
-    const inv = player.inventory;
-    const missing = [];
-    for (const [id, qty] of Object.entries(opt.cost)) {
-      const have = inv.countItem(id);
-      if (have < qty) missing.push(`${itemName(id)} ${have}/${qty}`);
-    }
-    if (missing.length) { valid = false; reason = `Missing: ${missing.slice(0, 3).join(', ')}${missing.length > 3 ? '…' : ''}`; }
-    const rawHere = rawHeight(nx, nz);
-    if (valid && rawHere < WATER_LEVEL + 0.25) { valid = false; reason = 'Cannot build in deep water'; }
-    if (valid && slopeAt(nx, nz) > 1.3) { valid = false; reason = 'Ground is too steep'; }
-    if (valid && player.inCave) { valid = false; reason = 'Cannot build inside caves'; }
-    if (valid && Math.hypot(nx - player.position.x, nz - player.position.z) < 1.3) { valid = false; reason = 'Too close to yourself'; }
-    if (valid && opt.kind === 'piece') {
-      if (piece === 'door') {
-        const frame = this.structures.find((s) => s.kind === 'piece' && s.piece === 'doorframe' && Math.hypot(s.x - nx, s.z - nz) < 2.6);
-        if (!frame) { valid = false; reason = 'Doors need a doorframe on the same spot'; }
-      }
-      if (piece === 'ceiling' || piece === 'roof') {
-        if (!this._supportPieceNear(nx, nz)) { valid = false; reason = `Needs a nearby ${piece === 'roof' ? 'pillar' : 'wall or pillar'} for support`; }
-      }
-      // duplicate piece at the same cell
-      if (valid) {
-        const dup = this.structures.find((s) => s.kind === 'piece' && s.piece === piece && s.tier === opt.tier && Math.hypot(s.x - nx, s.z - nz) < 0.9);
-        if (dup) { valid = false; reason = 'Something is already built there'; }
-      }
-      if (valid && piece !== 'foundation' && piece !== 'door') {
-        // pieces other than doors may overlap foundations, but not other non-door pieces
-        const conflict = this.structures.find((s) => s.kind === 'piece' && Math.hypot(s.x - nx, s.z - nz) < 0.9 && s.piece !== 'foundation' && !(piece === 'foundation'));
-        if (conflict) { valid = false; reason = 'Blocked by another structure'; }
-      }
-    } else if (valid && opt.kind === 'station') {
-      const near = this.structures.find((s) => Math.hypot(s.x - nx, s.z - nz) < 1.7);
-      if (near) { valid = false; reason = 'Too close to another structure'; }
-    }
-    bm.valid = valid; bm.reason = reason;
-    return bm;
-  }
-
-  updatePreview() {
-    const bm = this.buildMode; if (!bm) return;
-    this._computeCandidate();
-    this.ghostRoot.position.set(bm.x, bm.y, bm.z);
-    this.ghostRoot.rotation.y = bm.rot;
-    if (bm.ghost) {
-      const col = bm.valid ? 0x6bff9a : 0xff5a4a;
-      for (const m of bm.mats) { m.emissive.setHex(col); m.emissiveIntensity = 0.35 + Math.sin(this.time * 6) * 0.1; }
-      // Point flame meshes at the build state; hide flames when not litness
-    }
-    if (bm.option.kind === 'station' && bm.ghost?.userData?.flames) {
-      for (const f of bm.ghost.userData.flames) f.visible = bm.valid;
-    }
-  }
-
-  placeCurrent() {
-    const bm = this.buildMode; if (!bm) return false;
-    this._computeCandidate();
-    if (!bm.valid) {
-      this.game.audio?.play?.('uiError', { vol: 0.5 });
-      this.game.ui?.toast?.(bm.reason || 'Cannot build here', 'warning', 2.5);
-      return false;
-    }
-    const opt = bm.option, player = this.game.player, inv = player.inventory;
-    for (const [id, qty] of Object.entries(opt.cost)) {
-      if (inv.countItem(id) < qty) { this.game.ui?.toast?.(`Missing ${itemName(id)}`, 'warning'); return false; }
-    }
-    for (const [id, qty] of Object.entries(opt.cost)) inv.removeItem(id, qty);
-    const st = this._createStructure(opt, bm.x, bm.y, bm.z, bm.rot);
-    this.structures.push(st);
-    if (st.respawn) this.setRespawn(st);
-    // Feedback
-    const pos = new THREE.Vector3(st.x, st.y + 0.5, st.z);
-    this.game.effects?.dust?.(pos, 8);
-    this.game.effects?.ring?.(pos, 0xffd27a, 0.3, 3.2, 0.4);
-    this.game.audio?.play?.('place', { vol: 0.8 });
-    const key = opt.kind === 'station' ? opt.station : opt.piece;
-    this.game.missions?.record?.('build', key, 1);
-    this.game.missions?.record?.('build', 'any', 1);
-    // Leveling / tracking for a few build-related missions
-    if (st.role === 'workbench') this.game.ui?.toast?.(`Workbench built — crafting stations nearby: Workbench.`, 'success', 3);
-    // Rebuild ghost for next placement (materials may have run out)
-    this._computeCandidate();
-    return true;
-  }
-
-  // -------------------------------------------------------------------------
-  // Interactions
-  // -------------------------------------------------------------------------
-  getInteraction(player) {
-    // Aimed structure first for storage / doors / sleeping
-    const origin = player.getEyePosition(new THREE.Vector3());
-    const dir = player.getLookDir(new THREE.Vector3());
-    let st = this.getAimedStructure(origin, dir, 4.6);
-    if (!st) st = this.getNearestStructure(player.position, 3.2, (s) => !!s.storage || s.piece === 'door' || !!s.respawn);
-    if (!st) return null;
-    if (st.storage) return { type: 'structureStorage', structure: st, label: `Open ${st.def.name}`, key: 'E', icon: 'chest' };
-    if (st.piece === 'door') return { type: 'door', structure: st, label: st.doorOpen ? 'Close Door' : 'Open Door', key: 'E' };
-    if (st.respawn) return { type: 'sleep', structure: st, label: `Sleep in ${st.def.name}`, key: 'E' };
-    return null;
-  }
-
-  toggleDoor(st) {
-    if (!st || st.piece !== 'door') return;
-    st.doorOpen = !st.doorOpen;
-    const hinge = st.mesh?.userData?.hinge;
-    if (hinge) hinge.rotation.y = st.doorOpen ? -1.45 : 0;
-    this.game.audio?.play?.('uiOpen', { vol: 0.5 });
-  }
-
-  // -------------------------------------------------------------------------
-  // Update
-  // -------------------------------------------------------------------------
+  useCrop(s) { const g = this.game, p = g.player; if (!s.crop) { if (!p.inv.remove('plant_seed', 1)) return g.ui.notify('You need Plant Seeds. Foraging sometimes finds them.', 'bad'); s.crop = { p: 0 }; g.audio.play('rustle', s.pos); g.ui.notify('Planted. Water it with a waterskin or let the rain do it.', 'item'); this.cropMesh(s); } else if (s.crop.p >= 1) { const n = 10 + Math.floor(Math.random() * 9); p.give('sunberry', n); p.give('emberberry', Math.ceil(n / 2)); p.give('duskberry', Math.ceil(n / 3)); s.crop = { p: .3 }; g.progress.xp(8); g.audio.play('rustle', s.pos); this.cropMesh(s); } else { const w = p.inv.slots.find(q => q && q.id === 'waterskin' && (q.x?.c ?? 0) > 0); if (w) { w.x = { c: w.x.c - 1 }; p.inv.touch(); s.wet = Math.min(600, s.wet + 200); g.audio.play('drink', s.pos); } else g.ui.notify('Still growing', 'info'); } }
+  cropMesh(s) { if (s.plant) s.mesh.remove(s.plant); s.plant = null; if (!s.crop) return; const T = this.game.veg.types.berry, g = new THREE.Group(); for (const [x, z] of [[-.4, -.4], [.4, -.35], [-.35, .4], [.42, .42]]) for (const q of T.parts) { const m = new THREE.Mesh(q.near, this.game.veg.mats[q.mat]); m.position.set(x, .3, z); g.add(m); } s.plant = g; s.mesh.add(g); this.cropScale(s); }
+  cropScale(s) { const k = .12 + .5 * s.crop.p; s.plant.children.forEach(m => m.scale.setScalar(k)); }
+  toggle(s) { if (s.P.fuel && !s.on && !this.fuelOf(s) && s.fuelT <= 0) { this.game.ui.notify('Add wood or another fuel first', 'bad'); return; } s.on = !s.on; this.syncFire(s); this.game.audio.play(s.on ? 'forge' : 'close', s.pos); }
+  syncFire(s) { if (s.light) s.light.off = !s.on; if (s.fire) s.fire.off = !s.on; }
+  fuelOf(s) { return s.inv && Object.keys(s.P.fuel).find(f => s.inv.count(f)); }
+  cookable(s) { for (const q of s.inv.slots) if (q) { const D = this.game.items[q.id]; if (s.part === 'campfire' && D.cook) return { in: q.id, n: 1, out: D.cook, t: 5 }; if (s.part === 'forge' && q.id === 'metal_ore' && s.inv.count('metal_ore') >= 2) return { in: 'metal_ore', n: 2, out: 'metal_ingot', t: 4.5 }; } if (s.part === 'forge' && s.inv.count('wood') >= 3 && s.inv.count('charcoal') < 100) return { in: 'wood', n: 2, out: 'charcoal', t: 6 }; return null; }
   update(dt) {
-    this.time += dt;
-    if (this.buildMode) this.updatePreview();
-    this.fxTimer -= dt;
-    const fxTick = this.fxTimer <= 0;
-    if (fxTick) this.fxTimer = 0.28;
-    const player = this.game.player;
-    const px = player ? player.position.x : 0, pz = player ? player.position.z : 0;
-    for (const st of this.structures) {
-      // Flicker lights & flames
-      if (st.lightObj) {
-        const fl = 0.85 + Math.sin(this.time * 9 + st._flicker) * 0.08 + Math.sin(this.time * 23.7 + st._flicker * 2) * 0.05;
-        st.lightObj.intensity = (st.lit ? 2.35 : 0) * fl;
-        st.lightObj.visible = st.lit;
-      }
-      const flames = st.mesh?.userData?.flames;
-      if (flames) {
-        for (let i = 0; i < flames.length; i++) {
-          const f = flames[i];
-          f.visible = st.lit;
-          if (st.lit) {
-            f.scale.y = 1 + Math.sin(this.time * 11 + i * 2.1 + st._flicker) * 0.22;
-            f.scale.x = 1 + Math.sin(this.time * 8 + i) * 0.1;
-            f.rotation.y = this.time * 1.5 + i;
-          }
-        }
-      }
-      if (fxTick && st.lit && st.light > 0) {
-        const d = Math.hypot(st.x - px, st.z - pz);
-        if (d < 55 && this.game.effects?.embers) {
-          const fireY = st.y + (st.stationId === 'standing_torch' ? 2.7 : st.stationId === 'forge' ? 1.2 : 0.9);
-          this.game.effects.embers(new THREE.Vector3(st.x + rand(-0.2, 0.2), fireY, st.z + rand(-0.2, 0.2)), 1);
-        }
-      }
-    }
-    // Drying racks convert raw meat to jerky over time.
-    this.dryTimer -= dt;
-    if (this.dryTimer <= 0) {
-      this.dryTimer = 6;
-      for (const st of this.structures) {
-        if (st.utility !== 'drying' || !st.storage) continue;
-        const inv = st.storage;
-        for (let i = 0; i < inv.slots.length; i++) {
-          const s = inv.slots[i];
-          if (s && s.id === 'raw_meat') {
-            const left = inv.addItem('jerky', 1, {});
-            if (left === 0) { inv.removeFromSlot(i, 1); st._dried = (st._dried || 0) + 1; }
-            break;
-          }
-        }
-      }
-    }
+    const g = this.game, P = g.player.pos; if (this.placing) { if (!g.ui.current && !g.player.mount) this.updatePlacing(dt); else this.ghost.visible = false; }
+    for (const s of this.list) { if (s.leaf) { const t = s.open ? 1 : 0; if (Math.abs(s.swing - t) > .002) { s.swing = damp(s.swing, t, 7, dt); if (s.part === 'door') s.leaf.rotation.y = -s.swing * 1.75; else { s.leaf.position.y = s.swing * 3.2; s.leaf.visible = s.swing < .97; } } } }
+    this.tick += dt; if (this.tick < .5) return; const d = this.tick; this.tick = 0;
+    for (const s of this.list) { s.mesh.visible = Math.hypot(s.pos.x - P.x, s.pos.z - P.z) < 260; if (s.P.fuel && s.on) { s.fuelT -= d; if (s.fuelT <= 0) { const f = this.fuelOf(s); if (f) { s.inv.remove(f, 1); s.fuelT = s.P.fuel[f]; if (s.part === 'campfire' && f === 'wood' && Math.random() < .5) s.inv.add('charcoal', 1); } else { s.on = false; s.fuelT = 0; this.syncFire(s); continue; } } const c = this.cookable(s); if (c) { s.cook += d; s.cookFor = c.t; if (s.cook >= c.t) { s.cook = 0; if (s.inv.room(c.out, 1) || s.inv.count(c.in) <= c.n) { s.inv.remove(c.in, c.n); s.inv.add(c.out, 1); g.progress.xp(c.out === 'metal_ingot' ? 2.5 : .8); g.events.emit('craft', c.out, 1); } } } else s.cook = 0; }
+      if (s.P.water && g.weather.rain > .2 && !g.weather.snow) s.water = Math.min(s.P.water, s.water + d * g.weather.rain * .9); if (s.crop) { if (g.weather.rain > .2) s.wet = Math.min(600, s.wet + d * 3); if (s.wet > 0 && s.crop.p < 1) { s.wet -= d; const o = s.crop.p; s.crop.p = Math.min(1, s.crop.p + d / 420); if (Math.floor(o * 12) !== Math.floor(s.crop.p * 12)) this.cropScale(s); } } if (s.P.incubate) for (const e of g.breeding.eggs) if (Math.hypot(e.pos[0] - s.pos.x, e.pos[2] - s.pos.z) < 1.5) e.warm = true; }
   }
-
-  // -------------------------------------------------------------------------
-  // Persistence
-  // -------------------------------------------------------------------------
-  serialize() {
-    return {
-      respawnId: this.respawnId,
-      structures: this.structures.map((st) => ({
-        id: st.id, optionId: st.optionId, x: st.x, y: st.y, z: st.z, rot: st.rot, hp: Math.round(st.hp), maxHp: st.maxHp,
-        lit: st.lit, doorOpen: st.doorOpen, builtAt: st.builtAt,
-        storage: st.storage ? st.storage.serialize() : null,
-      })),
-    };
-  }
-
-  load(data) {
-    this.exitBuildMode();
-    for (const st of [...this.structures]) this.removeStructure(st, { silent: true });
-    this.respawnId = null;
-    if (!data) return;
-    for (const d of data.structures || []) {
-      const opt = OPT_MAP[d.optionId];
-      if (!opt) continue;
-      try {
-        const st = this._createStructure(opt, d.x, d.y, d.z, d.rot || 0, {
-          id: d.id, hp: d.hp, maxHp: d.maxHp, lit: d.lit, doorOpen: d.doorOpen, storage: d.storage, builtAt: d.builtAt,
-        });
-        this.structures.push(st);
-        st._flicker = rand(0, 10);
-      } catch (e) { console.warn('Failed to restore structure', d.optionId, e); }
-    }
-    this.respawnId = data.respawnId && this.get(data.respawnId) ? data.respawnId : (this.structures.find((s) => s.respawn)?.id || null);
-  }
-
-  reset() {
-    this.exitBuildMode();
-    for (const st of [...this.structures]) this.removeStructure(st, { silent: true });
-    this.respawnId = null;
-    this.time = 0;
-  }
+  serialize() { return this.list.map(s => { const o = { id: s.id, item: s.item, pos: s.pos.toArray().map(v => Math.round(v * 1000) / 1000), yaw: Math.round(s.yaw * 1e4) / 1e4, hp: Math.round(s.hp) }; if (s.open) o.open = true; if (s.inv) o.inv = s.inv.serialize(); if (s.P.fuel) { o.on = s.on; o.fuelT = Math.round(s.fuelT); } else if (s.part === 'standing_torch') o.on = s.on; if (s.P.water) o.water = Math.round(s.water); if (s.crop) o.crop = s.crop; if (s.P.crop) o.wet = Math.round(s.wet); return o; }); }
+  load(a) { for (const o of a) if (this.game.items[o.item]) this.create(o); }
 }
