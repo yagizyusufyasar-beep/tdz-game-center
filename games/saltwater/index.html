@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SALTWATER — Maravista</title>
+  <script type="module" crossorigin src="./assets/index-BK_loYeY.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DaAwv5_D.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+
+  <div id="loading">
+    <div class="brand">SALT<span>WATER</span></div>
+    <p id="loadText">Preparing Maravista...</p>
+    <div class="loader"></div>
+  </div>
+
+
+  <div id="home" hidden>
+    <div class="homeContent">
+      <div class="eyebrow">MARAVISTA • FLORIDA</div>
+      <div class="brand">SALT<span>WATER</span></div>
+      <p class="tagline">
+        Everybody wants a piece of paradise.
+      </p>
+      <button id="start" class="primary">ENTER MARAVISTA →</button>
+      <button id="newGame">NEW GAME</button>
+      <button id="homeSettings">SETTINGS</button>
+      <div class="version">MARAVISTA EDITION • 0.2</div>
+    </div>
+  </div>
+
+
+  <div id="hud" hidden>
+    <div id="top">
+      <div id="district"></div>
+      <div id="clock"></div>
+    </div>
+
+
+    <div id="stats">
+      <div id="money"></div>
+      <div id="stars"></div>
+      <div id="policeState"></div>
+    </div>
+
+
+    <div id="objective"></div>
+
+
+    <div id="radar">
+      <canvas id="mini" width="220" height="220"></canvas>
+      <div class="health"><i id="hp"></i></div>
+      <div class="armor"><i id="ap"></i></div>
+    </div>
+
+
+    <div id="speed"></div>
+    <div id="prompt"></div>
+    <div id="toast"></div>
+    <div id="dialogue"></div>
+
+
+    <div id="help">
+      F Interact / Vehicle &nbsp; J Jobs &nbsp;
+      M Map &nbsp; I Inventory &nbsp; P Pause
+    </div>
+
+
+    <div id="damage"></div>
+
+
+    <div id="upgradeHUD">
+      <div id="performance"></div>
+
+
+      <div id="condition">
+        <div class="conditionLabel">
+          DAYANIKLILIK
+        </div>
+
+        <div class="conditionTrack">
+          <i id="staminaFill"></i>
+        </div>
+
+        <div id="nitroArea">
+          <div class="conditionLabel">
+            NITRO
+          </div>
+
+          <div class="conditionTrack">
+            <i id="nitroFill"></i>
+          </div>
+        </div>
+      </div>
+
+
+      <div id="turboEffect"></div>
+    </div>
+  </div>
+
+
+  <div id="panel" hidden>
+    <section>
+      <div class="eyebrow">SALTWATER / MARAVISTA</div>
+      <h1 id="panelTitle"></h1>
+      <div id="panelBody"></div>
+      <button id="closePanel" class="primary">BACK</button>
+    </section>
+  </div>
+
+
+</body>
+</html>

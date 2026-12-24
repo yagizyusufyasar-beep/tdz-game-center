@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="DÖNERCİM 3D — Tarayıcıda çalışan fizik tabanlı 3D dönerci işletme simülasyonu." />
+    <title>DÖNERCİM 3D — Dönerci Simülatörü</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./assets/fonts/fonts.css" />
+    <script type="module" crossorigin src="./assets/index-DU5Psy5u.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BrRQY44u.css">
+  </head>
+  <body>
+    <div id="game-root">
+      <!-- WebGL tuvali buraya eklenir -->
+      <div id="viewport" aria-label="3D oyun alanı"></div>
+
+      <!-- ======================= HUD ======================= -->
+      <div id="hud" class="hidden" aria-live="polite">
+        <div class="hud-topleft">
+          <div class="brand-plate">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="30" height="30">
+                <defs>
+                  <linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#ffd27a" />
+                    <stop offset="1" stop-color="#d8451f" />
+                  </linearGradient>
+                </defs>
+                <path d="M24 4c3 5 10 8 10 17 0 4-2 8-5 10l-2-6c-2 3-3 6-3 10 0 4 2 6 4 8-8 0-15-6-15-14 0-6 3-9 6-12 1 3 2 4 4 5-1-6 0-12 1-18z" fill="url(#bg1)" />
+              </svg>
+            </span>
+            <div>
+              <div class="brand-name">DÖNERCİM <em>3D</em></div>
+              <div class="brand-sub">AŞAMA 1 · DÜKKÂN, FİZİK &amp; ETKİLEŞİM</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-topright">
+          <div class="fps-pill"><span id="hud-fps">60</span> FPS</div>
+          <div class="objectives-card" id="objectives-card">
+            <div class="objectives-head">
+              <span>AŞAMA 1 GÖREVLERİ</span>
+              <button id="objectives-toggle" type="button" title="Görevleri daralt">−</button>
+            </div>
+            <ul id="objectives-list"></ul>
+          </div>
+        </div>
+
+        <div id="crosshair" class="crosshair">
+          <span class="crosshair-dot"></span>
+          <span class="crosshair-ring"></span>
+        </div>
+
+        <div id="hud-prompt" class="prompt hidden">
+          <div class="prompt-main">
+            <span class="keycap" id="prompt-key">E</span>
+            <span id="prompt-text">Etkileşim</span>
+          </div>
+          <div class="prompt-sub" id="prompt-sub"></div>
+        </div>
+
+        <div class="hud-bottomleft">
+          <div class="controls-legend">
+            <div><span class="keycap sm">WASD</span> Hareket</div>
+            <div><span class="keycap sm">Shift</span> Koş</div>
+            <div><span class="keycap sm">E</span> Al / Bırak</div>
+            <div><span class="keycap sm">Sol Tık</span> Kullan</div>
+            <div><span class="keycap sm">Sağ Tık</span> Fırlat</div>
+            <div><span class="keycap sm">ESC</span> Menü</div>
+          </div>
+        </div>
+
+        <div class="hud-bottomright">
+          <div class="held-chip" id="held-chip">
+            <div class="held-label">ELİNDE</div>
+            <div class="held-row">
+              <span class="held-dot" id="held-dot"></span>
+              <span class="held-name" id="held-name">Boş</span>
+            </div>
+            <div class="held-hint" id="held-hint">Bir nesneye bakıp <b>E</b> ile al</div>
+          </div>
+        </div>
+
+        <div id="toast-stack" class="toast-stack"></div>
+        <div id="pointer-hint" class="pointer-hint hidden">Fare kilidi kapalı — devam etmek için ekrana tıkla</div>
+      </div>
+
+      <!-- ======================= YÜKLEME EKRANI ======================= -->
+      <section id="loading-screen" class="screen loading-screen">
+        <div class="loading-inner">
+          <div class="loader-logo">DÖNERCİM <span>3D</span></div>
+          <div class="loader-bar"><div class="loader-bar-fill" id="loading-fill"></div></div>
+          <div class="loader-meta">
+            <span id="loading-label">Dükkân hazırlanıyor…</span>
+            <span id="loading-percent">0%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================= BAŞLANGIÇ EKRANI ======================= -->
+      <section id="start-screen" class="screen start-screen hidden">
+        <div class="start-glow" aria-hidden="true"></div>
+        <div class="start-inner">
+          <div class="stage-pill">AŞAMA 1–3 · FİZİK, DÖNER KESİMİ &amp; DÜRÜM HAZIRLAMA</div>
+          <h1 class="start-title">
+            DÖNERCİM
+            <span class="title-3d">3D</span>
+          </h1>
+          <p class="start-tagline">
+            Tezgâhın arkasına geç. Döneri bıçakla kes, lavaşa malzeme ve sos ekle, dürümü sarıp paketle — dükkânını büyüt.
+          </p>
+
+          <div class="start-features">
+            <span>Gerçek Zamanlı Fizik</span>
+            <span>First Person</span>
+            <span>Three.js + Rapier</span>
+            <span>PBR Grafikler</span>
+            <span>Fiziksel Döner Kesimi</span>
+            <span>Dürüm Sarma &amp; Paketleme</span>
+          </div>
+
+          <div class="start-main">
+            <div class="start-cta">
+              <button id="start-btn" class="btn btn-primary btn-xl" type="button" disabled>
+                <span id="start-btn-label">YÜKLENİYOR…</span>
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="start-note">Başlarken tarayıcı fareyi kilitler (Pointer Lock). Çıkmak için <b>ESC</b>.</div>
+              <div class="quality-row">
+                <span>Grafik Kalitesi</span>
+                <div class="segmented" id="start-quality" role="group" aria-label="Grafik kalitesi">
+                  <button type="button" data-quality="high">Yüksek</button>
+                  <button type="button" data-quality="medium">Orta</button>
+                  <button type="button" data-quality="low">Düşük</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="controls-card">
+              <div class="controls-card-title">KONTROLLER</div>
+              <div class="controls-grid">
+                <div class="ctrl"><span class="keys"><span class="keycap sm">W</span><span class="keycap sm">A</span><span class="keycap sm">S</span><span class="keycap sm">D</span></span><span>Hareket</span></div>
+                <div class="ctrl"><span class="keys"><span class="keycap sm">FARE</span></span><span>Etrafa Bakış</span></div>
+                <div class="ctrl"><span class="keys"><span class="keycap sm">SHIFT</span></span><span>Koşma</span></div>
+                <div class="ctrl"><span class="keys"><span class="keycap sm">SPACE</span></span><span>Zıplama</span></div>
+                <div class="ctrl"><span class="keys"><span class="keycap sm">E</span></span><span>Etkileşim / Nesne Al</span></div>
+                <div class="ctrl"><span class="keys"><span class="keycap sm">SOL TIK</span></span><span>Kullan (bıçak, şişe…)</span></div>
+                <div class="ctrl"><span class="keys"><span class="keycap sm">SAĞ TIK</span></span><span>Nesneyi Bırak / Fırlat</span></div>
+                <div class="ctrl"><span class="keys"><span class="keycap sm">ESC</span></span><span>Menüyü Aç / Kapat</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="start-footer">
+            <span>Poly Haven (CC0) PBR kaplamalar &amp; GLTF modeller</span>
+            <span>·</span>
+            <span>Masaüstü klavye + fare ile oynanır</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================= MOLA MENÜSÜ ======================= -->
+      <section id="pause-menu" class="screen pause-screen hidden">
+        <div class="pause-card">
+          <div class="stage-pill">DÜKKÂN MOLADA</div>
+          <h2 class="pause-title">MOLA</h2>
+          <p class="pause-sub">Döner ocağı seni bekliyor. Hazır olduğunda devam et.</p>
+
+          <div class="pause-actions">
+            <button id="resume-btn" class="btn btn-primary" type="button">DEVAM ET <span class="keycap sm">ESC</span></button>
+            <button id="respawn-btn" class="btn btn-ghost" type="button">Tezgâhın Arkasına Dön</button>
+            <button id="reset-props-btn" class="btn btn-ghost" type="button">Eşyaları Başlangıç Yerine Koy</button>
+          </div>
+
+          <div class="pause-section">
+            <div class="pause-section-title">GRAFİK KALİTESİ</div>
+            <div class="segmented" id="pause-quality" role="group" aria-label="Grafik kalitesi">
+              <button type="button" data-quality="high">Yüksek</button>
+              <button type="button" data-quality="medium">Orta</button>
+              <button type="button" data-quality="low">Düşük</button>
+            </div>
+          </div>
+
+          <div class="pause-section controls-mini">
+            <div><span class="keycap sm">WASD</span> Hareket</div>
+            <div><span class="keycap sm">SHIFT</span> Koş</div>
+            <div><span class="keycap sm">E</span> Etkileşim</div>
+            <div><span class="keycap sm">SOL TIK</span> Kullan</div>
+            <div><span class="keycap sm">SAĞ TIK</span> Bırak</div>
+            <div><span class="keycap sm">SPACE</span> Zıpla</div>
+          </div>
+
+          <div class="pause-footer">
+            <span id="pause-fps">60 FPS</span>
+            <span>·</span>
+            <span>DÖNERCİM 3D v0.3 — Aşama 1, 2 &amp; 3</span>
+          </div>
+        </div>
+      </section>
+
+      <div id="error-box" class="error-box hidden" role="alert"></div>
+    </div>
+  </body>
+</html>

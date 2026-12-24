@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#07111c">
+  <meta name="description" content="PC TYCOON 3D — Three.js ve Rapier3D ile geliştirilen low-poly bilgisayar toplama ve teknoloji şirketi simülasyonu. Aşama 1: Atölye Prototipi.">
+  <title>PC TYCOON 3D — Atölye Prototipi</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307111c'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='26' font-weight='900' text-anchor='middle' fill='%2345dcff'%3EPC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./src/styles/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/",
+        "@dimforge/rapier3d-compat": "./vendor/rapier/rapier.es.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <!-- 3D sahne -->
+    <canvas id="game-canvas" aria-label="PC Tycoon 3D oyun alanı" tabindex="-1"></canvas>
+    <div id="vignette" aria-hidden="true"></div>
+
+    <!-- ============================ HUD ============================ -->
+    <div id="hud" class="hud is-hidden" aria-hidden="true">
+      <div class="hud-top">
+        <div class="hud-chip hud-brand">
+          <span class="brand-badge">PC</span>
+          <span class="brand-copy">
+            <strong>PC TYCOON <em>3D</em></strong>
+            <small>ATÖLYE · AŞAMA 1</small>
+          </span>
+        </div>
+        <div class="hud-top-right">
+          <div class="hud-chip hud-money" title="Kullanılabilir bütçe">
+            <span class="money-symbol">$</span><strong id="hud-money">1,500</strong>
+          </div>
+          <div class="hud-chip hud-status"><span class="status-dot"></span> ÜÇÜNCÜ ŞAHIS</div>
+          <button id="btn-hud-pause" class="hud-chip hud-button" type="button" title="Oyunu duraklat">
+            <kbd>ESC</kbd><span>Menü</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="interact-prompt" class="interact-prompt" role="status" aria-live="polite" aria-hidden="true">
+        <span class="prompt-key" aria-hidden="true">E</span>
+        <span class="prompt-copy">
+          <strong id="prompt-title">Bilgisayarı İncele</strong>
+          <small id="prompt-detail">Tycoon Starter X1 · Yan panel ve donanım</small>
+        </span>
+        <span class="prompt-arrow" aria-hidden="true">→</span>
+      </div>
+
+      <div class="hud-bottom">
+        <div class="hud-chip hud-hints" aria-label="Kontrol ipuçları">
+          <span class="hint"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> Hareket</span>
+          <span class="hint"><kbd>Shift</kbd> Koş</span>
+          <span class="hint"><kbd>Space</kbd> Zıpla</span>
+          <span class="hint"><kbd>E</kbd> Etkileşim</span>
+          <span class="hint"><kbd>P</kbd> PC Yönetimi</span>
+          <span class="hint"><kbd>B</kbd> Mağaza</span>
+        </div>
+        <div class="hud-chip hud-camera-hint">
+          <span class="mouse-glyph" aria-hidden="true"></span>
+          <span>Fare: Kamera</span>
+          <span class="sep">·</span>
+          <span>Tekerlek: Zoom</span>
+          <span class="sep">·</span>
+          <span><kbd>R</kbd> Sıfırla</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================= İNCELEME PANELİ ======================= -->
+    <div id="inspect-overlay" class="inspect-overlay is-hidden" aria-hidden="true">
+      <div class="inspect-topbar">
+        <div class="hud-chip inspect-mode-chip"><span class="status-dot orange"></span> İNCELEME MODU</div>
+        <div class="inspect-exit-hint"><kbd>E</kbd><span>/</span><kbd>ESC</kbd><span>Çıkış</span></div>
+      </div>
+
+      <aside class="inspect-panel" role="dialog" aria-modal="false" aria-labelledby="inspect-title">
+        <header class="inspect-header">
+          <span class="eyebrow">BAŞLANGIÇ KASASI</span>
+          <h2 id="inspect-title">Tycoon Starter X1</h2>
+          <p id="inspect-tagline">Atölye başlangıç kasası · Aero Flow ATX</p>
+        </header>
+
+        <div class="inspect-status">
+          <span class="inspect-status-icon" aria-hidden="true">✓</span>
+          <div>
+            <strong id="inspect-status-title">Montaj tamamlandı</strong>
+            <small id="inspect-status-detail">7/7 bileşen yerinde</small>
+          </div>
+        </div>
+
+        <div class="inspect-stats" id="inspect-stats"></div>
+
+        <div class="inspect-section-head">
+          <span>DONANIM</span>
+          <span id="inspect-count">7 BİLEŞEN</span>
+        </div>
+        <ul class="component-list" id="inspect-list"></ul>
+
+        <footer class="inspect-actions">
+          <button id="btn-toggle-panel" class="btn btn-primary btn-toggle-panel" type="button" aria-pressed="false">
+            <span class="btn-panel-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="3" width="14" height="18" rx="2.5"></rect>
+                <line x1="9" y1="7" x2="9" y2="17"></line>
+                <circle cx="14.5" cy="9" r="1.4"></circle>
+                <circle cx="14.5" cy="14" r="1.4"></circle>
+              </svg>
+            </span>
+            <span class="btn-label">
+              <strong id="toggle-panel-label">Yan Paneli Aç</strong>
+              <small id="toggle-panel-sub">Kasanın içini incele</small>
+            </span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+          <div class="inspect-secondary-row">
+            <button id="btn-inspect-manage" class="btn btn-ghost" type="button">
+              <span>PC Yönetimi</span>
+              <kbd>P</kbd>
+            </button>
+            <button id="btn-inspect-close" class="btn btn-ghost" type="button">
+              <span>İncelemeyi Bitir</span>
+              <kbd>E</kbd>
+            </button>
+          </div>
+          <p class="inspect-hint" id="inspect-panel-hint">Yan cam panel kapalı. İç donanımı görmek için paneli aç.</p>
+        </footer>
+      </aside>
+    </div>
+
+    <!-- ============================ DURAKLATMA ============================ -->
+    <div id="pause-overlay" class="modal-overlay is-hidden" aria-hidden="true">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+        <span class="eyebrow">DURAKLATILDI</span>
+        <h2 id="pause-title">Atölye molası</h2>
+        <p class="modal-lead">Fare imleci serbest bırakıldı. Hazır olduğunda kaldığın yerden devam et.</p>
+
+        <div class="pause-keygrid">
+          <div class="pause-key"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Hareket</span></div>
+          <div class="pause-key"><kbd>Shift</kbd><span>Koşma</span></div>
+          <div class="pause-key"><kbd>Space</kbd><span>Zıplama</span></div>
+          <div class="pause-key"><span class="mouse-glyph" aria-hidden="true"></span><span>Kamera</span></div>
+          <div class="pause-key"><kbd>E</kbd><span>Etkileşim</span></div>
+          <div class="pause-key"><kbd>R</kbd><span>Kamerayı sıfırla</span></div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-resume" class="btn btn-primary" type="button">
+            <span class="btn-label"><strong>Devam Et</strong><small>Kaldığın yerden sürdür</small></span>
+            <span class="btn-arrow" aria-hidden="true">▶</span>
+          </button>
+          <button id="btn-reset-camera" class="btn btn-ghost" type="button">
+            <span>Kamerayı Sıfırla &amp; Devam Et</span>
+            <kbd>R</kbd>
+          </button>
+        </div>
+        <div class="pause-app-row">
+          <button id="btn-pause-pc" class="btn btn-ghost" type="button"><span>PC Yönetimi</span><kbd>P</kbd></button>
+          <button id="btn-pause-store" class="btn btn-ghost" type="button"><span>Donanım Mağazası</span><kbd>B</kbd></button>
+        </div>
+        <div class="pause-app-row pause-app-row--save">
+          <button id="btn-pause-save" class="btn btn-ghost" type="button"><span>Şimdi Kaydet</span></button>
+          <button id="btn-pause-reset-save" class="btn btn-ghost" type="button"><span>Kaydı Sıfırla</span></button>
+        </div>
+        <p class="modal-note" id="pause-save-note">İlerleme otomatik kaydedilir.</p>
+        <p class="modal-note">Devam ederken fare oyuna kilitlenir. Çıkmak için <kbd>ESC</kbd> tuşunu kullanabilirsin.</p>
+      </div>
+    </div>
+
+    <!-- ============================ BAŞLANGIÇ EKRANI ============================ -->
+    <section id="start-screen" class="screen start-screen is-hidden" aria-label="Başlangıç ekranı" aria-hidden="true">
+      <div class="start-content">
+        <div class="kicker"><span class="kicker-line"></span> AŞAMA 1 · ATÖLYE + ELLE MONTAJ</div>
+        <h1 class="hero-title">
+          <span>PC TYCOON</span>
+          <em>3D</em>
+        </h1>
+        <p class="hero-lead">
+          Eski bir dükkânda başlayan hikâye. Bilgisayarları <strong>kasasının başına geçip elle monte et</strong>:
+          vidaları sık, kabloları bağla, güç düğmesine bas. Atölyeni büyüt, imparatorluğa giden ilk adımı at.
+        </p>
+
+        <div class="hero-tags">
+          <span class="tag"><i class="dot cyan"></i> Low-Poly 3D Atölye</span>
+          <span class="tag"><i class="dot orange"></i> Elle PC Montajı</span>
+          <span class="tag"><i class="dot green"></i> Rapier3D Fizik</span>
+        </div>
+
+        <div class="start-actions">
+          <button id="btn-start" class="btn btn-primary btn-xl" type="button">
+            <span class="btn-label">
+              <strong>ATÖLYEYE GİR</strong>
+              <small>Oyunu başlat · Fare oyuna kilitlenir</small>
+            </span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+
+        <div class="controls-card" aria-label="Kontroller">
+          <div class="control">
+            <span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>
+            <span><strong>Hareket</strong><small>Kamera yönüne göre</small></span>
+          </div>
+          <div class="control">
+            <span class="keys"><kbd>Shift</kbd></span>
+            <span><strong>Koş</strong><small>Daha hızlı ilerle</small></span>
+          </div>
+          <div class="control">
+            <span class="keys"><kbd>Space</kbd></span>
+            <span><strong>Zıpla</strong><small>Engelleri aş</small></span>
+          </div>
+          <div class="control">
+            <span class="keys"><span class="mouse-glyph" aria-hidden="true"></span></span>
+            <span><strong>Kamera</strong><small>Bak · Tekerlek: zoom</small></span>
+          </div>
+          <div class="control">
+            <span class="keys"><kbd class="key-accent">E</kbd></span>
+            <span><strong>Elle Montaj</strong><small>Kasanın başına geç · parçaları tak</small></span>
+          </div>
+          <div class="control">
+            <span class="keys"><kbd>P</kbd></span>
+            <span><strong>PC Yönetimi</strong><small>Parça değiştir · satın al</small></span>
+          </div>
+          <div class="control">
+            <span class="keys"><kbd>B</kbd></span>
+            <span><strong>Donanım Mağazası</strong><small>GPU, CPU, soğutma...</small></span>
+          </div>
+        </div>
+
+        <p class="start-note">
+          <strong>Bu sürümde:</strong> çoklu bilgisayar sistemi, PC Management, 3D kasa içi parça değişimi, donanım
+          uyumluluğu, gerçek zamanlı sıcaklık/güç/performans hesapları ve donanım mağazası. AI Studio, sözleşmeler ve
+          pasif gelir sonraki aşamalarda eklenecek.
+        </p>
+      </div>
+
+      <div class="start-footer">
+        <span>PC TYCOON 3D <em>v0.1 · Aşama 1</em></span>
+        <span>Three.js r170 · Rapier3D</span>
+      </div>
+    </section>
+
+    <!-- ============================ YÜKLEME ============================ -->
+    <section id="loading-screen" class="screen loading-screen" aria-live="polite">
+      <div class="loading-box">
+        <div class="loading-logo">PC <span>TYCOON</span> <em>3D</em></div>
+        <p class="loading-label" id="loading-label">Atölye hazırlanıyor...</p>
+        <div class="loading-bar"><span></span></div>
+        <small>Three.js + Rapier3D yükleniyor</small>
+      </div>
+    </section>
+
+    <!-- ============================ HATA EKRANI ============================ -->
+    <section id="fatal-screen" class="screen fatal-screen is-hidden" role="alert" aria-hidden="true">
+      <div class="fatal-card">
+        <span class="eyebrow danger">BAŞLATMA HATASI</span>
+        <h2>Atölye açılamadı</h2>
+        <p>Oyun başlatılırken bir sorun oluştu. Aşağıdaki ayrıntıyı kontrol et.</p>
+        <pre id="fatal-detail"></pre>
+        <ul class="fatal-tips">
+          <li>Sayfayı <code>file://</code> ile değil, yerel bir HTTP sunucusu üzerinden aç (ör. <code>python -m http.server 5173</code>).</li>
+          <li>WebGL2 destekli güncel bir tarayıcı (Chrome, Edge, Firefox) kullan ve donanım hızlandırmanın açık olduğundan emin ol.</li>
+          <li>Sorun sürerse tarayıcı konsolundaki (F12) hata mesajını incele.</li>
+        </ul>
+        <button id="btn-reload" class="btn btn-primary" type="button"><span>Tekrar Dene</span></button>
+      </div>
+    </section>
+
+    <!-- ============================ PC MANAGEMENT ============================ -->
+    <div id="app-pc" class="app-overlay is-hidden" aria-hidden="true">
+      <div class="app-shell app-shell--wide">
+        <header class="app-header">
+          <div class="app-title-group">
+            <span class="brand-badge">PC</span>
+            <div class="app-title-copy">
+              <span class="eyebrow">UYGULAMA · DONANIM YÖNETİMİ</span>
+              <h2>PC Management</h2>
+            </div>
+          </div>
+          <div class="app-header-right">
+            <div class="money-chip"><span>$</span><strong id="pc-manager-money">1,500</strong></div>
+            <button id="btn-pc-close" class="btn btn-ghost app-close" type="button">
+              <span>Kapat</span><kbd>ESC</kbd>
+            </button>
+          </div>
+        </header>
+
+        <div id="pc-manager-main" class="pc-manager-main">
+          <aside class="pc-list-pane">
+            <div class="pane-head"><span>BİLGİSAYARLARIM</span><span id="pc-capacity">1 / 4 İSTASYON</span></div>
+            <div id="pc-list" class="pc-list"></div>
+            <div class="pc-list-footer">
+              <button id="btn-new-pc" class="btn btn-primary btn-block" type="button">
+                <span class="btn-label"><strong>+ Yeni PC Satın Al</strong><small>Hazır sistem veya özel kasa</small></span>
+                <span class="btn-arrow" aria-hidden="true">→</span>
+              </button>
+              <p>Boş istasyon: <strong id="pc-free-stations">3</strong> · Her bilgisayar bağımsız çalışır.</p>
+            </div>
+          </aside>
+          <main id="pc-detail" class="pc-detail-pane"></main>
+        </div>
+
+        <!-- Parça düzenleme / yükseltme görünümü -->
+        <div id="pc-editor" class="pc-subview is-hidden" aria-hidden="true">
+          <div class="subview-head">
+            <button id="btn-editor-back" class="btn btn-ghost btn-sm" type="button"><span>←</span><span>PC Yönetimi</span></button>
+            <div class="subview-title">
+              <span class="eyebrow" id="editor-eyebrow">PARÇA DÜZENLEME</span>
+              <h3 id="editor-pc-name">PC #001 — Tycoon Starter X1</h3>
+            </div>
+            <div class="subview-actions">
+              <span id="editor-mode-badge" class="mode-badge">DÜZENLEME</span>
+              <div class="money-chip"><span>$</span><strong id="editor-money">1,500</strong></div>
+            </div>
+          </div>
+          <div class="editor-layout">
+            <section class="editor-visual">
+              <div id="pc-preview-host" class="pc-preview-host">
+                <div class="preview-chip"><span class="status-dot"></span> CANLI 3D ÖNİZLEME</div>
+                <div class="preview-drag-hint">Sürükleyerek döndür</div>
+              </div>
+              <div id="editor-validation" class="validation-box"></div>
+              <div id="editor-slots" class="slot-grid"></div>
+            </section>
+            <section class="editor-picker">
+              <div class="picker-head">
+                <div>
+                  <span class="eyebrow" id="picker-eyebrow">PARÇA SEÇ</span>
+                  <h4 id="picker-title">Ekran Kartı</h4>
+                  <p id="picker-hint"></p>
+                </div>
+                <button id="btn-upgrade-all" class="btn btn-ghost btn-sm" type="button">
+                  <span>Yükseltme Önerileri</span>
+                </button>
+              </div>
+              <div id="picker-list" class="picker-list"></div>
+            </section>
+          </div>
+        </div>
+
+        <!-- Yeni PC satın alma görünümü -->
+        <div id="pc-new" class="pc-subview is-hidden" aria-hidden="true">
+          <div class="subview-head">
+            <button id="btn-new-back" class="btn btn-ghost btn-sm" type="button"><span>←</span><span>PC Yönetimi</span></button>
+            <div class="subview-title">
+              <span class="eyebrow">YENİ BİLGİSAYAR</span>
+              <h3>Yeni PC Satın Al</h3>
+            </div>
+            <div class="subview-actions">
+              <div class="money-chip"><span>$</span><strong id="new-pc-money">1,500</strong></div>
+            </div>
+          </div>
+          <div id="pc-new-body" class="pc-new-body"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================ HARDWARE STORE ============================ -->
+    <div id="app-store" class="app-overlay is-hidden" aria-hidden="true">
+      <div class="app-shell app-shell--wide">
+        <header class="app-header">
+          <div class="app-title-group">
+            <span class="brand-badge brand-badge--orange">HW</span>
+            <div class="app-title-copy">
+              <span class="eyebrow">UYGULAMA · DONANIM MAĞAZASI</span>
+              <h2>Hardware Store</h2>
+            </div>
+          </div>
+          <div class="app-header-right">
+            <div class="money-chip"><span>$</span><strong id="store-money">1,500</strong></div>
+            <button id="btn-store-close" class="btn btn-ghost app-close" type="button">
+              <span>Kapat</span><kbd>ESC</kbd>
+            </button>
+          </div>
+        </header>
+        <div class="store-toolbar">
+          <div id="store-tabs" class="store-tabs"></div>
+          <p class="store-tip">Satın alınan parçalar <strong>envantere</strong> eklenir. <strong>PC Management → Parçaları Düzenle</strong> bölümünden takabilirsin.</p>
+        </div>
+        <div id="store-grid" class="store-grid"></div>
+      </div>
+    </div>
+
+    <!-- ============================ ELLE MONTAJ MODU ============================ -->
+    <div id="assembly-overlay" class="assembly-overlay is-hidden" aria-hidden="true">
+      <header class="assembly-topbar">
+        <div class="assembly-title">
+          <span class="assembly-mode-chip"><span class="assembly-mode-dot"></span>ELLE MONTAJ</span>
+          <strong id="assembly-pc-name">PC</strong>
+        </div>
+        <div class="assembly-progress" aria-label="Montaj ilerlemesi">
+          <div class="assembly-progress-track"><div id="assembly-progress-fill" class="assembly-progress-fill"></div></div>
+          <span id="assembly-progress-text" class="assembly-progress-text">0%</span>
+        </div>
+        <div class="assembly-actions">
+          <button id="btn-assembly-camera" class="assembly-btn" type="button" title="Kamerayı varsayılan montaj açısına döndür (R)">Kamerayı Sıfırla</button>
+          <button id="btn-assembly-pcmanage" class="assembly-btn" type="button" title="PC Yönetimi uygulamasını aç">PC Yönetimi</button>
+          <button id="btn-assembly-exit" class="assembly-btn assembly-btn--exit" type="button" title="Montaj modundan çık (E / Esc)">Çık <kbd>E</kbd></button>
+        </div>
+      </header>
+
+      <aside class="assembly-side">
+        <div class="assembly-side-head">
+          <span class="assembly-side-kicker">ADIM ADIM</span>
+          <strong>Montaj Kontrol Listesi</strong>
+        </div>
+        <div id="assembly-checklist" class="assembly-checklist"></div>
+      </aside>
+
+      <div id="assembly-tooltip" class="assembly-tooltip is-hidden" role="tooltip"></div>
+
+      <div id="assembly-dock" class="assembly-dock">
+        <div class="assembly-dock-row assembly-dock-row--cables">
+          <div class="assembly-dock-label"><span>KABLOLAR</span><small>Sürükle → porta bırak</small></div>
+          <div id="assembly-cables" class="assembly-cables"></div>
+        </div>
+        <div class="assembly-dock-row assembly-dock-row--tray">
+          <div class="assembly-dock-label"><span>PARÇALAR</span><small>Sürükle → kasaya bırak</small></div>
+          <div id="assembly-tray" class="assembly-tray"></div>
+        </div>
+      </div>
+
+      <div id="assembly-hintbar" class="assembly-hintbar"></div>
+    </div>
+
+    <!-- ============================ BIOS / POST EKRANI ============================ -->
+    <div id="bios-overlay" class="bios-overlay is-hidden" aria-hidden="true">
+      <div class="bios-window" role="dialog" aria-modal="true" aria-label="BIOS POST ekranı">
+        <div class="bios-head">
+          <div class="bios-brand">
+            <span class="bios-chip">BIOS · POST</span>
+            <strong>PC TYCOON BIOS</strong>
+            <small>Sistem kendi kendini test etti — tüm donanımlar tanındı</small>
+          </div>
+          <div class="bios-actions">
+            <button id="btn-bios-close" class="bios-btn" type="button">Devam Et <small>(sistem açık kalsın)</small></button>
+            <button id="btn-bios-poweroff" class="bios-btn bios-btn--off" type="button">Sistemi Kapat</button>
+          </div>
+        </div>
+        <div id="bios-body" class="bios-body"></div>
+      </div>
+    </div>
+
+    <!-- Bildirimler -->
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

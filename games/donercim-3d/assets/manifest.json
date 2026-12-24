@@ -1,0 +1,122 @@
+{
+  "source": "Poly Haven (https://polyhaven.com)",
+  "license": "CC0 1.0 Universal",
+  "resolution": "1k",
+  "downloadedAt": "2026-12-21T15:30:34.675Z",
+  "textures": [
+    {
+      "name": "terrazzo_tiles",
+      "files": {
+        "map": "textures/terrazzo_tiles/diff.jpg",
+        "normalMap": "textures/terrazzo_tiles/nor.jpg",
+        "armMap": "textures/terrazzo_tiles/arm.jpg"
+      }
+    },
+    {
+      "name": "painted_plaster_wall",
+      "files": {
+        "map": "textures/painted_plaster_wall/diff.jpg",
+        "normalMap": "textures/painted_plaster_wall/nor.jpg",
+        "armMap": "textures/painted_plaster_wall/arm.jpg"
+      }
+    },
+    {
+      "name": "long_white_tiles",
+      "files": {
+        "map": "textures/long_white_tiles/diff.jpg",
+        "normalMap": "textures/long_white_tiles/nor.jpg",
+        "armMap": "textures/long_white_tiles/arm.jpg"
+      }
+    },
+    {
+      "name": "oak_wood_planks",
+      "files": {
+        "map": "textures/oak_wood_planks/diff.jpg",
+        "normalMap": "textures/oak_wood_planks/nor.jpg",
+        "armMap": "textures/oak_wood_planks/arm.jpg"
+      }
+    },
+    {
+      "name": "wood_table_001",
+      "files": {
+        "map": "textures/wood_table_001/diff.jpg",
+        "normalMap": "textures/wood_table_001/nor.jpg",
+        "armMap": "textures/wood_table_001/arm.jpg"
+      }
+    },
+    {
+      "name": "marble_01",
+      "files": {
+        "map": "textures/marble_01/diff.jpg",
+        "normalMap": "textures/marble_01/nor.jpg",
+        "armMap": "textures/marble_01/arm.jpg"
+      }
+    }
+  ],
+  "models": [
+    {
+      "name": "CashRegister_01",
+      "url": "models/CashRegister_01/CashRegister_01.gltf"
+    },
+    {
+      "name": "plastic_crate_01",
+      "url": "models/plastic_crate_01/plastic_crate_01.gltf"
+    },
+    {
+      "name": "plastic_crate_02",
+      "url": "models/plastic_crate_02/plastic_crate_02.gltf"
+    },
+    {
+      "name": "plastic_crate_03",
+      "url": "models/plastic_crate_03/plastic_crate_03.gltf"
+    },
+    {
+      "name": "industrial_pastic_container",
+      "url": "models/industrial_pastic_container/industrial_pastic_container.gltf"
+    },
+    {
+      "name": "potted_plant_01",
+      "url": "models/potted_plant_01/potted_plant_01.gltf"
+    },
+    {
+      "name": "hanging_industrial_lamp",
+      "url": "models/hanging_industrial_lamp/hanging_industrial_lamp.gltf"
+    },
+    {
+      "name": "WoodenTable_01",
+      "url": "models/WoodenTable_01/WoodenTable_01.gltf"
+    },
+    {
+      "name": "bar_chair_round_01",
+      "url": "models/bar_chair_round_01/bar_chair_round_01.gltf"
+    },
+    {
+      "name": "cardboard_box_01",
+      "url": "models/cardboard_box_01/cardboard_box_01.gltf"
+    },
+    {
+      "name": "yellow_onion",
+      "url": "models/yellow_onion/yellow_onion.gltf"
+    },
+    {
+      "name": "steel_frame_shelves_01",
+      "url": "models/steel_frame_shelves_01/steel_frame_shelves_01.gltf"
+    },
+    {
+      "name": "wooden_cutting_board",
+      "url": "models/wooden_cutting_board/wooden_cutting_board.gltf"
+    },
+    {
+      "name": "wall_clock",
+      "url": "models/wall_clock/wall_clock.gltf"
+    },
+    {
+      "name": "vintage_microwave",
+      "url": "models/vintage_microwave/vintage_microwave.gltf"
+    },
+    {
+      "name": "pachira_aquatica_01",
+      "url": "models/pachira_aquatica_01/pachira_aquatica_01.gltf"
+    }
+  ]
+}

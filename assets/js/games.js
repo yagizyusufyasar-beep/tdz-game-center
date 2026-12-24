@@ -1,0 +1,452 @@
+/* ==========================================================================
+   TDZ GAME CENTER — Oyun kataloğu
+   Yeni bir oyun eklemek için: klasörü games/ altına kopyala, buraya bir kayıt
+   ekle ve kapak görselini assets/img/screens/ içine koy. Hepsi bu!
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  /* Kategoriler (sidebar sırası) */
+  window.TDZ_CATEGORIES = [
+    { id: 'all',        label: 'Tüm Oyunlar',     icon: 'grid',      group: 'discover' },
+    { id: 'popular',    label: 'Popüler',         icon: 'fire',      group: 'discover' },
+    { id: 'favorites',  label: 'Favorilerim',     icon: 'heart',     group: 'discover', special: 'favorites' },
+    { id: 'recent',     label: 'Son Oynadıklarım', icon: 'history',  group: 'discover', special: 'recent' },
+    { id: 'action',     label: 'Aksiyon',         icon: 'zap',       group: 'genres' },
+    { id: 'fps',        label: 'Nişancılık',      icon: 'crosshair', group: 'genres' },
+    { id: 'survival',   label: 'Hayatta Kalma',   icon: 'camp',      group: 'genres' },
+    { id: 'simulation', label: 'Simülasyon',      icon: 'wrench',    group: 'genres' },
+    { id: 'openworld',  label: 'Açık Dünya',      icon: 'globe',     group: 'genres' },
+    { id: 'strategy',   label: 'Strateji',        icon: 'crown',     group: 'genres' },
+    { id: 'adventure',  label: 'Macera',          icon: 'compass',   group: 'genres' },
+    { id: 'multiplayer', label: 'Çok Oyunculu',   icon: 'users',     group: 'genres' }
+  ];
+
+  /* Oyunlar */
+  window.TDZ_GAMES = [
+    {
+      id: 'project-abyss',
+      title: 'Project Abyss',
+      subtitle: 'The Lost Ocean',
+      genreLabel: 'Sualtı Hayatta Kalma · Keşif',
+      tagline: 'Kayıp okyanusun derinliklerinde hayatta kal, keşfet, dönüş yolunu bul.',
+      description:
+        "Nerith okyanus dünyasına düşen keşif gemisi Meridian Wren'in son kurtarma kapsülündesin. WREN adlı yapay zekâ eşliğinde kapsülden çık; Halcite ve Cuprite madenlerini topla, aletler ve denizaltı araçlar inşa et, sualtı üsleri kur, 28 canlı türünü kaydet ve okyanusun dibindeki sırrı çöz.",
+      genres: ['survival', 'openworld', 'adventure'],
+      primaryGenre: 'Sualtı Hayatta Kalma',
+      tags: ['3D', 'Sualtı', 'Hayatta Kalma', 'Açık Dünya', 'Keşif', 'Tek Oyunculu'],
+      keywords: 'abyss project abyss sualtı okyanus deniz dalgıç denizaltı nerith wren hayatta kalma macera keşif oksijen',
+      players: 'Tek Oyunculu',
+      engine: 'Three.js',
+      version: 'v1.0',
+      rank: 96,
+      featured: true,
+      badge: 'Yeni',
+      accent: '#3fe0cf',
+      accent2: '#0a7f9e',
+      icon: 'waves',
+      cover: 'assets/img/screens/project-abyss.jpg',
+      heroPos: '82% 46%',
+      url: 'games/project-abyss/',
+      fileOk: true,
+      features: [
+        'Nerith okyanus dünyası: 7 biyom, resifler, mağaralar, batıklar ve yüzeydeki Kestrel kapsülü',
+        '16 hikâye görevi ve 10 yan görev; WREN ile telsiz diyalogları ve keşif günlüğü',
+        'Pipit, Heron ve yürünebilir sualtı üssü Albatross dahil denizaltı araçları',
+        'Üs inşaatı, zanaat, maden toplama ve 28 canlı türünü kaydetme'
+      ],
+      controls: [
+        { keys: ['W', 'A', 'S', 'D'], label: 'Yüzme / yürüme ve yönlendirme' },
+        { keys: ['Fare'], label: 'Etrafa bakış' },
+        { keys: ['Space', 'C'], label: 'Yukarı çık / aşağı in' },
+        { keys: ['Shift'], label: 'Hızlı yüzme / araç takviyesi' },
+        { keys: ['E'], label: 'Etkileşim / araca bin ve in' },
+        { keys: ['Sol Tık'], label: 'Eldeki aleti kullan (tarama, kesme, madencilik)' },
+        { keys: ['F'], label: 'El feneri / araç farları' },
+        { keys: ['V'], label: 'Birinci / üçüncü şahıs' },
+        { keys: ['1', '-', '5'], label: 'Hızlı yuvalar' },
+        { keys: ['Tab'], label: 'Envanter' },
+        { keys: ['B'], label: 'Üs planları' },
+        { keys: ['M'], label: 'Harita' },
+        { keys: ['K'], label: 'Ansiklopedi' },
+        { keys: ['J'], label: 'Görevler' },
+        { keys: ['U'], label: 'Araç servis paneli' },
+        { keys: ['G'], label: 'Albatross ile yanaş' },
+        { keys: ['R', 'Sağ Tık', 'X'], label: 'İnşa modu: döndür / iptal / sök' },
+        { keys: ['Esc'], label: 'Duraklat' }
+      ],
+      tip: 'Kapsülden çıkmak için yer ambarını kullan; yakındaki Halcite ve Cuprite cevherlerini toplayıp Kapsül\'deki üreticide Batarya ve Tarayıcı üret. Oksijenini izle, görevler seni yavaşça derinlere götürecek.'
+    },
+
+    {
+      id: 'saltwater',
+      title: 'Saltwater',
+      subtitle: 'Maravista Edition',
+      genreLabel: 'Açık Dünya · Macera',
+      tagline: 'Herkes cennetten bir parça ister.',
+      description:
+        "Maravista'nın güneşli sokaklarında geçen açık dünya sürüş ve macera oyunu. Araçlara atla, görevleri tamamla, şehri keşfe çık; polisten kaç, para kazan ve kendi Maravista hikâyeni yaz. Three.js ve Rapier fiziğiyle geliştirildi.",
+      genres: ['action', 'openworld', 'adventure'],
+      primaryGenre: 'Açık Dünya',
+      tags: ['3D', 'Açık Dünya', 'Sürüş', 'Macera', 'Tek Oyunculu'],
+      keywords: 'gta araba sürüş yarış polis şehir görev maravista açık dünya',
+      players: 'Tek Oyunculu',
+      engine: 'Three.js + Rapier',
+      version: 'v0.2',
+      rank: 95,
+      featured: true,
+      badge: 'Öne Çıkan',
+      accent: '#2fe6c8',
+      accent2: '#0e8f9c',
+      icon: 'car',
+      cover: 'assets/img/screens/saltwater.jpg',
+      heroPos: '88% 50%',
+      url: 'games/saltwater/',
+      fileOk: false,
+      features: [
+        'Maravista şehrinde özgürce dolaşabileceğin açık dünya',
+        'Araçlar, sürüş fiziği, nitro takviyesi ve hasar sistemi',
+        'Görev panosu, telefon, banka, envanter ve şehir haritası',
+        'Polis kovalamacaları, gündüz-gece döngüsü ve dinamik şehir yaşamı'
+      ],
+      controls: [
+        { keys: ['W', 'A', 'S', 'D'], label: 'Hareket / sürüş' },
+        { keys: ['Shift'], label: 'Koşma / araçta nitro' },
+        { keys: ['F'], label: 'Etkileşim / araca bin ve in' },
+        { keys: ['J'], label: 'Görev panosu' },
+        { keys: ['M'], label: 'Harita' },
+        { keys: ['I'], label: 'Envanter' },
+        { keys: ['T'], label: 'Telefon' },
+        { keys: ['Space'], label: 'Zıplama / el freni' },
+        { keys: ['V'], label: 'Kamera modu' },
+        { keys: ['P'], label: 'Duraklat' }
+      ],
+      tip: 'Araç kullanırken Shift + W nitro verir. F ile araçtan inip J tuşuyla görev panosuna bakabilirsin.'
+    },
+
+    {
+      id: 'island-royale',
+      title: 'Island Royale',
+      subtitle: 'Battle Royale',
+      genreLabel: 'Battle Royale · Nişancılık',
+      tagline: 'Gökyüzünden atla, yağmala, hayatta kalan son kişi ol.',
+      description:
+        "Tamamen prosedürel bir adada geçen tek oyunculu 3D battle royale. Uçaktan paraşütle atla, 9 yerleşimden ganimet topla, araçlara bin ve daralan mavi alanda 29 rakibine karşı hayatta kal. 11 silah, zırh ve sağlık sistemi seni bekliyor.",
+      genres: ['action', 'fps', 'survival', 'openworld'],
+      primaryGenre: 'Battle Royale',
+      tags: ['3D', 'Battle Royale', 'Nişancılık', 'Açık Dünya', 'Tek Oyunculu'],
+      keywords: 'fps shooter nişancı silah tüfek savaş battle royale pubg fortnite ada paraşüt',
+      players: 'Tek Oyunculu · 30 savaşçı',
+      engine: 'Three.js',
+      version: 'v1.0',
+      rank: 98,
+      badge: 'Popüler',
+      accent: '#ffb02e',
+      accent2: '#ff6b2c',
+      icon: 'crosshair',
+      cover: 'assets/img/screens/island-royale.jpg',
+      url: 'games/island-royale/',
+      fileOk: true,
+      features: [
+        '1.500 m × 1.500 m prosedürel ada: kumsal, tepeler, göller ve karlı zirve',
+        '30 savaşçı, 9 yerleşim ve 11 farklı silah',
+        'Ganimet, envanter, zırh, sağlık ve araç sistemleri',
+        'Danışman, normal ve kıdemli bot zorluk seviyeleri'
+      ],
+      controls: [
+        { keys: ['W', 'A', 'S', 'D'], label: 'Hareket / araç kullanımı' },
+        { keys: ['Fare'], label: 'Bakış / nişan' },
+        { keys: ['Space'], label: 'Uçaktan atla / paraşüt / zıpla' },
+        { keys: ['Shift'], label: 'Sprint' },
+        { keys: ['C'], label: 'Çömel' },
+        { keys: ['Sol Tık'], label: 'Ateş' },
+        { keys: ['Sağ Tık'], label: 'Nişan al' },
+        { keys: ['R'], label: 'Şarjör değiştir' },
+        { keys: ['1', '2'], label: 'Silah değiştir' },
+        { keys: ['4', '5', '6', '7'], label: 'Hızlı iyileşme' },
+        { keys: ['F'], label: 'Ganimet al / araca bin' },
+        { keys: ['Tab'], label: 'Envanter' },
+        { keys: ['M'], label: 'Taktik harita' },
+        { keys: ['V'], label: 'Birinci / üçüncü şahıs' }
+      ],
+      tip: 'Uçağın rotasına dikkat et. Kalabalık bir yerleşime erken atlarsan silah ve zırh bulma şansın artar.'
+    },
+
+    {
+      id: 'donercim-3d',
+      title: 'Dönercim 3D',
+      subtitle: 'Dönerci Simülatörü',
+      genreLabel: 'Simülasyon · 3D',
+      tagline: 'Döneri bıçakla kes, dürümü sar, dükkânı büyüt.',
+      description:
+        'Three.js ve Rapier fizik motoruyla geliştirilen birinci şahıs dönerci işletme simülasyonu. Tezgâhın arkasına geç; döneri fiziksel olarak dilimle, lavaşa malzeme koy, sos sık, dürümü sar, paketle ve teslim tepsisine bırak.',
+      genres: ['simulation'],
+      primaryGenre: 'Simülasyon',
+      tags: ['3D', 'Simülasyon', 'Fizik', 'Birinci Şahıs', 'Tek Oyunculu'],
+      keywords: 'döner dürüm yemek mutfak restoran işletme simülasyon fizik bıçak lavaş',
+      players: 'Tek Oyunculu',
+      engine: 'Three.js + Rapier',
+      version: 'v0.3',
+      rank: 93,
+      badge: 'Fizik Tabanlı',
+      accent: '#ff9f43',
+      accent2: '#e2481f',
+      icon: 'flame',
+      cover: 'assets/img/screens/donercim-3d.jpg',
+      url: 'games/donercim-3d/',
+      fileOk: false,
+      features: [
+        'Fiziksel döner kesimi: bıçakla dilim dilim kes, etler gerçekten düşsün',
+        'Dürüm hazırlama: malzeme, sos, sarma ve paketleme adımları',
+        'PBR grafikler, gölgeler ve kalite kademeleri',
+        'Adım adım ilerleyen görev akışı ve tam ekran HUD'
+      ],
+      controls: [
+        { keys: ['W', 'A', 'S', 'D'], label: 'Hareket' },
+        { keys: ['Fare'], label: 'Etrafa bakış' },
+        { keys: ['Shift'], label: 'Koşma' },
+        { keys: ['Space'], label: 'Zıplama' },
+        { keys: ['E'], label: 'Etkileşim / nesne al' },
+        { keys: ['Sol Tık'], label: 'Kullan: bıçak, şişe, lavaş sarma (basılı tut)' },
+        { keys: ['Sağ Tık'], label: 'Nesneyi bırak / fırlat' },
+        { keys: ['R', 'Tekerlek'], label: 'Nesneyi öne veya arkaya eğ' },
+        { keys: ['Esc'], label: 'Menü / fareyi serbest bırak' }
+      ],
+      tip: 'Başlarken fareyi kilitlemek için ekrana tıkla. Döneri kesmek için bıçağı sol tıkla basılı tutup ocağın önünde gezdir.'
+    },
+
+    {
+      id: 'override-fps',
+      title: 'Override',
+      subtitle: 'Tactical Bomb Defusal FPS',
+      genreLabel: 'Taktik FPS · 5v5',
+      tagline: 'İki takım. Tek bomba. Sadece kazanan tur ayakta kalır.',
+      description:
+        "Counter-Strike 2'nin bomba imha modundan ilham alan, tamamen tarayıcıda çalışan taktik FPS. 4 bot arkadaşınla 5 bot rakibe karşı Dustline, Cargo Bay veya Neon District'te savaş; C4 kur veya imha et. 18 silah, ekonomi, kademeli nişan ve A* yol bulma destekli botlar.",
+      genres: ['action', 'fps'],
+      primaryGenre: 'Taktik FPS',
+      tags: ['3D', 'FPS', 'Taktik', '5v5', 'Tek Oyunculu'],
+      keywords: 'counter strike cs2 cs valo valorant nişancı silah bomba c4 fps taktik savaş',
+      players: 'Tek Oyunculu · 5v5 botlar',
+      engine: 'Three.js',
+      version: 'v1.0.4',
+      rank: 90,
+      badge: '5v5 Taktik',
+      accent: '#ffb648',
+      accent2: '#ff6a3d',
+      icon: 'target',
+      cover: 'assets/img/screens/override-fps.jpg',
+      url: 'games/override-fps/',
+      fileOk: true,
+      features: [
+        '3 harita: Dustline, Cargo Bay ve Neon District',
+        '18 silah + bıçak + C4; takıma özel silah mağazası',
+        'Ekonomi, satın alma fazı ve tam donanma döngüsü',
+        'A* yol bulma, taktik rol ve nişan alma zekâsına sahip botlar'
+      ],
+      controls: [
+        { keys: ['W', 'A', 'S', 'D'], label: 'Hareket' },
+        { keys: ['Fare'], label: 'Nişan' },
+        { keys: ['Sol Tık'], label: 'Ateş / bıçak savurma' },
+        { keys: ['Sağ Tık'], label: 'Dürbün / nişan stabilize' },
+        { keys: ['R'], label: 'Şarjör değiştir' },
+        { keys: ['1', '2', '3', '4'], label: 'Birincil / tabanca / bıçak / C4' },
+        { keys: ['B'], label: 'Silah mağazası (satın alma fazı)' },
+        { keys: ['E'], label: 'C4 kur / imha et (basılı tut)' },
+        { keys: ['Shift'], label: 'Sessiz yürüyüş' },
+        { keys: ['Ctrl', 'C'], label: 'Çömel' },
+        { keys: ['Space'], label: 'Zıpla' },
+        { keys: ['Tab'], label: 'Skor tablosu (basılı tut)' },
+        { keys: ['Esc'], label: 'Duraklat / menüleri kapat' }
+      ],
+      tip: 'Tur başında B ile mağazayı açıp zırh ve silah al. Nişancı tüfeklerinde sağ tık gerçek bir dürbün açar.'
+    },
+
+    {
+      id: 'primal-survival',
+      title: 'Primal Survival',
+      subtitle: 'Ada Hayatta Kalma',
+      genreLabel: 'Hayatta Kalma · Açık Dünya',
+      tagline: "Adanın yaratıklarını evcilleştir, kamp kur, Ashcrown'a meydan oku.",
+      description:
+        "Volkanik bir adada geçen açık dünya hayatta kalma oyunu. 11 biyomda 30 farklı yaratık türünü keşfet ve evcilleştir; kamp kur, alet üret, mağaraların derinliklerine in ve volkanın altında yatan Ashcrown ile yüzleş.",
+      genres: ['survival', 'openworld', 'adventure'],
+      primaryGenre: 'Hayatta Kalma',
+      tags: ['3D', 'Hayatta Kalma', 'Açık Dünya', 'Evcilleştirme', 'Tek Oyunculu'],
+      keywords: 'dinozor dino ada kamp inşa zanaat mağara volkan hayatta kalma macera',
+      players: 'Tek Oyunculu',
+      engine: 'Three.js',
+      version: 'v1.0',
+      rank: 88,
+      badge: 'Açık Dünya',
+      accent: '#e8a545',
+      accent2: '#2f8f83',
+      icon: 'paw',
+      cover: 'assets/img/screens/primal-survival.jpg',
+      url: 'games/primal-survival/',
+      fileOk: false,
+      features: [
+        '30 yaratık türü, 11 biyom ve 5 katmanlı mağara sistemi',
+        '138 eşya, 100 yapı planı ve 19 görev',
+        'Evcilleştirme, ıslık çarkıyla yoldaş komutları ve binek sistemi',
+        'İnşaat, zanaat, çiftlik ve hayatta kalma mekanikleri'
+      ],
+      controls: [
+        { keys: ['W', 'A', 'S', 'D'], label: 'Hareket' },
+        { keys: ['Shift'], label: 'Sprint' },
+        { keys: ['Space'], label: 'Zıpla / yüz / tırman' },
+        { keys: ['C'], label: 'Çömel / dal' },
+        { keys: ['Sol Tık'], label: 'Saldır / topla / kullan' },
+        { keys: ['Sağ Tık'], label: 'Nişan al / inşa modundan çık' },
+        { keys: ['E'], label: 'Etkileşim / bin / ganimet' },
+        { keys: ['V'], label: 'Birinci / üçüncü şahıs' },
+        { keys: ['B'], label: 'İnşa paleti' },
+        { keys: ['R'], label: 'Yapıyı 90° döndür' },
+        { keys: ['Q'], label: 'Islık çarkı' },
+        { keys: ['F'], label: 'Yoldaş listesi ve saha rehberi' },
+        { keys: ['Tab'], label: 'Saha günlüğü' },
+        { keys: ['1', '-', '8'], label: 'Hotbar' },
+        { keys: ['H'], label: 'Kontroller' }
+      ],
+      tip: 'İlk iş bir kamp ateşi ve barınak kur; gece çöktüğünde yırtıcılar daha saldırgan olur. Evcilleştirdiğin yaratıklar seninle savaşır.'
+    },
+
+    {
+      id: 'celik-ufuk',
+      title: 'Çelik Ufuk',
+      subtitle: 'Taktik Deniz Harp',
+      genreLabel: 'Strateji · Deniz Harp',
+      tagline: 'Filonu büyüt, bölgeleri ele geçir, denize hükmet.',
+      description:
+        'A · B · C bölgelerini ele geçirmek için filonu yönettiğin taktik deniz harp simülasyonu. 5 gemi sınıfı, 19 araç, modül hasarı, yetenekler ve komutan emirleriyle 6 görevlik kampanyaya çık; kendi haritanı yap veya aynı tarayıcıda 6v6 çok oyunculu oyna.',
+      genres: ['action', 'strategy', 'multiplayer'],
+      primaryGenre: 'Strateji',
+      tags: ['3D', 'Strateji', 'Deniz Harp', 'Çok Oyunculu', 'Kampanya'],
+      keywords: 'gemi savaş deniz donanma strateji filo multiplayer çok oyunculu harita editörü',
+      players: 'Tek Oyunculu · 6v6 Çok Oyunculu',
+      engine: 'Three.js + WebAudio',
+      version: 'v1.0',
+      rank: 84,
+      badge: 'Çok Oyunculu',
+      accent: '#ffc857',
+      accent2: '#2fb8b0',
+      icon: 'anchor',
+      cover: 'assets/img/screens/celik-ufuk.jpg',
+      url: 'games/celik-ufuk/',
+      fileOk: true,
+      features: [
+        '5 gemi sınıfı ve 19 farklı araç',
+        'Modül hasarı ve dinamik bölge kontrolü',
+        '6 görevlik kampanya, harita editörü ve savaş tekrarları',
+        'Sekmeler arası 6v6 çok oyunculu (BroadcastChannel + WebSocket desteği)'
+      ],
+      controls: [
+        { keys: ['W', 'A', 'S', 'D'], label: 'Hareket / dümen' },
+        { keys: ['Sol Tık'], label: 'Ana batarya' },
+        { keys: ['Sağ Tık'], label: 'Torpido / roket / bomba' },
+        { keys: ['Q'], label: 'Onarım ekibi' },
+        { keys: ['E'], label: 'Makine gücü' },
+        { keys: ['X'], label: 'İkincil silah / mermi tipi' },
+        { keys: ['1', '-', '5'], label: 'Yetenekler: topçu, duman, İHA, hava akını, mayın' },
+        { keys: ['G'], label: 'Komutan emri: taarruz' },
+        { keys: ['H'], label: 'Komutan emri: mevzide kal' },
+        { keys: ['R'], label: 'Emirleri iptal et' },
+        { keys: ['M'], label: 'Mini harita / komuta haritası' },
+        { keys: ['Tekerlek'], label: 'Kamera zoom' },
+        { keys: ['Tab'], label: 'Skor tablosu' },
+        { keys: ['Esc'], label: 'Duraklat' }
+      ],
+      tip: 'Bölgede tek başına kaldığında ele geçirme ilerlemesi artar. Çok oyunculu için aynı tarayıcıda ikinci bir sekmede portalı açıp aynı oda adıyla katıl.'
+    },
+
+    {
+      id: 'voxel-haven',
+      title: 'Voxel Haven',
+      subtitle: 'Voxel Hayatta Kalma',
+      genreLabel: 'Voxel Sandbox · Hayatta Kalma',
+      tagline: 'Bloklardan kurulu yaşayan bir dünya. Sığınak kur, geceyi atlat.',
+      description:
+        'Sonsuz voxel arazisinde geçen 3D hayatta kalma ve inşa kum havuzu. Maden kaz, kaynak topla, sığınak inşa et, alet üret, çiftlik kur ve vahşi yaratıklardan korun. Tohum girerek her seferinde yeni bir dünya oluştur.',
+      genres: ['survival', 'openworld'],
+      primaryGenre: 'Voxel Sandbox',
+      tags: ['3D', 'Voxel', 'Sandbox', 'Hayatta Kalma', 'İnşa', 'Tek Oyunculu'],
+      keywords: 'minecraft blok inşa madencilik zanaat çiftlik sandbox hayatta kalma voxel',
+      players: 'Tek Oyunculu',
+      engine: 'Three.js',
+      version: 'v1.0',
+      rank: 82,
+      featured: true,
+      badge: 'Sandbox',
+      accent: '#9be15d',
+      accent2: '#3f9b46',
+      icon: 'cube',
+      cover: 'assets/img/screens/voxel-haven.jpg',
+      heroPos: '92% 50%',
+      url: 'games/voxel-haven/',
+      fileOk: true,
+      features: [
+        'Sonsuz prosedürel voxel dünyası ve tohum (seed) desteği',
+        'Madencilik, inşaat, zanaat, çiftlik ve hayatta kalma',
+        'Gündüz-gece döngüsü, hava durumu ve yaratıklar',
+        'Tamamen kodla üretilmiş dokular, eşyalar ve sesler'
+      ],
+      controls: [
+        { keys: ['W', 'A', 'S', 'D'], label: 'Hareket' },
+        { keys: ['Fare'], label: 'Etrafa bakış' },
+        { keys: ['Space'], label: 'Zıpla / yüz' },
+        { keys: ['Shift'], label: 'Sprint' },
+        { keys: ['Sol Tık'], label: 'Blok kaz / saldır (basılı tut)' },
+        { keys: ['Sağ Tık'], label: 'Blok koy / kullan' },
+        { keys: ['1', '-', '9'], label: 'Hotbar / tekerlekle seç' },
+        { keys: ['E'], label: 'Envanter ve tarif kitabı' },
+        { keys: ['Esc'], label: 'Duraklat / ayarlar' }
+      ],
+      tip: 'Gece çökmeden önce bir barınak ve yatak yap. Yeni dünya oluştururken sevdiğin bir tohum adı girerek aynı araziyi tekrar oynayabilirsin.'
+    },
+
+    {
+      id: 'pc-tycoon-3d',
+      title: 'PC Tycoon 3D',
+      subtitle: 'Atölye Prototipi',
+      genreLabel: 'Simülasyon · Tycoon',
+      tagline: 'Kasaların başına geç, bilgisayarları elle monte et, imparatorluğunu kur.',
+      description:
+        'Eski bir dükkândan teknoloji şirketine uzanan bir kuruluş hikâyesi. Low-poly atölyende bilgisayarları kasasının başına geçip elle monte et; vidaları sık, kabloları bağla, güç düğmesine bas, parçaları yönet ve donanım mağazasından yükseltmeler al.',
+      genres: ['simulation', 'strategy'],
+      primaryGenre: 'Simülasyon',
+      tags: ['3D', 'Simülasyon', 'Tycoon', 'Montaj', 'Tek Oyunculu'],
+      keywords: 'bilgisayar pc montaj donanım tycoon işletme para kasa ekran kartı cpu',
+      players: 'Tek Oyunculu',
+      engine: 'Three.js + Rapier',
+      version: 'v0.1 · Aşama 1',
+      rank: 78,
+      featured: true,
+      badge: 'Tycoon',
+      accent: '#45dcff',
+      accent2: '#2f7bff',
+      icon: 'cpu',
+      cover: 'assets/img/screens/pc-tycoon-3d.jpg',
+      heroPos: '90% 50%',
+      url: 'games/pc-tycoon-3d/',
+      fileOk: false,
+      features: [
+        'Adım adım elle bilgisayar montajı',
+        'Kasa, anakart, CPU, GPU ve soğutma uyumluluk kontrolü',
+        'Atölye ekonomisi, PC yönetimi ve donanım mağazası',
+        'Low-poly 3D atölye, PBR dokular ve fizik tabanlı etkileşim'
+      ],
+      controls: [
+        { keys: ['W', 'A', 'S', 'D'], label: 'Hareket' },
+        { keys: ['Fare'], label: 'Bakış' },
+        { keys: ['Shift'], label: 'Koşma' },
+        { keys: ['Space'], label: 'Zıplama' },
+        { keys: ['E'], label: 'Etkileşim / elle montaj' },
+        { keys: ['P'], label: 'PC yönetimi' },
+        { keys: ['B'], label: 'Donanım mağazası' },
+        { keys: ['R'], label: 'Kamerayı sıfırla' },
+        { keys: ['Esc'], label: 'Duraklat / menü' }
+      ],
+      tip: "Montaja başlamak için bir kasanın başına geçip E tuşuna bas. Uyumsuz parçaları takmadan önce P menüsünden PC'yi kontrol et."
+    }
+  ];
+})();

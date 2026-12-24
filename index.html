@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070912">
+  <meta name="description" content="TDZ Game Center — 8 yerel 3D oyunun tek tıkla oynandığı modern oyun portalı. Açık dünya, FPS, hayatta kalma, simülasyon ve daha fazlası.">
+  <title>TDZ Game Center — Oyun Portalı</title>
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<!-- ============================== SVG İKON KÜTÜPHANESİ ============================== -->
+<svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.8v14.4L19.3 12z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.9a5.4 5.4 0 0 0-7.7 0L12 6l-1.1-1.1a5.4 5.4 0 0 0-7.7 7.7l1.1 1.1L12 21.2l7.7-7.5 1.1-1.1a5.4 5.4 0 0 0 0-7.7z"/></symbol>
+  <symbol id="i-heart-fill" viewBox="0 0 24 24"><path d="M20.8 4.9a5.4 5.4 0 0 0-7.7 0L12 6l-1.1-1.1a5.4 5.4 0 0 0-7.7 7.7l1.1 1.1L12 21.2l7.7-7.5 1.1-1.1a5.4 5.4 0 0 0 0-7.7z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.6v.01"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></symbol>
+  <symbol id="i-fullscreen" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/></symbol>
+  <symbol id="i-minimize" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.2" cy="8.2" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.8" cy="8.2" r="1.15" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="8.2" cy="15.8" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.8" cy="15.8" r="1.15" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/></symbol>
+  <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.9 7-7 0-2.8-1.4-4.9-3.2-6.6-.4 1.5-1.3 2.4-2.3 2.8C13.8 8.6 13 5.4 9.8 2c.2 3.2-1.3 5.2-3.2 7C5 10.7 5 12.7 5 15c0 4.1 3 7 7 7z"/><path d="M12 18.3c1.7 0 3-1.2 3-2.8 0-1.3-.8-2.3-2-3.2-.9 1-2.5 1.7-2.5 3.4 0 1.4 1 2.6 1.5 2.6z"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.8-6.5L3 8M3 3v5h5"/><path d="M12 7.5V12l3 1.8"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 2v4.5M12 17.5V22M2 12h4.5M17.5 12H22"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-camp" viewBox="0 0 24 24"><path d="M2.5 20h19M12 4 3.5 20M12 4l8.5 16M12 11.5 8.5 20M12 11.5l3.5 8.5"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 8.5l4.2 3.8L12 5.5l4.8 6.8L21 8.5V19H3z"/><path d="M3 19h18"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.1 5.5-5.5 2.1 2.1-5.5z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-anchor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.6"/><path d="M12 7.6V21M5 12H2a10 10 0 0 0 20 0h-3"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17H3v-5l2.2-5.2A2 2 0 0 1 7 5.6h10a2 2 0 0 1 1.8 1.2L21 12v5h-2"/><path d="M3 12h18"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.7 7-7 0-3-2-5.5-4-7 .3 1.5-.4 2.8-1.5 3.3C13 8 12 5 9.5 2 9.8 5 7 7 6 9.5 5.3 11.2 5 12.8 5 15c0 4.3 3 7 7 7z"/><path d="M12 18c1.6 0 2.8-1.1 2.8-2.6 0-1.2-.8-2.2-1.9-3-.8.9-2.3 1.6-2.3 3.2 0 1.4.9 2.4 1.4 2.4z"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-paw" viewBox="0 0 24 24"><circle cx="6.3" cy="10" r="2"/><circle cx="10.6" cy="6.2" r="2"/><circle cx="15.6" cy="6.6" r="2"/><circle cx="18.8" cy="10.8" r="2"/><path d="M12.2 11.5c-3.2 0-6.6 2.9-6.6 5.7 0 1.8 1.5 3 3.4 2.6 1.1-.2 2.1-.8 3.2-.8s2.1.6 3.2.8c1.9.4 3.4-.8 3.4-2.6 0-2.8-3.4-5.7-6.6-5.7z"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2.5 3.5 7v10L12 21.5 20.5 17V7z"/><path d="M3.5 7 12 11.7 20.5 7M12 11.7v9.8"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9.5 14h5"/></symbol>
+  <symbol id="i-hard-drive" viewBox="0 0 24 24"><path d="M22 12H2M5.5 5h13l3.5 7v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5z"/><path d="M6 16h.01M10 16h.01"/></symbol>
+  <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M4 4l7.5 17 2.4-7.1L21 11.5z"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3.5 13.7 8l4.5 1.7-4.5 1.7L12 16l-1.7-4.6L5.8 9.7 10.3 8z"/><path d="M19 15.5v3M17.5 17h3M5 3v2.5M3.75 4.25h2.5"/></symbol>
+  <symbol id="i-waves" viewBox="0 0 24 24"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></symbol>
+</svg>
+
+<div id="app">
+
+  <!-- ============================== ÜST BAR ============================== -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Kategoriler menüsünü aç" aria-controls="sidebar" aria-expanded="false">
+        <svg class="ico"><use href="#i-menu"/></svg>
+      </button>
+
+      <a class="brand" href="#/" id="brandLink" aria-label="TDZ Game Center ana sayfa">
+        <span class="brand-mark" aria-hidden="true">TDZ</span>
+        <span class="brand-text"><b>TDZ</b><span>GAME CENTER</span></span>
+      </a>
+
+      <label class="search" for="searchInput">
+        <svg class="ico search-ico"><use href="#i-search"/></svg>
+        <input id="searchInput" type="search" placeholder="Oyun, tür veya anahtar kelime ara..." autocomplete="off" spellcheck="false" aria-label="Oyun ara">
+        <button class="search-clear" id="searchClear" type="button" hidden aria-label="Aramayı temizle">
+          <svg class="ico"><use href="#i-close"/></svg>
+        </button>
+        <kbd class="search-kbd" id="searchKbd" aria-hidden="true">/</kbd>
+      </label>
+
+      <div class="top-actions">
+        <button class="icon-btn random-btn" id="btnRandom" title="Rastgele oyun aç" aria-label="Rastgele oyun aç">
+          <svg class="ico"><use href="#i-dice"/></svg>
+        </button>
+        <button class="fav-top" id="btnFavTop" type="button" aria-label="Favorilerimi göster">
+          <svg class="ico"><use href="#i-heart"/></svg>
+          <span>Favorilerim</span>
+          <b id="favTopCount">0</b>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================== FILE:// UYARISI ============================== -->
+  <div class="file-banner" id="fileBanner" hidden>
+    <svg class="ico"><use href="#i-info"/></svg>
+    <span><b>Sunucusuz mod:</b> Tüm oyunları oynatıcıda açmak için <code>TDZ-Game-Center.bat</code> dosyasına çift tıkla. Bazı oyunlar doğrudan da açılabilir.</span>
+  </div>
+
+  <!-- ============================== YERLEŞİM ============================== -->
+  <div class="layout">
+
+    <div class="scrim" id="scrim" hidden></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Kategoriler">
+      <div class="side-head">
+        <span class="side-head-title">Kategoriler</span>
+        <button class="icon-btn side-close" id="sideClose" aria-label="Menüyü kapat">
+          <svg class="ico"><use href="#i-close"/></svg>
+        </button>
+      </div>
+
+      <nav class="side-group" id="navDiscover" aria-label="Keşfet"></nav>
+      <nav class="side-group" id="navGenres" aria-label="Türler"></nav>
+
+      <div class="side-card">
+        <div class="side-card-ico"><svg class="ico"><use href="#i-dice"/></svg></div>
+        <b>Kararsız mısın?</b>
+        <p>Şansına güven, rastgele bir oyunla hemen başla.</p>
+        <button class="btn accent sm block" id="sideRandom" type="button">Rastgele Oyun <svg class="ico"><use href="#i-arrow-right"/></svg></button>
+      </div>
+
+      <div class="side-foot">
+        <span>TDZ Game Center</span>
+        <span id="sideFootMeta">v1.1 · 9 oyun · Yerel arşiv</span>
+      </div>
+    </aside>
+
+    <main class="content" id="content">
+
+      <!-- ÖNE ÇIKANLAR -->
+      <section class="hero" id="hero" aria-label="Öne çıkan oyunlar"></section>
+
+      <!-- POPÜLER -->
+      <section class="section" id="popularSection" hidden>
+        <div class="section-head">
+          <div class="sh-left">
+            <h2><svg class="ico hot-ico"><use href="#i-fire"/></svg> Popüler Oyunlar</h2>
+            <span class="count-pill">Top 4</span>
+          </div>
+          <p class="section-sub">Portalın en çok tercih edilen oyunları</p>
+        </div>
+        <div class="game-grid" id="popularGrid"></div>
+      </section>
+
+      <!-- OYUN LİSTESİ -->
+      <section class="section" id="gamesSection">
+        <div class="section-head">
+          <div class="sh-left">
+            <h2 id="gridTitle">Tüm Oyunlar</h2>
+            <span class="count-pill" id="gridCount">9 oyun</span>
+          </div>
+          <label class="sort" for="sortSelect">
+            <span>Sırala</span>
+            <select id="sortSelect">
+              <option value="recommended">Önerilen</option>
+              <option value="popular">En Çok Oynanan</option>
+              <option value="az">İsme Göre (A → Z)</option>
+              <option value="za">İsme Göre (Z → A)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="search-note" id="searchNote" hidden></div>
+        <div class="game-grid" id="gameGrid"></div>
+        <div class="empty" id="emptyState" hidden></div>
+      </section>
+
+      <!-- BİLGİ ŞERİDİ -->
+      <section class="info-strip" aria-label="Portal bilgileri">
+        <article class="info-card">
+          <span class="ic violet"><svg class="ico"><use href="#i-hard-drive"/></svg></span>
+          <div>
+            <h3>Yerel &amp; Çevrimdışı</h3>
+            <p>Tüm oyunlar bu klasörden çalışır. İnternet bağlantısı ya da kurulum gerekmez.</p>
+          </div>
+        </article>
+        <article class="info-card">
+          <span class="ic lime"><svg class="ico"><use href="#i-cursor"/></svg></span>
+          <div>
+            <h3>Tek Tıkla Oyna</h3>
+            <p>Karta tıkla, oyun anında portal içinde açılsın. Tam ekran ve yeniden başlatma üst çubukta.</p>
+          </div>
+        </article>
+        <article class="info-card">
+          <span class="ic cyan"><svg class="ico"><use href="#i-keyboard"/></svg></span>
+          <div>
+            <h3>Klavye &amp; Fare</h3>
+            <p>Oyunlar masaüstü tarayıcılar için tasarlandı. Fareyi serbest bırakmak için <kbd>Esc</kbd> tuşuna bas.</p>
+          </div>
+        </article>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ============================== ALT BİLGİ ============================== -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark sm" aria-hidden="true">TDZ</span>
+        <div>
+          <b>TDZ Game Center</b>
+          <span id="footerMeta">Yerel oyun portalı · 9 oyun · Tek tıkla oyna</span>
+        </div>
+      </div>
+      <div class="footer-keys">
+        <span><kbd>/</kbd> Arama</span>
+        <span><kbd>Esc</kbd> Kapat</span>
+        <span><kbd>Tam Ekran</kbd> Oyun içinde üst çubuktan</span>
+        <a class="footer-link" href="https://github.com/yagizyusufyasar-beep/tdz-game-center" target="_blank" rel="noopener"><svg class="ico"><use href="#i-external"/></svg> GitHub</a>
+      </div>
+      <p class="footer-note">Tüm oyunlar bu bilgisayarda yerel olarak çalışır. Oyunlar klavye ve fare ile oynanmak üzere tasarlanmıştır; en iyi deneyim için masaüstü tarayıcı kullanın.</p>
+    </div>
+  </footer>
+
+</div>
+
+<!-- ============================== OYUN OYNATICI ============================== -->
+<div class="player" id="player" hidden aria-hidden="true">
+  <div class="player-shell" id="playerShell" role="dialog" aria-modal="true" aria-label="Oyun oynatıcı">
+    <div class="player-bar" id="playerBar">
+      <button class="pbtn back" id="playerBack" type="button" title="Oyundan çık (menüye dön)">
+        <svg class="ico"><use href="#i-arrow-left"/></svg><span>Çıkış</span>
+      </button>
+      <div class="player-info">
+        <img class="player-thumb" id="playerThumb" src="" alt="">
+        <div class="player-titles">
+          <h2 id="playerTitle">Oyun</h2>
+          <span id="playerMeta">Tür</span>
+        </div>
+      </div>
+      <div class="player-actions">
+        <button class="pbtn fav" id="playerFav" type="button" title="Favorilere ekle">
+          <svg class="ico"><use href="#i-heart"/></svg><span>Favori</span>
+        </button>
+        <button class="pbtn" id="playerHelp" type="button" title="Kontroller ve ipuçları">
+          <svg class="ico"><use href="#i-keyboard"/></svg><span>Kontroller</span>
+        </button>
+        <button class="pbtn" id="playerReload" type="button" title="Oyunu yeniden başlat">
+          <svg class="ico"><use href="#i-refresh"/></svg><span>Yeniden Başlat</span>
+        </button>
+        <button class="pbtn" id="playerFull" type="button" title="Tam ekran">
+          <svg class="ico"><use href="#i-fullscreen"/></svg><span>Tam Ekran</span>
+        </button>
+        <a class="pbtn" id="playerNewTab" href="#" target="_blank" rel="noopener" title="Yeni sekmede aç">
+          <svg class="ico"><use href="#i-external"/></svg><span>Yeni Sekme</span>
+        </a>
+      </div>
+    </div>
+    <div class="player-stage" id="playerStage">
+      <div class="player-loading" id="playerLoading">
+        <span class="brand-mark lg" aria-hidden="true">TDZ</span>
+        <div class="spinner" aria-hidden="true"></div>
+        <b id="playerLoadingTitle">Oyun hazırlanıyor...</b>
+        <p id="playerTip"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== OYUN DETAY MODALI ============================== -->
+<div class="modal" id="detailModal" hidden>
+  <div class="modal-backdrop" data-close-modal="detailModal"></div>
+  <div class="modal-card detail-card" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <button class="modal-x" type="button" data-close-modal="detailModal" aria-label="Kapat">
+      <svg class="ico"><use href="#i-close"/></svg>
+    </button>
+    <div id="detailContent" class="modal-scroll"></div>
+  </div>
+</div>
+
+<!-- ============================== KONTROLLER MODALI ============================== -->
+<div class="modal" id="controlsModal" hidden>
+  <div class="modal-backdrop" data-close-modal="controlsModal"></div>
+  <div class="modal-card controls-card" role="dialog" aria-modal="true" aria-labelledby="controlsTitle">
+    <button class="modal-x" type="button" data-close-modal="controlsModal" aria-label="Kapat">
+      <svg class="ico"><use href="#i-close"/></svg>
+    </button>
+    <div id="controlsContent" class="modal-scroll"></div>
+  </div>
+</div>
+
+<!-- ============================== SUNUCU GEREKLİ MODALI ============================== -->
+<div class="modal" id="serverModal" hidden>
+  <div class="modal-backdrop" data-close-modal="serverModal"></div>
+  <div class="modal-card server-card" role="dialog" aria-modal="true" aria-labelledby="serverTitle">
+    <button class="modal-x" type="button" data-close-modal="serverModal" aria-label="Kapat">
+      <svg class="ico"><use href="#i-close"/></svg>
+    </button>
+    <div class="modal-scroll server-inner">
+      <div class="server-ico"><svg class="ico"><use href="#i-hard-drive"/></svg></div>
+      <h3 id="serverTitle">Oyunu başlatmak için küçük bir adım</h3>
+      <p class="server-lead">Tarayıcı, bu oyunun dosyalarını doğrudan diskten (<code>file://</code>) çalıştırmasına izin vermiyor. Çözüm çok basit:</p>
+      <ol class="steps">
+        <li><span><b>tdz-game-center</b> klasörünü aç.</span></li>
+        <li><span><b>TDZ-Game-Center.bat</b> dosyasına çift tıkla.</span></li>
+        <li><span>Tarayıcıda açılan portalda oyunun keyfini çıkar!</span></li>
+      </ol>
+      <p class="server-note">Sunucu, Python 3 ile çalışır. Python yüklü değilse klasördeki Node.js yedeği otomatik olarak devreye girer.</p>
+      <button class="btn primary lg block" type="button" data-close-modal="serverModal">Anladım</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
+
+<script src="assets/js/games.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

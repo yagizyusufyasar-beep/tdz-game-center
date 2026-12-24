@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050c12">
+<title>ÇELİK UFUK — Taktik Deniz Harp Oyunu</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-screen="menu">
+
+<div id="app">
+
+  <!-- ============================ MENÜ ============================ -->
+  <section id="screen-menu" class="screen active">
+    <canvas id="menuCanvas" class="menu-canvas"></canvas>
+    <div class="menu-shade"></div>
+
+    <header class="menu-top">
+      <div class="brand-mini">
+        <span class="brand-mark">⚓</span>
+        <span class="brand-word">ÇELİK UFUK<small>DENİZ HARP SİMÜLASYONU</small></span>
+      </div>
+      <div class="menu-top-right">
+        <span class="online-dot"></span>
+        <span class="offline-label">TEK OYUNCULU</span>
+        <button id="btnSoundMenu" class="icon-btn" title="Ses">🔊</button>
+      </div>
+    </header>
+
+    <div class="menu-content">
+      <div class="menu-logo">
+        <span class="logo-kicker"><i></i> TAKTİK DENİZ HARP OYUNU</span>
+        <h1>ÇELİK<br><em>UFUK</em></h1>
+        <p class="logo-sub">
+          A · B · C bölgelerini ele geçir, şehirleri ve köyleri koru.
+          Filonu büyüt ve denize hükmet.
+        </p>
+      </div>
+
+      <nav class="menu-actions">
+        <button id="btnPlay" class="menu-btn primary">
+          <span class="mb-index">01</span>
+          <span class="mb-body"><b>LİMANA GİR</b><small>Gemi seç · savaşa çık</small></span>
+          <span class="mb-arrow">▶</span>
+        </button>
+        <button id="btnMultiplayer" class="menu-btn">
+          <span class="mb-index">02</span>
+          <span class="mb-body"><b>ÇOK OYUNCULU</b><small>6v6 · oda kur veya katıl</small></span>
+          <span class="mb-badge live">CANLI</span>
+        </button>
+        <button id="btnCampaign" class="menu-btn">
+          <span class="mb-index">03</span>
+          <span class="mb-body"><b>KAMPANYA</b><small>6 görev · çelik harekâtı</small></span>
+          <span class="mb-arrow">▶</span>
+        </button>
+        <div class="menu-actions-row">
+          <button id="btnEditor" class="menu-btn compact">
+            <span class="mb-index">04</span>
+            <span class="mb-body"><b>HARİTA EDİTÖRÜ</b><small>Kendi savaş alanını kur</small></span>
+          </button>
+          <button id="btnReplays" class="menu-btn compact">
+            <span class="mb-index">05</span>
+            <span class="mb-body"><b>KAYITLAR</b><small>Savaş tekrarını izle</small></span>
+          </button>
+        </div>
+        <div class="menu-actions-row">
+          <button id="btnHelp" class="menu-btn compact">
+            <span class="mb-index">06</span>
+            <span class="mb-body"><b>NASIL OYNANIR</b><small>Kontroller &amp; taktikler</small></span>
+          </button>
+          <button id="btnSettings" class="menu-btn compact">
+            <span class="mb-index">07</span>
+            <span class="mb-body"><b>AYARLAR</b><small>Ses · kayıt</small></span>
+          </button>
+        </div>
+      </nav>
+
+      <div id="menuProfile" class="menu-profile"></div>
+
+      <div class="menu-features">
+        <span><i></i>5 SINIF</span>
+        <span><i></i>19 ARAÇ</span>
+        <span><i></i>MODÜL HASARI</span>
+        <span><i></i>DİNAMİK BÖLGELER</span>
+      </div>
+    </div>
+
+    <footer class="menu-footer">
+      <span id="menuStats">SEVİYE 1 · 0 SAVAŞ</span>
+      <span>ÇELİK UFUK v1.0 · TARAYICI SÜRÜMÜ</span>
+    </footer>
+  </section>
+
+  <!-- ============================ LİMAN ============================ -->
+  <section id="screen-port" class="screen">
+    <header class="port-top">
+      <button id="btnPortBack" class="back-btn"><span>←</span> MENÜ</button>
+      <div class="port-title">
+        <span id="portModeLabel">DENİZ KUVVETLERİ</span>
+        <small>LİMAN · FİLO SEÇİMİ</small>
+      </div>
+      <div class="wallet">
+        <div class="wallet-xp">
+          <div class="wx-top"><span>SEVİYE <b id="walletLevel">1</b></span><span id="walletXpText">0 / 700 XP</span></div>
+          <div class="xpbar"><i id="walletXpFill"></i></div>
+        </div>
+        <div class="wallet-credits"><span>KREDİ</span><b>◆ <i id="walletCredits">25.000</i></b></div>
+        <button id="btnTech" class="icon-btn wide" title="Yetenek ağacı">✦ YETENEKLER</button>
+        <button id="btnLoadout" class="icon-btn wide" title="Araç donanımı">⚙ DONANIM</button>
+        <button id="btnPortSound" class="icon-btn" title="Ses">🔊</button>
+      </div>
+    </header>
+
+    <div class="port-body">
+      <aside class="port-left">
+        <div id="classTabs" class="class-tabs">
+          <button data-cat="ships" class="active"><span class="ct-icon">⚓</span><span>DENİZ</span></button>
+          <button data-cat="tanks"><span class="ct-icon">▰</span><span>KARA</span></button>
+          <button data-cat="planes"><span class="ct-icon">✈</span><span>UÇAK</span></button>
+          <button data-cat="helis"><span class="ct-icon">⬢</span><span>HELİ</span></button>
+          <button data-cat="mixed"><span class="ct-icon">⚔</span><span>KARMA</span></button>
+        </div>
+        <div class="list-head"><span>MODEL SEÇİMİ</span><b id="listCount">5 MODEL</b></div>
+        <div id="vehicleList" class="vehicle-list"></div>
+        <div class="port-note">
+          <span>İPUCU</span>
+          <p>Bölge ele geçirmek takım puanı kazandırır. Her ölüm puan kaybettirir.</p>
+        </div>
+      </aside>
+
+      <main class="port-stage">
+        <div class="preview-frame">
+          <canvas id="previewCanvas"></canvas>
+          <div class="preview-tier" id="previewTier">T1</div>
+          <div class="preview-title">
+            <span id="previewRole">HÜCUMBOT</span>
+            <h2 id="previewName">KARTAL</h2>
+            <p id="previewModel">Kartal Sınıfı Hücumbot</p>
+          </div>
+          <div id="previewTags" class="preview-tags"></div>
+          <span class="frame-corner tl"></span><span class="frame-corner tr"></span>
+          <span class="frame-corner bl"></span><span class="frame-corner br"></span>
+        </div>
+        <p id="previewDesc" class="preview-desc"></p>
+        <div class="skin-row">
+          <span class="skin-label">KAMUFLAJ</span>
+          <div id="skinSwatches" class="skins"></div>
+          <span class="skin-hint">Görsel kaplama · istatistikleri etkilemez</span>
+        </div>
+      </main>
+
+      <aside class="port-right">
+        <div id="companyBox" class="company-box"></div>
+        <div class="panel-stats">
+          <h3>TEKNİK VERİLER</h3>
+          <div id="statList"></div>
+          <h3>SİLAH DONANIMI</h3>
+          <div id="weaponList" class="weapon-list"></div>
+          <h3 id="secondaryHeading">İKİNCİL SİLAH</h3>
+          <div id="secondaryPicker" class="secondary-picker"></div>
+          <h3>GELİŞTİRMELER</h3>
+          <div id="upgradeList" class="upgrade-list"></div>
+        </div>
+        <div id="ownershipBox" class="ownership"></div>
+        <div class="port-actions">
+          <div class="diff-wrap">
+            <span>BOT ZORLUĞU</span>
+            <div id="difficultySeg" class="difficulty-seg">
+              <button data-diff="easy">KOLAY</button>
+              <button data-diff="normal" class="active">NORMAL</button>
+              <button data-diff="hard">ZOR</button>
+            </div>
+          </div>
+          <button id="btnBuy" class="btn btn-buy">SATIN AL</button>
+          <button id="btnBattle" class="btn btn-battle">SAVAŞA ÇIK <span>▶</span></button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============================ SAVAŞ ============================ -->
+  <section id="screen-battle" class="screen">
+    <canvas id="battleCanvas" class="battle-canvas"></canvas>
+    <canvas id="fxCanvas" class="fx-canvas"></canvas>
+    <div id="damageVignette" class="vignette"></div>
+
+    <div id="battleHud" class="hud">
+      <div class="hud-top">
+        <div class="team-panel blue">
+          <div class="tp-head"><span class="team-tag">MAVİ TAKIM</span><b id="blueTickets">500</b></div>
+          <div class="ticket-bar"><i id="blueTicketBar"></i></div>
+        </div>
+
+        <div class="match-center">
+          <div id="objectiveLabel" class="objective">A · B · C BÖLGELERİNİ ELE GEÇİR</div>
+          <div class="clock-row"><div id="battleClock" class="battle-clock">08:00</div><span id="envLabel" class="env-label">AÇIK</span></div>
+          <div id="capStrip" class="cap-strip"></div>
+        </div>
+
+        <div class="team-panel red">
+          <div class="tp-head"><b id="redTickets">500</b><span class="team-tag">KIRMIZI TAKIM</span></div>
+          <div class="ticket-bar"><i id="redTicketBar"></i></div>
+        </div>
+      </div>
+
+      <div id="killFeed" class="kill-feed"></div>
+      <div id="announce" class="announce"></div>
+      <div id="interactPrompt" class="interact-prompt hidden"><kbd>F</kbd><span>GEMİYE BİN</span></div>
+
+      <div class="ship-status">
+        <div class="ship-id">
+          <span id="hudShipClass">Kartal Sınıfı Hücumbot</span>
+          <b id="hudShipName">KARTAL</b>
+        </div>
+        <div class="hp-row">
+          <div class="hp-track"><i id="hudHpBar"></i></div>
+          <b id="hudHpText">100%</b>
+        </div>
+        <div class="status-meta">
+          <span>HIZ <b id="hudSpeed">0</b> <i id="hudSpeedUnit">kn</i></span>
+          <span>ZIRH <b id="hudArmor">%6</b></span>
+          <span>SKOR <b id="hudScore">0</b></span>
+        </div>
+        <div id="moduleStrip" class="module-strip"></div>
+      </div>
+
+      <div class="combat-dock">
+        <div class="reload-block">
+          <span>ANA BATARYA</span>
+          <div class="reload-track"><i id="reloadPrimary"></i></div>
+        </div>
+        <div id="secondaryReloadWrap" class="reload-block">
+          <span id="secondaryLabel">TORPİDO</span>
+          <div class="reload-track"><i id="reloadSecondary"></i></div>
+        </div>
+        <div class="consumables">
+          <button id="consRepair" class="cons">
+            <span class="cons-key">Q</span>
+            <span class="cons-name">ONARIM</span>
+            <span class="cons-cd" id="cdRepair"></span>
+          </button>
+          <button id="consBoost" class="cons">
+            <span class="cons-key">E</span>
+            <span class="cons-name">MAKİNE</span>
+            <span class="cons-cd" id="cdBoost"></span>
+          </button>
+        </div>
+      </div>
+
+      <div id="abilityBar" class="ability-bar"></div>
+
+      <div id="commanderPanel" class="commander-panel">
+        <div class="cmd-head"><span>KOMUTAN KATMANI</span><b id="netCount">RTS-LITE</b></div>
+        <div id="cmdInfo" class="cmd-info">SEÇİLİ TİM YOK — TÜM BİRLİKLER</div>
+        <div class="cmd-orders">
+          <button data-order="attack" title="İmleçteki noktaya taarruz (G)">⚔ TAARRUZ</button>
+          <button data-order="move" title="İmleçteki noktaya ilerle">➜ İLERLE</button>
+          <button data-order="hold" title="Mevzi tut (H)">◈ MEVZİ</button>
+          <button data-order="retreat" title="Üsse geri çekil">↩ GERİ ÇEKİL</button>
+          <button data-order="clear" class="cmd-cancel" title="Tüm emirleri iptal (R)">✕ EMİRLERİ İPTAL</button>
+        </div>
+        <p class="cmd-hint">Mini haritada bir tim seç → çift tıkla taarruz emri ver.</p>
+      </div>
+
+      <div class="minimap-wrap">
+        <canvas id="minimap"></canvas>
+        <span class="mm-label">TAKTİK HARİTA</span>
+      </div>
+
+      <div id="hintBar" class="hint">
+        <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> hareket
+        <i></i><kbd>SOL TIK</kbd> ana batarya
+        <i></i><kbd>SAĞ TIK</kbd> ikincil / bakış
+        <i></i><kbd>ORTA TIK</kbd> kamera kilidi
+        <i></i><kbd>X</kbd> füze ↔ makineli
+        <i></i><kbd>Q</kbd> onarım
+        <i></i><kbd>E</kbd> makine
+        <i></i><kbd>C</kbd> kamera
+        <i></i><kbd>V</kbd> görüş
+        <i></i><kbd>F</kbd> bin / in
+        <i></i><kbd>1-5</kbd> yetenek
+        <i></i><kbd>G</kbd> taarruz
+        <i></i><kbd>H</kbd> mevzi
+        <i></i><kbd>TAB</kbd> skor
+      </div>
+
+      <div id="respawnOverlay" class="respawn hidden">
+        <div class="respawn-card">
+          <span class="respawn-kicker">SAVAŞ ALANI</span>
+          <b id="respawnTimer">8</b>
+          <span id="respawnLabel">GEMİNİ KAYBETTİN</span>
+          <small>Yeniden göreve dönülüyor...</small>
+        </div>
+      </div>
+
+      <div id="scoreboardOverlay" class="scoreboard hidden">
+        <div class="sb-card">
+          <div class="sb-head"><h3>SAVAŞ DURUMU</h3><span>TAB</span></div>
+          <div id="scoreboardContent" class="sb-content"></div>
+        </div>
+      </div>
+
+      <div id="pauseOverlay" class="pause hidden">
+        <div class="pause-card">
+          <span class="pause-kicker">OPERASYON DURAKLATILDI</span>
+          <h2>MOLA</h2>
+          <p>Savaş alanı seni bekliyor, komutan.</p>
+          <button id="btnResume" class="btn btn-battle">DEVAM ET</button>
+          <button id="btnPauseSound" class="btn btn-ghost">SES: AÇIK</button>
+          <button id="btnLeaveBattle" class="btn btn-ghost danger">SAVAŞTAN AYRIL</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ SONUÇ ============================ -->
+  <section id="screen-result" class="screen">
+    <div class="result-bg"></div>
+    <div class="result-card">
+      <span id="resultKicker" class="result-kicker">OPERASYON SONUÇLANDI</span>
+      <h1 id="resultTitle" class="result-title victory">ZAFER</h1>
+      <p id="resultSub" class="result-sub"></p>
+      <div id="resultStats" class="result-stats"></div>
+      <div id="rewardBox" class="reward-box"></div>
+      <div class="result-actions">
+        <button id="btnResultPort" class="btn btn-ghost">LİMANA DÖN</button>
+        <button id="btnRematch" class="btn btn-battle">YENİDEN SAVAŞ <span>▶</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ MODAL ============================ -->
+  <div id="modalLayer" class="modal-layer hidden">
+    <div id="modalContent" class="modal-card"></div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/map.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/renderer2d.js"></script>
+<script src="js/three.min.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/net.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101a17">
+<title>Voxel Haven — Survival Sandbox</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2398db73' d='M4 11 16 4l12 7-12 7z'/%3E%3Cpath fill='%237b5a3b' d='M4 11v13l12 7V18z'/%3E%3Cpath fill='%23563c26' d='M28 11v13l-12 7V18z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="game-shell">
+  <canvas id="game-canvas"></canvas>
+
+  <!-- screen-space overlays -->
+  <div id="underwater-overlay" class="screen-overlay"></div>
+  <div id="hurt-vignette" class="screen-overlay"></div>
+  <div id="low-health-vignette" class="screen-overlay"></div>
+  <div id="vignette" class="screen-overlay"></div>
+
+  <!-- ================= HUD ================= -->
+  <div id="hud" class="hidden" aria-hidden="true">
+    <div id="compass">
+      <div id="compass-strip"></div>
+      <div class="compass-needle"></div>
+    </div>
+
+    <div class="hud-left">
+      <div id="location-card" class="glass-card">
+        <svg class="mini-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.3 7-11a7 7 0 1 0-14 0c0 5.7 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+        <div>
+          <div id="biome-name">Meadow Plains</div>
+          <div id="coords">X 0 · Y 0 · Z 0</div>
+        </div>
+      </div>
+      <div id="guide-card" class="glass-card">
+        <div class="guide-head">
+          <span class="guide-kicker">SURVIVAL GUIDE</span>
+          <div id="guide-dots" class="guide-dots"></div>
+        </div>
+        <div id="guide-task">Gather wood</div>
+        <div id="guide-sub">Hold left click on a tree trunk to chop it down.</div>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div id="status-card" class="glass-card">
+        <div class="status-icon" id="weather-icon"></div>
+        <div class="status-text">
+          <div id="time-main">Day 1 · 08:24</div>
+          <div id="weather-label">Clear skies</div>
+        </div>
+        <div id="save-indicator" class="save-indicator">Saved</div>
+      </div>
+      <div id="toasts"></div>
+    </div>
+
+    <div id="crosshair">
+      <span class="ch-dot"></span>
+      <span class="ch-line top"></span><span class="ch-line right"></span><span class="ch-line bottom"></span><span class="ch-line left"></span>
+      <span id="mine-progress"></span>
+    </div>
+    <div id="target-label" class="hidden"></div>
+
+    <div class="hud-bottom">
+      <div class="hud-bars">
+        <div class="bars-left">
+          <div id="bubbles" class="icon-row hidden"></div>
+          <div id="hearts" class="icon-row"></div>
+        </div>
+        <div class="bars-right">
+          <div id="hunger" class="icon-row"></div>
+        </div>
+      </div>
+      <div id="item-name"></div>
+      <div id="hotbar"></div>
+    </div>
+  </div>
+
+  <div id="item-cursor" class="hidden"></div>
+  <div id="capture-overlay" class="hidden">
+    <div class="capture-box">
+      <div class="capture-icon">◉</div>
+      <div><b>Click to capture the mouse</b><span>WASD to move · Mouse to look around · Esc to pause</span></div>
+    </div>
+  </div>
+
+  <!-- ================= TITLE ================= -->
+  <section id="title-screen" class="screen hidden">
+    <div class="title-gradient"></div>
+    <header class="title-top">
+      <div class="brand"><span class="brand-mark"><i></i><i></i><i></i></span> VOXEL HAVEN</div>
+      <div class="title-top-actions">
+        <button id="btn-title-help" class="ghost-btn">How to Play</button>
+        <button id="btn-title-settings" class="ghost-btn">Settings</button>
+      </div>
+    </header>
+    <main class="title-main">
+      <div class="hero">
+        <div class="eyebrow"><span class="dot"></span> SURVIVAL SANDBOX</div>
+        <h1>VOXEL<br><span>HAVEN</span></h1>
+        <p class="tagline">A living world of blocks, shaped one choice at a time. Wander endless wilds, raise a shelter, and outlast the night.</p>
+        <div class="title-actions" id="title-actions">
+          <button id="btn-continue" class="menu-btn primary hidden">
+            <span class="mb-icon">▶</span>
+            <span class="mb-body"><b>Continue Journey</b><small id="continue-meta">Day 1 · saved just now</small></span>
+            <span class="mb-arrow">→</span>
+          </button>
+          <button id="btn-new-world" class="menu-btn">
+            <span class="mb-icon">✦</span>
+            <span class="mb-body"><b>New World</b><small>Shape a fresh wilderness from a seed</small></span>
+            <span class="mb-arrow">→</span>
+          </button>
+          <div class="title-secondary">
+            <button id="btn-import-save" class="icon-text-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              Import save file
+            </button>
+            <input type="file" id="import-file" accept=".json,application/json" hidden>
+          </div>
+        </div>
+        <div id="new-world-panel" class="new-world-panel hidden">
+          <div class="nw-head"><span>Create a new world</span><button id="nw-close" class="mini-x" title="Close">✕</button></div>
+          <label for="seed-input">World seed <span>optional — leave blank for a surprise</span></label>
+          <div class="seed-row">
+            <input id="seed-input" type="text" maxlength="24" placeholder="e.g. emerald-valley" autocomplete="off" spellcheck="false">
+            <button id="btn-random-seed" class="square-btn" title="Random seed">⟳</button>
+          </div>
+          <div class="nw-presets" id="nw-presets">
+            <button data-seed="">Surprise me</button>
+            <button data-seed="emerald-valley">emerald-valley</button>
+            <button data-seed="lost-coast">lost-coast</button>
+          </div>
+          <button id="btn-create-world" class="menu-btn primary compact">
+            <span class="mb-icon">⛰</span>
+            <span class="mb-body"><b>Create &amp; Enter World</b><small>Generate a brand new frontier</small></span>
+            <span class="mb-arrow">→</span>
+          </button>
+        </div>
+      </div>
+      <div class="title-badge"><span class="live-dot"></span> LIVE WORLD PREVIEW <b id="title-seed-label"></b></div>
+    </main>
+    <footer class="title-footer">
+      <div class="key-hints">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span>
+        <span><kbd>Mouse</kbd> Look</span>
+        <span><kbd>LMB</kbd> Mine / Attack</span>
+        <span><kbd>RMB</kbd> Place / Use</span>
+        <span><kbd>E</kbd> Inventory</span>
+        <span><kbd>1–9</kbd> Hotbar</span>
+      </div>
+      <div class="title-version">v1.0 · Procedural Survival</div>
+    </footer>
+  </section>
+
+  <!-- ================= LOADING ================= -->
+  <section id="loading-screen" class="screen">
+    <div class="loading-inner">
+      <div class="loading-logo">
+        <span class="brand-mark big"><i></i><i></i><i></i></span>
+        <div class="loading-title">VOXEL HAVEN</div>
+      </div>
+      <div class="loading-status" id="loading-status">Shaping the world…</div>
+      <div class="loading-bar"><div id="loading-fill" class="loading-fill"></div></div>
+      <div class="loading-meta"><span id="loading-percent">0%</span><span id="loading-seed"></span></div>
+      <div class="loading-tip"><span>FIELD NOTE</span><p id="loading-tip-text">Punch a tree, craft a crafting table, and make tools before dusk.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= PAUSE ================= -->
+  <section id="pause-screen" class="modal-screen hidden">
+    <div class="dialog pause-panel">
+      <div class="kicker">GAME PAUSED</div>
+      <h2>Take a breath.</h2>
+      <div id="pause-info" class="pause-info"></div>
+      <div class="menu-stack">
+        <button id="btn-resume" class="btn primary-btn">Resume Journey <span>→</span></button>
+        <button id="btn-save" class="btn">Save World <span class="btn-note">write to this browser</span></button>
+        <button id="btn-export" class="btn">Export Save File <span class="btn-note">download .json</span></button>
+        <div class="btn-row">
+          <button id="btn-pause-settings" class="btn half">Settings</button>
+          <button id="btn-pause-help" class="btn half">How to Play</button>
+        </div>
+        <button id="btn-quit-title" class="btn danger">Save &amp; Quit to Title</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= INVENTORY ================= -->
+  <section id="inventory-screen" class="modal-screen hidden">
+    <div class="dialog inv-panel">
+      <header class="inv-header">
+        <div>
+          <div class="kicker" id="inv-kicker">CARRY &amp; CRAFT</div>
+          <h2 id="inv-title">Inventory</h2>
+        </div>
+        <div class="inv-header-right">
+          <div id="inv-station" class="station-badge"><span class="sb-dot"></span><span id="inv-station-text">Field Crafting · 2×2</span></div>
+          <button class="close-x" id="inv-close" title="Close (E)">✕</button>
+        </div>
+      </header>
+      <div class="inv-layout">
+        <section class="craft-pane">
+          <div class="recipe-col">
+            <div class="pane-title"><h3>Recipe Book</h3><span id="recipe-count"></span></div>
+            <div id="recipe-tabs" class="tabs"></div>
+            <div id="recipe-list" class="recipe-list"></div>
+          </div>
+          <div class="detail-col" id="recipe-detail"></div>
+        </section>
+        <section class="backpack-pane">
+          <div class="pane-title"><h3>Backpack</h3><span class="pane-sub">Click to move · Right-click to split · Shift-click for furnace</span></div>
+          <div id="inventory-grid" class="slot-grid"></div>
+          <div class="pane-title hotbar-title"><h3>Hotbar</h3><span class="pane-sub">Keys 1–9 select these while exploring</span></div>
+          <div id="inventory-hotbar" class="slot-grid hotbar-grid"></div>
+          <div class="backpack-foot" id="inv-foot"></div>
+        </section>
+      </div>
+      <div class="inv-footer-hint"><kbd>E</kbd> close &amp; return to the world <span>·</span> materials are taken straight from your backpack when you craft</div>
+    </div>
+  </section>
+
+  <!-- ================= FURNACE ================= -->
+  <section id="furnace-screen" class="modal-screen hidden">
+    <div class="dialog furnace-panel">
+      <header class="inv-header">
+        <div>
+          <div class="kicker">SMELTING &amp; COOKING</div>
+          <h2>Furnace</h2>
+        </div>
+        <div class="inv-header-right">
+          <div class="station-badge warm"><span class="sb-dot"></span><span>Lit with fuel</span></div>
+          <button class="close-x" id="furnace-close" title="Close (E)">✕</button>
+        </div>
+      </header>
+      <div class="furnace-layout">
+        <div class="furnace-stage">
+          <div class="furnace-machine">
+            <div class="f-slot-wrap">
+              <div class="f-label">Smelt</div>
+              <div class="slot f-slot" id="furnace-input" data-fslot="input"></div>
+            </div>
+            <div class="f-middle">
+              <div class="flame-wrap"><div class="flame" id="furnace-flame"></div><div class="flame-base"></div></div>
+              <div class="cook-arrow"><div class="cook-fill" id="furnace-arrow-fill"></div><span class="arrow-head">➤</span></div>
+            </div>
+            <div class="f-slot-wrap">
+              <div class="f-label">Result</div>
+              <div class="slot f-slot result-slot" id="furnace-output" data-fslot="output"></div>
+            </div>
+            <div class="f-slot-wrap fuel-wrap">
+              <div class="f-label">Fuel</div>
+              <div class="slot f-slot" id="furnace-fuel" data-fslot="fuel"></div>
+              <div class="fuel-bar"><div id="furnace-fuel-fill"></div></div>
+            </div>
+          </div>
+          <div class="furnace-timer" id="furnace-timer">Add fuel and something to smelt.</div>
+        </div>
+        <div class="furnace-guide">
+          <h3>What can go in?</h3>
+          <div class="smelt-grid" id="smelt-grid"></div>
+          <h3>Good fuels</h3>
+          <div class="fuel-list">
+            <span><b>Coal / Charcoal</b> 80s</span><span><b>Planks / Logs</b> 15s</span><span><b>Sticks</b> 5s</span>
+          </div>
+          <p class="fg-tip">Pick up a stack from your backpack and click the matching slot. Shift-click a backpack item to slip it into the right place. The furnace keeps working while you explore.</p>
+        </div>
+      </div>
+      <div class="furnace-inv-wrap">
+        <div class="pane-title"><h3>Backpack</h3><span class="pane-sub">Shift-click to insert automatically</span></div>
+        <div id="furnace-inventory-grid" class="slot-grid"></div>
+        <div id="furnace-inventory-hotbar" class="slot-grid hotbar-grid"></div>
+      </div>
+      <div class="inv-footer-hint"><kbd>E</kbd> close &amp; return to the world <span>·</span> smelting takes 4.5 seconds per item</div>
+    </div>
+  </section>
+
+  <!-- ================= DEATH ================= -->
+  <section id="death-screen" class="modal-screen hidden">
+    <div class="dialog death-panel">
+      <div class="kicker danger-kicker">THE WILDERNESS WON</div>
+      <h2>You Died</h2>
+      <p id="death-cause">You were slain.</p>
+      <div id="death-stats" class="death-stats"></div>
+      <div class="menu-stack">
+        <button id="btn-respawn" class="btn primary-btn">Respawn at Camp <span>↻</span></button>
+        <button id="btn-death-title" class="btn">Quit to Title</button>
+      </div>
+      <p class="death-tip">Your backpack stays with you. Dawn is a second chance.</p>
+    </div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section id="settings-screen" class="modal-screen hidden">
+    <div class="dialog settings-panel">
+      <header class="inv-header">
+        <div><div class="kicker">TAILOR YOUR JOURNEY</div><h2>Settings</h2></div>
+        <div class="inv-header-right"><button class="close-x" id="settings-close" title="Back">✕</button></div>
+      </header>
+      <div class="settings-body">
+        <div class="setting-row">
+          <div class="setting-label"><b>Mouse sensitivity</b><span>How quickly the camera turns</span></div>
+          <div class="setting-control"><input type="range" id="set-sensitivity" min="0.3" max="2.5" step="0.05" value="1"><output id="out-sensitivity">1.00×</output></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label"><b>Field of view</b><span>Wider view or tighter focus</span></div>
+          <div class="setting-control"><input type="range" id="set-fov" min="60" max="100" step="1" value="75"><output id="out-fov">75°</output></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label"><b>Render distance</b><span>More chunks visible, heavier on the GPU</span></div>
+          <div class="setting-control"><input type="range" id="set-render" min="3" max="6" step="1" value="4"><output id="out-render">4 chunks</output></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label"><b>Master volume</b><span>Sound effects, weather &amp; ambience</span></div>
+          <div class="setting-control"><input type="range" id="set-volume" min="0" max="100" step="1" value="70"><output id="out-volume">70%</output></div>
+        </div>
+        <div class="setting-row toggle-row">
+          <div class="setting-label"><b>Dynamic shadows</b><span>Sun &amp; moon cast soft shadows</span></div>
+          <label class="switch"><input type="checkbox" id="set-shadows" checked><span class="slider"></span></label>
+        </div>
+        <div class="setting-row toggle-row">
+          <div class="setting-label"><b>Head bob</b><span>Subtle camera sway while walking</span></div>
+          <label class="switch"><input type="checkbox" id="set-headbob" checked><span class="slider"></span></label>
+        </div>
+        <div class="setting-row toggle-row">
+          <div class="setting-label"><b>Ambient music</b><span>Gentle generative soundscape</span></div>
+          <label class="switch"><input type="checkbox" id="set-music" checked><span class="slider"></span></label>
+        </div>
+      </div>
+      <div class="settings-foot">
+        <button id="btn-settings-back" class="btn primary-btn">Back <span>←</span></button>
+        <span class="settings-saved">Changes apply instantly &amp; are remembered on this device.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HELP ================= -->
+  <section id="help-screen" class="modal-screen hidden">
+    <div class="dialog help-panel">
+      <header class="inv-header">
+        <div><div class="kicker">FIELD MANUAL</div><h2>How to Play</h2></div>
+        <div class="inv-header-right"><button class="close-x" id="help-close" title="Back">✕</button></div>
+      </header>
+      <div class="help-grid">
+        <div class="help-card">
+          <h3><span>01</span> Controls</h3>
+          <div class="ctrl-list">
+            <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move</span></div>
+            <div><kbd>Mouse</kbd><span>Look around</span></div>
+            <div><kbd>Space</kbd><span>Jump / swim up</span></div>
+            <div><kbd>Shift</kbd><span>Sprint</span></div>
+            <div><kbd>Left click</kbd><span>Mine block / attack</span></div>
+            <div><kbd>Right click</kbd><span>Place block / use / eat</span></div>
+            <div><kbd>1</kbd>–<kbd>9</kbd><span>Select hotbar slot</span></div>
+            <div><kbd>Wheel</kbd><span>Cycle hotbar</span></div>
+            <div><kbd>E</kbd><span>Inventory &amp; crafting</span></div>
+            <div><kbd>Esc</kbd><span>Pause &amp; save</span></div>
+          </div>
+        </div>
+        <div class="help-card">
+          <h3><span>02</span> First Steps</h3>
+          <ol class="help-steps">
+            <li><b>Gather wood.</b> Hold left click on a tree trunk until it breaks. Oak, birch and spruce all work.</li>
+            <li><b>Open your inventory (E)</b> and craft planks, sticks and a crafting table.</li>
+            <li><b>Place the crafting table</b> with right click, then right-click it to unlock 3×3 recipes.</li>
+            <li><b>Craft a pickaxe</b>, mine stone and coal, then make torches and a furnace.</li>
+            <li><b>Prepare for night.</b> Light your camp and build walls before zombies and creepers appear.</li>
+          </ol>
+        </div>
+        <div class="help-card">
+          <h3><span>03</span> Survival</h3>
+          <ul class="help-list">
+            <li><b>Hearts</b> recover slowly when you are well fed (hunger 18+).</li>
+            <li><b>Hunger</b> drains as you move, sprint and heal. Eat apples, bread or cooked meat — hold right click with food selected.</li>
+            <li><b>Water</b> slows you down and refills your breath. Don't stay under for too long.</li>
+            <li><b>Falls</b> from more than three blocks hurt. Creepers explode, so keep your distance!</li>
+            <li>Animals drop meat and wool. Smelt raw food in a furnace for far more nourishment.</li>
+          </ul>
+        </div>
+        <div class="help-card">
+          <h3><span>04</span> Tools &amp; Crafting</h3>
+          <ul class="help-list">
+            <li><b>Pickaxes</b> mine stone and ores. Stone cannot be collected by hand — coal needs wood, iron needs stone, gold and diamond need iron.</li>
+            <li><b>Axes</b> speed up chopping wood. <b>Shovels</b> dig soil, sand and gravel. <b>Swords</b> deal the most damage.</li>
+            <li><b>Torches</b> light the dark and keep hostile creatures from spawning nearby.</li>
+            <li><b>Furnaces</b> turn raw ore into ingots, sand into glass, logs into charcoal and raw meat into a hearty meal.</li>
+            <li>Your world autosaves and can be exported as a file from the pause menu.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="settings-foot">
+        <button id="btn-help-back" class="btn primary-btn">Back <span>←</span></button>
+        <span class="settings-saved">Tip: use torches liberally — dark corners are where creepers come from.</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/noise.js"></script>
+<script src="js/blocks.js"></script>
+<script src="js/textures.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/world.js"></script>
+<script src="js/sky.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/player.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
