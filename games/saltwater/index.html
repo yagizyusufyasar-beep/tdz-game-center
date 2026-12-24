@@ -3,32 +3,51 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>SALTWATER — Maravista</title>
-  <script type="module" crossorigin src="./assets/index-BK_loYeY.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DaAwv5_D.css">
+  <title>SALTWATER — Maravista</title>
+  <script type="module" crossorigin src="./assets/index-Bx0CZV0U.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-ayRXqU8J.css">
 </head>
 <body>
   <canvas id="game"></canvas>
 
 
   <div id="loading">
-    <div class="brand">SALT<span>WATER</span></div>
+    <div class="loadBrand">SALT<span>WATER</span></div>
+    <div class="loadTag">MARAVISTA EDITION</div>
     <p id="loadText">Preparing Maravista...</p>
-    <div class="loader"></div>
+    <div class="loader"><i></i></div>
+    <div id="loadTip">TIP • The purple beacon marks your custom waypoint.</div>
   </div>
 
 
   <div id="home" hidden>
+    <div class="homeVignette"></div>
+    <div class="homeTop">
+      <div class="homeBadge">MARAVISTA <b>•</b> FLORIDA</div>
+      <div class="homeMeta">
+        <span id="homeClock">16:30</span>
+        <span id="homeWeather">SUNNY</span>
+      </div>
+    </div>
     <div class="homeContent">
-      <div class="eyebrow">MARAVISTA • FLORIDA</div>
+      <div class="eyebrow">A MARAVISTA STORY</div>
       <div class="brand">SALT<span>WATER</span></div>
-      <p class="tagline">
-        Everybody wants a piece of paradise.
-      </p>
-      <button id="start" class="primary">ENTER MARAVISTA →</button>
-      <button id="newGame">NEW GAME</button>
-      <button id="homeSettings">SETTINGS</button>
-      <div class="version">MARAVISTA EDITION • 0.2</div>
+      <div class="logoSub">MARAVISTA EDITION</div>
+      <p class="tagline">Everybody wants a piece of paradise.</p>
+      <div class="homeMenu">
+        <button id="start" class="primary">ENTER MARAVISTA <span>→</span></button>
+        <button id="newGame">NEW GAME</button>
+        <button id="homeSettings">SETTINGS</button>
+      </div>
+      <div id="homeDesc">Continue Alex Vega's story. Your save in Maravista is loaded automatically.</div>
+      <div class="version">MARAVISTA EDITION • 0.3</div>
+    </div>
+    <div class="homeCard">
+      <div class="hcTitle">WELCOME TO THE COAST</div>
+      <div class="hcRow"><span>DISTRICTS</span><b>07</b></div>
+      <div class="hcRow"><span>CAREERS</span><b>14 JOBS</b></div>
+      <div class="hcRow"><span>FREEROAM</span><b>OPEN WORLD</b></div>
+      <div class="hcKeys">WASD move &nbsp;•&nbsp; RMB aim &nbsp;•&nbsp; LMB fire &nbsp;•&nbsp; TAB weapon wheel &nbsp;•&nbsp; F enter vehicle</div>
     </div>
   </div>
 
@@ -42,6 +61,7 @@
 
     <div id="stats">
       <div id="money"></div>
+      <div id="bankLine"></div>
       <div id="stars"></div>
       <div id="policeState"></div>
     </div>
@@ -50,56 +70,111 @@
     <div id="objective"></div>
 
 
-    <div id="radar">
-      <canvas id="mini" width="220" height="220"></canvas>
-      <div class="health"><i id="hp"></i></div>
-      <div class="armor"><i id="ap"></i></div>
+    <div id="radarWrap">
+      <div id="radar">
+        <canvas id="mini" width="460" height="460"></canvas>
+      </div>
+      <div class="vitals">
+        <div class="vital health"><i id="hp"></i></div>
+        <div class="vital armor"><i id="ap"></i></div>
+      </div>
+      <div id="condition">
+        <div id="staminaArea">
+          <div class="conditionLabel">STAMINA</div>
+          <div class="conditionTrack"><i id="staminaFill"></i></div>
+        </div>
+        <div id="nitroArea">
+          <div class="conditionLabel">NITRO</div>
+          <div class="conditionTrack"><i id="nitroFill"></i></div>
+        </div>
+      </div>
     </div>
 
 
     <div id="speed"></div>
+
+
+    <div id="weaponHud">
+      <div class="wIcon" id="weaponIcon"></div>
+      <div class="wMeta">
+        <div id="weaponName"></div>
+        <div class="wAmmo"><b id="ammoMag"></b><span id="ammoReserve"></span></div>
+      </div>
+    </div>
+
+
     <div id="prompt"></div>
     <div id="toast"></div>
     <div id="dialogue"></div>
 
 
     <div id="help">
-      F Interact / Vehicle &nbsp; J Jobs &nbsp;
-      M Map &nbsp; I Inventory &nbsp; P Pause
+      <span><b>WASD</b> Move</span>
+      <span><b>F</b> Interact</span>
+      <span><b>Tab</b> Weapons</span>
+      <span><b>J</b> Jobs</span>
+      <span><b>M</b> Map</span>
+      <span><b>T</b> Phone</span>
+      <span><b>V</b> Camera</span>
+      <span><b>P</b> Pause</span>
     </div>
 
 
     <div id="damage"></div>
+    <div id="policeFlash"></div>
+    <div id="crosshair"><i></i><b></b><em></em></div>
+    <div id="hitMarker"></div>
 
 
-    <div id="upgradeHUD">
-      <div id="performance"></div>
+    <div id="performance"></div>
+    <div id="turboEffect"></div>
 
 
-      <div id="condition">
-        <div class="conditionLabel">
-          DAYANIKLILIK
-        </div>
-
-        <div class="conditionTrack">
-          <i id="staminaFill"></i>
-        </div>
-
-        <div id="nitroArea">
-          <div class="conditionLabel">
-            NITRO
-          </div>
-
-          <div class="conditionTrack">
-            <i id="nitroFill"></i>
-          </div>
-        </div>
-      </div>
-
-
-      <div id="turboEffect"></div>
+    <div id="locationBanner">
+      <span id="locationName"></span>
+      <small id="locationSub">MARAVISTA</small>
     </div>
   </div>
+
+
+  <div id="banner">
+    <div id="bannerTitle"></div>
+    <div id="bannerSub"></div>
+  </div>
+
+
+  <div id="weaponWheel">
+    <div class="wheelBack"></div>
+    <div class="wheelRing"></div>
+    <div class="wheelSlot" data-dir="up">
+      <div class="wsKey">1</div>
+      <div class="wsIcon" data-icon="fists"></div>
+      <div class="wsName">Unarmed</div>
+    </div>
+    <div class="wheelSlot" data-dir="right">
+      <div class="wsKey">2</div>
+      <div class="wsIcon" data-icon="pistol"></div>
+      <div class="wsName">P-9 Sidearm</div>
+    </div>
+    <div class="wheelSlot" data-dir="down">
+      <div class="wsKey">3</div>
+      <div class="wsIcon" data-icon="smg"></div>
+      <div class="wsName">Cyclone SMG</div>
+    </div>
+    <div class="wheelSlot" data-dir="left">
+      <div class="wsKey">4</div>
+      <div class="wsIcon" data-icon="shotgun"></div>
+      <div class="wsName">Breakwater 12G</div>
+    </div>
+    <div class="wheelCenter">
+      <div id="wheelCenterName">P-9 Sidearm</div>
+      <div id="wheelCenterAmmo">12 / 72</div>
+      <small>RELEASE TAB TO EQUIP</small>
+    </div>
+  </div>
+
+
+  <div id="fade"></div>
 
 
   <div id="panel" hidden>
@@ -111,6 +186,6 @@
     </section>
   </div>
 
-
+
 </body>
 </html>

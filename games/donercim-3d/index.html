@@ -7,8 +7,8 @@
     <title>DÖNERCİM 3D — Dönerci Simülatörü</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="stylesheet" href="./assets/fonts/fonts.css" />
-    <script type="module" crossorigin src="./assets/index-DU5Psy5u.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BrRQY44u.css">
+    <script type="module" crossorigin src="./assets/index-BTIZGX1L.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D90sNWR3.css">
   </head>
   <body>
     <div id="game-root">
@@ -38,7 +38,10 @@
         </div>
 
         <div class="hud-topright">
-          <div class="fps-pill"><span id="hud-fps">60</span> FPS</div>
+          <div class="hud-status-row">
+            <div class="money-pill" id="hud-money" title="Kasa">₺0</div>
+            <div class="fps-pill"><span id="hud-fps">60</span> FPS</div>
+          </div>
           <div class="objectives-card" id="objectives-card">
             <div class="objectives-head">
               <span>AŞAMA 1 GÖREVLERİ</span>
@@ -103,13 +106,13 @@
       <section id="start-screen" class="screen start-screen hidden">
         <div class="start-glow" aria-hidden="true"></div>
         <div class="start-inner">
-          <div class="stage-pill">AŞAMA 1–3 · FİZİK, DÖNER KESİMİ &amp; DÜRÜM HAZIRLAMA</div>
+          <div class="stage-pill">AŞAMA 1–4 · FİZİK, DÖNER KESİMİ, DÜRÜM HAZIRLAMA &amp; MÜŞTERİLER</div>
           <h1 class="start-title">
             DÖNERCİM
             <span class="title-3d">3D</span>
           </h1>
           <p class="start-tagline">
-            Tezgâhın arkasına geç. Döneri bıçakla kes, lavaşa malzeme ve sos ekle, dürümü sarıp paketle — dükkânını büyüt.
+            Tezgâhın arkasına geç. Döneri bıçakla kes, lavaşa malzeme ve sos ekle, dürümü sarıp paketle — müşterileri kasada ağırla.
           </p>
 
           <div class="start-features">
@@ -119,6 +122,7 @@
             <span>PBR Grafikler</span>
             <span>Fiziksel Döner Kesimi</span>
             <span>Dürüm Sarma &amp; Paketleme</span>
+            <span>Müşteriler &amp; Kasa Kuyruğu</span>
           </div>
 
           <div class="start-main">
@@ -195,7 +199,7 @@
           <div class="pause-footer">
             <span id="pause-fps">60 FPS</span>
             <span>·</span>
-            <span>DÖNERCİM 3D v0.3 — Aşama 1, 2 &amp; 3</span>
+            <span>DÖNERCİM 3D v0.4 — Aşama 1, 2, 3 &amp; 4</span>
           </div>
         </div>
       </section>

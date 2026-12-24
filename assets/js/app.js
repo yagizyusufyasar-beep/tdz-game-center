@@ -236,7 +236,7 @@
   let heroPaused = false;
 
   function heroCanRotate() {
-    return heroGames.length > 1 && !REDUCED_MOTION && !el.hero.hidden && !document.hidden && !heroPaused;
+    return heroGames.length > 1 && !REDUCED_MOTION && !el.hero.hidden && !document.hidden && !heroPaused && el.player.hidden;
   }
   function stopHeroTimer() {
     if (heroTimer) { window.clearInterval(heroTimer); heroTimer = null; }
@@ -731,6 +731,7 @@
 
     closeAllModals(true);
     closeSidebar();
+    stopHeroTimer(); // oyun oynanırken arka planda hero slaytları dönmesin (GPU/CPU tasarrufu)
     state.currentGame = game;
 
     el.playerTitle.textContent = game.title;
@@ -781,6 +782,8 @@
     }
     updateFullButton();
     renderAll();
+    heroPaused = false;
+    startHeroTimer();
   }
 
   function requestClosePlayer() {

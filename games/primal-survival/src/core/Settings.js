@@ -11,15 +11,16 @@ export const DIFFICULTY = {
   normal: { drain: 1,   damage: 1,    xp: 1,    tame: 1 },
   hard:   { drain: 1.35, damage: 1.55, xp: .9,  tame: 1.2 }
 };
-const DEF = { quality: 'high', shadows: 'auto', drawDistance: 1, sensitivity: 1, invertY: false, fov: 68, master: .8, sfx: 1, ambience: .8, music: .5, bobbing: true, showFps: false, autosave: true, damageNumbers: true, language: 'en', difficulty: 'normal', mouseLook: 'lock', screenShake: true, colorblind: 'off', uiScale: 'normal', keys: {} };
+const DEF = { quality: 'medium', qLock: false, shadows: 'auto', drawDistance: 1, sensitivity: 1, invertY: false, fov: 68, master: .8, sfx: 1, ambience: .8, music: .5, bobbing: true, showFps: false, autosave: true, damageNumbers: true, language: 'en', difficulty: 'normal', mouseLook: 'lock', screenShake: true, colorblind: 'off', uiScale: 'normal', keys: {} };
 export const storage = (() => {
   try { const k = '__ps_test'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return { ok: true, get: k => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v), del: k => localStorage.removeItem(k) }; }
-  catch (e) { const m = new Map(); return { ok: false, get: k => m.has(k) ? m.get(k) : null, set: (k, v) => m.set(k, v), del: k => m.delete(k) }; }
+  catch (e) { const map = new Map(); return { ok: false, get: k => map.has(k) ? map.get(k) : null, set: (k, v) => map.set(k, v), del: k => map.delete(k) }; }
 })();
 class Settings {
   constructor() {
     Object.assign(this, DEF); try { Object.assign(this, JSON.parse(storage.get('primal.settings') || '{}')); } catch (e) { /* ignore corrupt settings */ }
-    if (!PRESETS[this.quality]) this.quality = 'high';
+    if (!PRESETS[this.quality]) this.quality = 'medium';
+    if (typeof this.qLock !== 'boolean') this.qLock = false;
     if (!DIFFICULTY[this.difficulty]) this.difficulty = 'normal';
     if (!['en', 'tr'].includes(this.language)) this.language = 'en';
     if (!['lock', 'free'].includes(this.mouseLook)) this.mouseLook = 'lock';

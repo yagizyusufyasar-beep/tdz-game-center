@@ -85,14 +85,14 @@
       genreLabel: 'Açık Dünya · Macera',
       tagline: 'Herkes cennetten bir parça ister.',
       description:
-        "Maravista'nın güneşli sokaklarında geçen açık dünya sürüş ve macera oyunu. Araçlara atla, görevleri tamamla, şehri keşfe çık; polisten kaç, para kazan ve kendi Maravista hikâyeni yaz. Three.js ve Rapier fiziğiyle geliştirildi.",
+        "Maravista'nın güneşli sokaklarında geçen açık dünya sürüş, aksiyon ve macera oyunu. Alex Vega'nın hikâyesine atıl; 7 bölgeyi keşfet, 14 kariyerde çalış, araçlara bin, silah çarkını kullan, polisten kaç ve Maravista'nın kontrolünü ele geçir. Three.js ve Rapier fiziğiyle geliştirildi.",
       genres: ['action', 'openworld', 'adventure'],
       primaryGenre: 'Açık Dünya',
-      tags: ['3D', 'Açık Dünya', 'Sürüş', 'Macera', 'Tek Oyunculu'],
-      keywords: 'gta araba sürüş yarış polis şehir görev maravista açık dünya',
+      tags: ['3D', 'Açık Dünya', 'Sürüş', 'Aksiyon', 'Macera', 'Tek Oyunculu'],
+      keywords: 'gta araba sürüş yarış polis şehir görev maravista açık dünya hikâye alex vega silah ateş kariyer iş garaj',
       players: 'Tek Oyunculu',
       engine: 'Three.js + Rapier',
-      version: 'v0.2',
+      version: 'v0.3',
       rank: 95,
       featured: true,
       badge: 'Öne Çıkan',
@@ -104,24 +104,35 @@
       url: 'games/saltwater/',
       fileOk: false,
       features: [
-        'Maravista şehrinde özgürce dolaşabileceğin açık dünya',
-        'Araçlar, sürüş fiziği, nitro takviyesi ve hasar sistemi',
-        'Görev panosu, telefon, banka, envanter ve şehir haritası',
-        'Polis kovalamacaları, gündüz-gece döngüsü ve dinamik şehir yaşamı'
+        "Maravista'nın 7 bölgesini kapsayan açık dünya: şehir, sahil, sokaklar ve simgesel noktalar",
+        "Alex Vega'nın hikâyesi, 14 kariyer, işler ve serbest dolaşım",
+        'Araçlar, sürüş fiziği, nitro, silahlar, nişan alma ve silah çarkı',
+        'Polis kovalamacaları, gündüz-gece döngüsü, telefon, banka, garaj, envanter ve harita'
       ],
       controls: [
         { keys: ['W', 'A', 'S', 'D'], label: 'Hareket / sürüş' },
+        { keys: ['Fare'], label: 'Etrafa bakış' },
         { keys: ['Shift'], label: 'Koşma / araçta nitro' },
-        { keys: ['F'], label: 'Etkileşim / araca bin ve in' },
-        { keys: ['J'], label: 'Görev panosu' },
-        { keys: ['M'], label: 'Harita' },
-        { keys: ['I'], label: 'Envanter' },
-        { keys: ['T'], label: 'Telefon' },
         { keys: ['Space'], label: 'Zıplama / el freni' },
+        { keys: ['Alt'], label: 'Yavaş yürüme' },
+        { keys: ['Ctrl', 'C'], label: 'Çömelme' },
+        { keys: ['Sağ Tık'], label: 'Nişan al' },
+        { keys: ['Sol Tık'], label: 'Ateş / saldırı' },
+        { keys: ['Tab'], label: 'Silah çarkı (basılı tut)' },
+        { keys: ['R'], label: 'Şarjör değiştir / yavaş araçta yol yardımı (150$)' },
+        { keys: ['F'], label: 'Etkileşim / araca bin ve in' },
         { keys: ['V'], label: 'Kamera modu' },
-        { keys: ['P'], label: 'Duraklat' }
+        { keys: ['M'], label: 'Harita' },
+        { keys: ['J'], label: 'İşler / görevler' },
+        { keys: ['I'], label: 'Envanter' },
+        { keys: ['G'], label: 'Garaj' },
+        { keys: ['T'], label: 'Telefon (banka, mülk, taksi)' },
+        { keys: ['H'], label: 'Sağlık kiti kullan' },
+        { keys: ['B'], label: 'Korna' },
+        { keys: ['L'], label: 'Farlar' },
+        { keys: ['P', 'Esc'], label: 'Duraklat' }
       ],
-      tip: 'Araç kullanırken Shift + W nitro verir. F ile araçtan inip J tuşuyla görev panosuna bakabilirsin.'
+      tip: 'Araç kullanırken Shift + W nitro verir; yavaşken R ile 150$ karşılığında aracını tamir edebilirsin. Tab tuşunu basılı tutarak silah çarkını aç, F ile araçlara bin, J ile iş panosuna bak.'
     },
 
     {
@@ -177,18 +188,18 @@
       title: 'Dönercim 3D',
       subtitle: 'Dönerci Simülatörü',
       genreLabel: 'Simülasyon · 3D',
-      tagline: 'Döneri bıçakla kes, dürümü sar, dükkânı büyüt.',
+      tagline: 'Döneri bıçakla kes, dürümü sarıp paketle, müşterileri kasada ağırla.',
       description:
-        'Three.js ve Rapier fizik motoruyla geliştirilen birinci şahıs dönerci işletme simülasyonu. Tezgâhın arkasına geç; döneri fiziksel olarak dilimle, lavaşa malzeme koy, sos sık, dürümü sar, paketle ve teslim tepsisine bırak.',
+        'Three.js ve Rapier fizik motoruyla geliştirilen birinci şahıs dönerci işletme simülasyonu. Döneri fiziksel olarak dilimle, lavaşa malzeme ve sos ekle, dürümü sarıp paketle; kapıdan giren müşterileri karşıla, kasa kuyruğunda servis et ve ödemeleri al.',
       genres: ['simulation'],
       primaryGenre: 'Simülasyon',
-      tags: ['3D', 'Simülasyon', 'Fizik', 'Birinci Şahıs', 'Tek Oyunculu'],
-      keywords: 'döner dürüm yemek mutfak restoran işletme simülasyon fizik bıçak lavaş',
+      tags: ['3D', 'Simülasyon', 'Fizik', 'Birinci Şahıs', 'Müşteri Servisi', 'Tek Oyunculu'],
+      keywords: 'döner dürüm yemek mutfak restoran işletme simülasyon fizik bıçak lavaş müşteri kasa kuyruk servis sipariş ödeme',
       players: 'Tek Oyunculu',
       engine: 'Three.js + Rapier',
-      version: 'v0.3',
+      version: 'v0.4',
       rank: 93,
-      badge: 'Fizik Tabanlı',
+      badge: 'Müşteri & Kasa',
       accent: '#ff9f43',
       accent2: '#e2481f',
       icon: 'flame',
@@ -197,22 +208,21 @@
       fileOk: false,
       features: [
         'Fiziksel döner kesimi: bıçakla dilim dilim kes, etler gerçekten düşsün',
-        'Dürüm hazırlama: malzeme, sos, sarma ve paketleme adımları',
-        'PBR grafikler, gölgeler ve kalite kademeleri',
-        'Adım adım ilerleyen görev akışı ve tam ekran HUD'
+        'Dürüm hazırlama: malzeme, sos, kâğıda sarma ve poşetleme adımları',
+        'Müşteriler kapıdan girer, kasa önünde kuyruk olur, sipariş verir ve paketini alınca ödeme yapar',
+        'Kasa ve Müşteri Siparişleri HUD panelleri, sabır göstergesi ve PBR grafikler'
       ],
       controls: [
         { keys: ['W', 'A', 'S', 'D'], label: 'Hareket' },
-        { keys: ['Fare'], label: 'Etrafa bakış' },
+        { keys: ['Fare'], label: 'Etrafa bakış (Pointer Lock)' },
         { keys: ['Shift'], label: 'Koşma' },
         { keys: ['Space'], label: 'Zıplama' },
-        { keys: ['E'], label: 'Etkileşim / nesne al' },
-        { keys: ['Sol Tık'], label: 'Kullan: bıçak, şişe, lavaş sarma (basılı tut)' },
-        { keys: ['Sağ Tık'], label: 'Nesneyi bırak / fırlat' },
-        { keys: ['R', 'Tekerlek'], label: 'Nesneyi öne veya arkaya eğ' },
-        { keys: ['Esc'], label: 'Menü / fareyi serbest bırak' }
+        { keys: ['E'], label: 'Boşken nesne al / kasadan taze malzeme al / elindeyken nazikçe bırak' },
+        { keys: ['Sol Tık'], label: 'Eldekini kullan: bıçak, sos, kâğıda sarma, poşetleme; boş elle lavaşta basılı tut: dürüm sar' },
+        { keys: ['Sağ Tık'], label: 'Elde tutulan nesneyi fırlat' },
+        { keys: ['Esc'], label: 'Duraklat / mola menüsü (devam et, tezgâha dön, sıfırla, kalite)' }
       ],
-      tip: 'Başlarken fareyi kilitlemek için ekrana tıkla. Döneri kesmek için bıçağı sol tıkla basılı tutup ocağın önünde gezdir.'
+      tip: 'Döneri kes, lavaşa malzeme ve sos ekleyip sar; hazır paketi teslim tepsisine bırak. Müşteriler kapıdan girer, kasa önünde bekler ve paketini alınca ödeme yapar; sabırları tükenmeden servis et.'
     },
 
     {

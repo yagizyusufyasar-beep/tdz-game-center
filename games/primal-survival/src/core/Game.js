@@ -41,13 +41,28 @@ import { MissionManager } from '../missions/MissionManager.js';
 import { UIManager } from '../ui/UIManager.js';
 import { MapRenderer } from '../ui/MapRenderer.js';
 export class Game {
-  constructor(canvas) { this.canvas = canvas; this.running = false; this.paused = false; this.frame = 0; this.dt = 0; this.items = ITEMS; this.seed = 1337; this.playtime = 0; this.saveName = 'Castaway'; this.zone = null; this.look = { x: 0, y: 0 }; this.menuT = 0; this.sandbox = false; this.photo = false; this.clock = performance.now(); }
+  constructor(canvas) { this.canvas = canvas; this.running = false; this.paused = false; this.frame = 0; this.dt = 0; this.items = ITEMS; this.settings = settings; this.seed = 1337; this.playtime = 0; this.saveName = 'Castaway'; this.zone = null; this.look = { x: 0, y: 0 }; this.menuT = 0; this.sandbox = false; this.photo = false; this.qT = 0; this.qF = 0; this.autoQ = false; this.clock = performance.now(); }
   // ---------- boot ----------
   async boot(progress) {
     const step = async (v, t) => { progress(v, t); await new Promise(r => setTimeout(r)); }; await step(.02, 'Waking the renderer'); this.autoQuality(); this.sm = new SceneManager(this.canvas); this.camera = new CameraController(this); this.assets = new AssetManager(); await this.assets.load(k => progress(.03 + k * .1, 'Loading textures')); this.gen = new WorldGenerator(this.seed); let last = 0; await this.gen.generate(async (v, t) => { const n = performance.now(); if (n - last > 60) { last = n; await step(.14 + v * .42, t); } });
     this.events = new Emitter(); this.time = new TimeManager(); this.colliders = new SpatialHash(8); this.biomes = new BiomeManager(this.gen); this.input = new InputManager(this.canvas); this.audio = new AudioManager(this); this.save = new SaveManager(this); this.ui = new UIManager(this); await step(.57, 'Laying the ground'); this.terrain = new Terrain(this); this.grass = new Grass(this); this.water = new Water(this); this.fx = new EffectsSystem(this); await step(.64, 'Planting the jungle'); this.spawner = new ResourceSpawner(this); this.veg = new Vegetation(this); initCreatureMaterials(this.assets); this.itemModels = new ItemModels(this); await step(.7, 'Carving tools'); await this.itemModels.makeIcons(v => step(.7 + v * .12, 'Carving tools')); await step(.83, 'Raising the ruins'); this.loot = new LootSystem(this); this.landmarks = new Landmarks(this); this.caves = new Caves(this); this.building = new BuildingSystem(this); this.weather = new WeatherManager(this); this.createState(); await step(.9, 'Drawing the map'); this.map = new MapRenderer(this); applyLanguage(); this.ui.init(); this.applySettings(false); this.input.onKey = (c, e) => { if (c === 'Tab' && this.ui.menu.m) return; this.ui.key(c, e); }; this.input.onUnlock = () => { if (this.running && !this.paused && !this.ui.current && !this.ui.menu.m && !this.ui.menu.d) this.pause(); }; addEventListener('beforeunload', () => { if (this.running && !this.player.dead && settings.autosave) this.save.save(true); }); document.addEventListener('visibilitychange', () => { if (document.hidden && this.running && !this.paused) this.pause(); }); await step(.94, 'Waking the herds'); this.enterMenu(); for (let i = 0; i < 40; i++) this.terrain.update(this.player.pos.x, this.player.pos.z, 12); this.tick(.016); this.sm.renderer.compile(this.sm.scene, this.sm.camera); await step(1, 'Ready'); this.clock = performance.now(); this.loop();
   }
-  autoQuality() { if (storage.get('primal.settings')) return; try { const g = document.createElement('canvas').getContext('webgl2'), e = g?.getExtension('WEBGL_debug_renderer_info'), n = e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; g?.getExtension('WEBGL_lose_context')?.loseContext(); settings.quality = /swiftshader|llvmpipe|software|basic render/i.test(n) ? 'low' : /intel|mali|adreno|powervr/i.test(n) && !/arc/i.test(n) ? 'medium' : 'high'; } catch (e) { settings.quality = 'medium'; } this.autoQ = true; }
+  autoQuality() {
+    // Otomatik kalite izleme açıktır; oyuncu Ayarlar'dan kaliteyi elle seçtiyse (qLock) ona dokunulmaz.
+    const saved = storage.get('primal.settings');
+    if (saved) { try { if (JSON.parse(saved).qLock) { this.autoQ = false; return; } } catch (e) { /* bozuk ayar: otomatik devam */ } }
+    this.autoQ = true;
+    if (saved) return;
+    try {
+      const g = document.createElement('canvas').getContext('webgl2'), e = g?.getExtension('WEBGL_debug_renderer_info'), n = e ? String(g.getParameter(e.UNMASKED_RENDERER_WEBGL) || '') : '';
+      g?.getExtension('WEBGL_lose_context')?.loseContext();
+      // Yazılım / sanal GPU -> low; güçlü masaüstü GPU -> high; diğerleri (dahili GPU, bilinmeyen) -> medium.
+      settings.quality = /swiftshader|llvmpipe|software|basic render|virtualbox|vmware|hyper-v/i.test(n) ? 'low'
+        : /intel/i.test(n) ? (/arc/i.test(n) ? 'high' : 'medium')
+        : /nvidia|geforce|rtx|gtx|quadro|radeon\s*(rx|pro)|apple\s*m\d/i.test(n) ? 'high'
+        : 'medium';
+    } catch (e) { settings.quality = 'medium'; }
+  }
   // Fresh gameplay state. World objects persist; everything the player can change is rebuilt.
   createState() {
     this.ui.menu.d?.remove(); this.ui.menu.d = null;
@@ -100,8 +115,22 @@ export class Game {
   setLanguage() { applyLanguage(); this.applySettings(false); if (this.ui.current) this.ui.refresh(); this.ui.dirtyTracker?.(); }
   // Photo mode hides the HUD and the first-person hands so screenshots are clean.
   togglePhoto() { this.photo = !this.photo; this.ui.showHud(!this.photo); }
-  // Steps quality down once if the first seconds of play are too slow for this machine.
-  watchPerf(dt) { if (!this.autoQ || document.hidden) return; this.qT += dt; this.qF++; if (this.qT < 7) return; const fps = this.qF / this.qT, order = ['low', 'medium', 'high', 'ultra'], i = order.indexOf(settings.quality); this.qT = this.qF = 0; if (fps < 27 && i > 0) { settings.quality = order[i - 1]; this.applySettings(true); this.autoQ = true; const q = settings.quality; this.ui.notify(t('Graphics set to {q} for a smoother frame rate', { q: t(q[0].toUpperCase() + q.slice(1)) }), 'info'); } else this.autoQ = false; }
+  // Oyun içinde FPS 4 saniyelik pencerede 28'in altındaysa kaliteyi bir kademe düşürür, seçimi hatırlar ve ölçmeye devam eder.
+  watchPerf(dt) {
+    if (!this.autoQ || document.hidden) return;
+    this.qT += dt; this.qF++;
+    if (this.qT < 4) return;
+    const fps = this.qF / this.qT, order = ['low', 'medium', 'high', 'ultra'], i = order.indexOf(settings.quality);
+    this.qT = this.qF = 0;
+    if (fps < 28 && i > 0) {
+      settings.quality = order[i - 1];
+      this.applySettings(true);
+      this.autoQ = true; // yeni kademeyi de ölç
+      settings.save();   // seçimi kalıcı yap (sonraki açılışlar akıcı başlasın)
+      const q = settings.quality;
+      this.ui.notify(t('Graphics set to {q} for a smoother frame rate', { q: t(q[0].toUpperCase() + q.slice(1)) }), 'info');
+    } else this.autoQ = false;
+  }
   // ---------- frame ----------
   loop() { requestAnimationFrame(() => this.loop()); const n = performance.now(), raw = (n - this.clock) / 1000; this.clock = n; if (raw <= 0 || this.manual) return; try { this.tick(Math.min(raw, .06)); if (this.running && !this.paused) this.watchPerf(raw); } catch (e) { if (!this.err || this.err !== e.message) { this.err = e.message; console.error(e); } } }
   controls() { const i = this.input, p = this.player; if (!i.enabled || p.dead) return; if (i.hit('KeyV')) this.camera.toggle(); if (i.hit('KeyP')) this.togglePhoto(); if (i.hit('PadNext')) p.select((Math.max(p.sel, -1) + 1) % 10); if (i.hit('PadPrev')) p.select((Math.max(p.sel, -1) + 9) % 10); for (let k = 0; k < 10; k++) if (i.hit('Digit' + (k + 1) % 10)) p.select(k); const R = this.ui.radial; if (i.hit('KeyT') && !this.building.placing) R.open(this.interact.cur?.d?.tamed ? this.interact.cur.d : null); if (R.active) { R.move(this.look); this.look = { x: 0, y: 0 }; if (!i.down('KeyT')) R.close(true); } }
