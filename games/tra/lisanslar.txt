@@ -1,0 +1,239 @@
+TRA · İzmir Kurye
+Bu liste yerel proje kaynaklarını kapsar.
+
+# Kordon ve Saat Kulesi kaynakları
+
+## Kurye markası
+
+İş Güç Yapay Zeka adı ve şimşek logosu Doruk Yalçınsoy'a ait markadır; oyun kodunun açık kaynak lisansına dahil değildir, çatallarda (fork) kaldırılmalı ya da değiştirilmelidir.
+
+## Scooter radyosu
+
+Dön Rüzgar - Doruk Yalçınsoy'un Suno ile ürettiği şarkı. Oyun içinde Doruk'un izniyle. Açık kaynak dağıtımdan önce Suno plan/lisans durumu kontrol edilmeli.
+
+Ön Sıra - Doruk Yalçınsoy'un Suno ile ürettiği şarkı, oyundan çıkarıldı. Kaynak dosyaları ve eski kayıt yerel kalır.
+
+## Harita
+
+© [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Kullanıcının İzmir Kurye projesindeki `data/izmir.json` ve `data/izmir_detay.json` kullanıldı. `Source/Maps/Alsancak.json` aynı lisansla sunulan bir kesittir. `Scripts/map.py` merkezi 8097874676 düğümüne taşır, eksenleri 762695316 numaralı yola göre çevirir ve 77 bina seçer. Kat ve yükseklik verisi eksik yerler tahmin edildi. Karşı kıyı üzerindeki binalar ve dağlar temsili.
+
+## Dokular
+
+Kullanıcının `3d/assets/LISANSLAR.md` kaydına göre aşağıdaki renk, OpenGL normal ve pürüzlülük haritaları [Poly Haven CC0 1.0](https://polyhaven.com/license) kapsamındadır. Unreal normal haritalarında yeşil kanal çevrildi.
+
+| Kaynak | Sanatçı | Yüzey |
+|---|---|---|
+| [Square Cobblestone](https://polyhaven.com/a/square_cobblestone) | Sơn Nguyễn | Yol, park cebi |
+| [Concrete Pavers 02](https://polyhaven.com/a/concrete_pavers_02) | Amal Kumar | Kaldırım, meydan |
+| [Grass Ground](https://polyhaven.com/a/grass_ground) | Charlotte Baglioni | Çim |
+| [Brushed Concrete](https://polyhaven.com/a/brushed_concrete) | Dimitrios Savva, Dario Barresi | Kule, rıhtım, oluk |
+| [White Plaster 02](https://polyhaven.com/a/white_plaster_02) | Rob Tuytel | Cepheler |
+
+## Modeller ve araçlar
+
+- Saat Kulesi ve `wave_n.png` kullanıcının İzmir Kurye projesine ait özgün çalışmalardır. Kaynak kaydı simge yapıları kodla üretilmiş olarak tanımlıyor. Bu çalışma için verilen kullanım izniyle aktarıldı. Bu dosyalara yeni bir açık lisans atanmadı.
+- `simgeler/saat.glb` kaynak dosyasının bir kopyası, açılmış `SaatAcik.glb` ve FBX ara modeli saklandı. Açma işlemi kaynak projedeki meshoptimizer 0.22 MeshoptDecoder ile yapıldı. © 2016-2024 Arseny Kapoulkine, MIT. Çözücü dağıtıma kopyalanmadı.
+- Diğer yapılar, taşıtlar, bitki örtüsü, yazı geometrisi, kafe, vapur ve kent mobilyaları bu çalışmanın betikleriyle modellendi. Köz yazısı sistemdeki Georgia Bold ile geometriye çevrildi. Yazı tipi dosyası kopyalanmadı.
+- Sky, Water ve diğer Unreal Engine içerikleri yerel UE 5.9 kurulumundan referansla kullanılır. [Epic Unreal Engine lisansı](https://www.unrealengine.com/eula/unreal) geçerlidir.
+- Kamera ve kesit tahminlerinin kaynağı kullanıcının `3d/assets/OLCULER.md` dosyasıdır. Google Street View, Nisan 2024, 352 Atatürk Cd. görseli yalnız görsel kontrol ve istenen yan yana kıyas için kullanıldı. Sahneye ve dokulara eklenmedi. Karşılaştırmanın ortası kullanıcının mevcut three.js ekran görüntüsüdür. Bu görseller CC0 olarak sunulmuyor.
+
+## Oynanabilir sürüm
+
+- Kurye gövdesi, kask, çanta, oturan müşteriler ve yürüyüş pozları, Doruk'un sağladığı İzmir Kurye projesinin `3d/js/rider.js`, `people.js` ve `kit.js` geometrilerinden üretildi. `Scripts/actors.mjs` bu kaynaklardan hareketleri önceden hesaplar. Motor şasisi, tekerlekleri ve koli işareti bu proje için yeniden modellendi. Scooter veya oyunlardan alınmış model kullanılmadı.
+- Yüzler, sağlanan `3d/assets/heads.json` dosyasındaki [MakeHuman Community MPFB2](https://github.com/makehumancommunity/mpfb2) çekirdek varlıklarından türetildi. Sürüm 0bf1118c5918b60c6f86c7ad7f05fa3cf1012613. Data Collection AB, Joel Palmius ve Jonas Hauquier (2020). [CC0 1.0](https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.ASSETS.md). MPFB kodu dağıtılmıyor.
+- Konak Yalı Camii ve Konak İskelesi, kaynak projedeki özgün `3d/assets/simgeler/yali.glb` ve `konak.glb` dosyalarından aktarıldı. Renkler köşe verisine dönüştürüldü. Meydandaki konumlar temsilidir. Kaynak betik `3d/blender/simgeler.py`.
+- Çevrimdışı üretimde three.js r160, © 2010-2023 three.js authors, MIT kullanıldı. Bildirim `Source/Sokak/three-LICENSE` içinde. JavaScript kütüphaneleri Mac paketine eklenmedi.
+- `Kiyi.inl` OpenStreetMap verisinden türetilmiş yol kesitlerini ve duvar kenarlarını içerir. [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright). Kaynak kesiti `Source/Maps/Alsancak.json`, dönüşüm `Scripts/layout.py`.
+- Harici Unreal eklentisi eklenmedi. Oyun ve ekran görüntülerinde referans fotoğraflar kullanılmadı.
+
+## Kordon v2
+
+- UE 5.9 kurulumundan ChaosVehiclesPlugin (ChaosVehiclesCore), PhysicsControl, GeometryCollectionPlugin (GeometryCollectionEngine), ChaosCloth, ProceduralMeshComponent, MassAI, MassGameplay, MassCrowd, ZoneGraph ve ZoneGraphAnnotations kullanıldı. Water önceki sürümden devam ediyor. Bunlar [Epic Unreal Engine lisansı](https://www.unrealengine.com/eula/unreal) kapsamındadır. Harici eklenti, Fab veya MetaHuman içeriği eklenmedi.
+- `Insan0..3`, iskeletler, Physics Asset dosyaları, animasyonlar, `Sasi` ve `Surucu` yukarıdaki kullanıcı kaynaklarından, MPFB2 CC0 yüzlerden ve three.js MIT ile çevrimdışı üretildi. Yeni gözlük, saç, kıyafet işlemleri, telefon, servis ve kalkış hareketleri `Scripts/rig.mjs` ve `rig.py` içindedir. Sürücü ayrımı `driver.mjs` ve `driver.py` içindedir. Yeni bir üçüncü taraf karakter paketi yok.
+- `Sandalye`, `Sofra`, `Semsiye`, `Cop`, `Skuter`, `Koli`, `Saksi`, `Cicek`, `Fincan`, `Telefon` ve `Dost` özgün Blender betiği `Scripts/terrace.py` ile üretildi. `GC_Saksi` ve `GC_Koli` bu modellerden UE ile üretildi. Kumaş, ay ve yıldız geometrileri `Ruzgar.cpp` içindedir.
+- `KordonTente`, `IskeleYeni` ve `KiyiDetay` önceki özgün sahne betiklerinin ve OSM kesitinin türevleridir. `Scripts/awnings.py`, `coast.py` ve `Source/Maps/Alsancak.json` kaynakları projededir. © OpenStreetMap katkıcıları, ODbL 1.0. İskele ve vapurdaki harfler de aynı Georgia Bold yazısından geometriye çevrildi.
+- Zemin malzemelerindeki nem ve kir maskesi, üstte listelenen CC0 Brushed Concrete dokusunun farklı ölçekteki renk kanalından üretildi. Yeni fotoğraf veya doku indirilmedi. Kordon ve 352 Atatürk Cd. görüntüleri yalnız görsel karşılaştırma için incelendi.
+
+## Kordon v3
+
+- Epic Games City Sample Vehicles, `Content/CitySampleVehicles`. Fab Standart Lisansı, açık kaynak repoya ham olarak konamaz. Seçilen 01, 02, 05 ve 06 numaralı modellerin gövde, cam, teker, uzak model ve kırık cam bileşenleri kullanıldı. Filo listesi `Scripts/fleet.py` ile üretilir.
+- Frey, `Content/Fab/MetaHuman`, MetaHuman Creator karakteri. Fab Standart Lisansı, açık kaynak repoya ham olarak konamaz. Frey yüzü ve dokuları yerel MetaHuman Character dışa aktarımından gelir. `Content/Fab/KordonFrey`, `Content/Fab/KordonRuntime` ve FBX ara çıktıları da hariç tutulur. Oturuş modeli, kazak ve topuz bu proje için üretildi. [Fab lisansı](https://www.fab.com/eula) ve [Unreal Engine lisansı](https://www.unrealengine.com/eula/unreal) geçerlidir.
+- Körfez profilleri [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) Skadi N38E026 ve N38E027 verisinden 14 Aralık 2026 tarihinde türetildi. [Kaynak ve atıflar](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). Mapzen, NASA SRTM, USGS, GMTED2010, ETOPO1. Yapı sıralarının kıyı hattı © OpenStreetMap katkıcıları, ODbL 1.0. Katlar, ışıklar ve cephe dağılımı temsili. Arka plan uzaklıkları sıkıştırıldı. Yüzeylerde önceki CC0 dokular korundu.
+
+## Kordon v4
+
+Yerel Fab içeriğinden hazırlanan oyun modelleri, malzemeler, dokular ve animasyonlar `Content/Fab/V4` altında. Ham kaynaklar ve `work/v4` altındaki türevler kaynak deposu dışında kalır. Aşağıdaki lisanslar proje sahibinin indirme kaydına göre listelendi. İlan bağlantıları, yerel içe aktarım kimliklerinden gelir.
+
+### Fab Standart Lisansı
+
+[Fab Standart Lisansı](https://www.fab.com/eula) ile alınan varlıklar ve satıcıları aşağıdadır.
+
+| Varlık | Satıcı | Uyarlama |
+|---|---|---|
+| City Sample Crowds | Epic Games | Normal ağırlıklı kadın ve erkek modelleri, dört yüz, saç, giysiler, ayakkabılar, yürüyüşler, renk atlası ve LOD geometrisi. Birleşik ağ, sade iskelet, ortak pozlar ve yeni hareketler |
+| City Sample Buildings | Epic Games | NYA kapı modülünün doğraması, yerel ölçülere ve renk paletine uyarlama |
+| [Motor Vespa](https://www.fab.com/listings/baef7abf-bf86-4317-a1ec-9d8163153fc9) | Ayman Ali Yahya AlSurmi | Tek Motor ağı, eksen, oran, boya ve teker ayrımı |
+| Cafe Table and Stools | Guy in a Poncho | Masa ve bir tabure, ölçek ve geometri sadeleştirmesi |
+| [Cafe Tableware](https://www.fab.com/listings/bb496b52-54c0-4818-9148-1a0ba87b5d11) | Guy in a Poncho | Masa üstü peçetelik, şekerlik ve servis takımı |
+| [Coffee Cup Lowpoly](https://www.fab.com/listings/9343f49b-de5d-404b-bde6-93bed22db515) | SR Studios Kerala | Ölçek ve renk aktarımı |
+| [Lying on the floor](https://www.fab.com/listings/5e0209dd-651e-4925-9c1d-13840ae2b455) | Animation Shopee | Yan yatış bölümündeki kol ve bacak hareketleri sade iskelete uyarlandı |
+| Megascans Folded Towel ve Urban European Park Bench Wood Medium 01 | Quixel | Havlu ve bank, sade geometri ve köşe rengi |
+| Megascans Cobblestone Road ve Street Cobblestone | Quixel | Yol ve kaldırım için renk, normal ve ORM haritaları, oyun içi üst sınır 2048 |
+
+### Creative Commons atıfları
+
+Aşağıdaki beş eserin lisansı [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Uyarlamalar İzmir Kurye için yapıldı. İsimler eser sahiplerine aittir.
+
+| Eser | Yazar | Yapılan değişiklik |
+|---|---|---|
+| [Motorcycle Helmet 3D Model](https://www.fab.com/listings/0dfe3d36-0d14-467b-8196-2e8cee96c3f4) | MOONDROP | Ölçek, renk, vizör bölgesi ve kurye iskeletine bağlama |
+| [Tea glass / Chai glass Indian style](https://www.fab.com/listings/963cffa4-88ec-42de-a557-c64a92ad8f7a) | Bhagath | Fon çıkarıldı, bardak küçültüldü, renk ve geometri uyarlandı |
+| [Italian Sandwich scan LOWPOLY](https://www.fab.com/listings/7dd857da-324a-4b39-ac59-c5268d410830) | sixonetwo | Ölçek ve köşe renkleri, tabaklı ve elde kullanım |
+| [Picnic Set (free)](https://www.fab.com/listings/3eb1f101-fa03-4ef4-afab-764efa79293b) | Juliette | Sepet, yiyecek ve örtü sadeleştirildi, renk ve ölçek uyarlandı |
+| [Dirty white blanket](https://www.fab.com/listings/240a6cfa-86da-468a-8f4a-e424d856c714) | Axonite | Örtü zemine uyarlandı, geometri azaltıldı ve doku rengi aktarıldı |
+
+Kurye çantası, çizgileri, su şişesi, tabak, top, piknik köpeği ve hareket uyarlamaları projede üretildi. Frey'in yüz ve saç kaynakları v3 bölümünde kayıtlı.
+
+## Kordon v5
+
+V5 oyun verisi `Content/Fab/V5` altında. İçe aktarma günlüklerindeki ilan kimlikleri kullanıldı. Özgün dosyalar, ara FBX dosyaları, IK Rig ve IK Retargeter çalışma kaynakları dağıtıma eklenmez. Aşağıdaki sınıflandırmada proje sahibinin verdiği CC BY kayıtları esas alındı. Kamuya açık sayfalarda satın alma veya kütüphane makbuzu görünmediğinden diğerlerinin Fab Standart kaydı dağıtım öncesinde hesap sahibi tarafından ayrıca doğrulanabilir.
+
+### [Fab Standart Lisansı](https://www.fab.com/eula)
+
+| Eser | Yayıncı | Uyarlama |
+|---|---|---|
+| [Electric scooter](https://www.fab.com/listings/8cfad764-2b60-442e-9c84-29c8dd040059) | Artur Gevorkian | GLB içinden gövde, gidon ve iki teker, UV, malzeme ve kurye ölçülerine uyarlama |
+| [Motorcycle Interaction Animset FREE](https://www.fab.com/listings/995ce0ad-f8bc-4878-928b-a4a53d5c914c) | SpectraMotions | Binme, sürüş, dönüş ve ayak indirme. City Sample sürücüsüne eklem ve tutuş uyarlaması |
+| [German Shepherd 3D Dog Model](https://www.fab.com/listings/5ffcabde-3356-4d75-b98e-580825f15e47) | RetroStyle Games | İskelet, kürk malzemeleri, yürüyüş, koşu ve oyun. Yeni oturuş animasyonu |
+| [Balance Mocap Animations, Free Sample](https://www.fab.com/listings/00a10783-fd6d-4d4e-92f9-d422539ff402) | Howlghoul | Denge kaybı, yana adım ve kalkış sonrası toparlanma |
+| [Free Animations Pack](https://www.fab.com/listings/9e93d929-36e8-45f9-b925-325db1b9385d) ve [Pack 2](https://www.fab.com/listings/223581b5-2619-4632-9762-0097a108e7a3) | SoerGame | Kol hareketi ve bankta oturma |
+| [RamsterZ Free Anims Volume 1](https://www.fab.com/listings/9319491d-0e91-422c-9b67-ad4bf6c01a02) | RamsterZ | Yürüyüşe aktarılan konuşma jestleri |
+| [A hard punch](https://www.fab.com/listings/f8322e27-4abc-4d6e-8962-64d7df83b111), [Conversation While sit](https://www.fab.com/listings/36f628b5-7a95-47c0-87cb-74bf88a5347a), [Lying on the floor](https://www.fab.com/listings/5e0209dd-651e-4925-9c1d-13840ae2b455) | Animation Shopee | Kare hizalama, retarget, eklem konumları ve duruş düzeltmeleri |
+| [Realistic 3D Child Character Free Ready for Animation](https://www.fab.com/listings/fb5d19ef-48ac-450c-ae3e-1bd2a5ee5d7d), [Free Rigged 3D Boy Character Game Animation Ready](https://www.fab.com/listings/4da70ff0-f464-4fff-8a69-5bef170c598e) | NoEdge | Sadeleştirme, renklendirme ve top oynama hareketi |
+| [Grass Clumps](https://www.fab.com/listings/e6d0a66a-3db0-4049-a1db-a1cfe1c1073b), [Tufted Grass](https://www.fab.com/listings/0b787346-d36d-41c4-9f33-9662b433e076), [Wild Grass](https://www.fab.com/listings/5848d16a-f6ab-45a7-b69f-fe21dcbe4669) | Quixel Megascans | Üç varyant, geometri azaltma, doku renkleri ve Nanite |
+| [Birds](https://www.fab.com/listings/a34b6ed1-fb30-4cfc-83ee-22fa31cde3e9) | Zacxophone | Uçuşun sekiz kanat pozu, martı renkleri ve ölçeği |
+
+### [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+| Eser | Yazar | Değişiklik |
+|---|---|---|
+| [Scooter](https://www.fab.com/listings/9df1527e-5416-4593-9eef-2b9b69f15edf) | Gerardo Justel | Karşılaştırma için bir örnek seçilip ölçeklendi. Paket dışında |
+| [Scooter Substanced](https://www.fab.com/listings/11b7cc43-90ce-4ca2-84ad-770a00127c85) | The Game Professor | Ölçek ve karşılaştırma ışığı. Paket dışında |
+| [Animation Getting Up 01](https://www.fab.com/listings/69dae222-05e9-4065-9030-45887986cdec) ve [02](https://www.fab.com/listings/c2aa23c5-0bea-4a9c-9586-2a5215f2b466) | Klian | Yüzüstü ve sırtüstü kalkışlar, City Sample iskeletine aktarma, kırpma, tempo ve temas düzeltmeleri |
+
+### Ses
+
+**ElevenLabs ile Doruk'un hesabında üretildi.** `Kaynak/Sesler/npc/replikler.json` ve `sesler.json` içindeki 90 Türkçe repliğin sesleri Celil, Salih, Doga, Oguncan, Melek, Filiz, Gozde ve Ahu. `Kaynak/Sesler/efekt/efektler.json` içindeki 41 efekt de aynı kaynaktan gelir. Yerel MP3 dosyaları mono 32 kHz'e çevrildi, seviyeler dengelendi ve döngü birleşimleri yumuşatıldı. Tam klip adları `Source/Kordon/Private/Sesler.inl` içinde.
+
+Efektler arasında vespa_rolanti, vespa_seyir, vespa_gaz, vespa_fren, vespa_korna, araba_rolanti, araba_gecis, araba_korna, araba_korna_uzun, dolmus_gecis, kordon_ambiyans, deniz_dalga, marti, vapur_duduk, kalabalik, kafe_bardak, kopek_havlama, cocuk_gulme, carpma_insan, dusme_cim, dusme_tas, arac_carpma, cam_kirilma, saksi_kirilma, sandalye_devrilme, masa_devrilme, karton, adim_kosu, vurma, paket_al, teslim ve can_azalma bulunur.
+
+**ElevenLabs ile Doruk'un hesabında üretildi.** V9 için eklenen dokuz efekt `sehir_ugultu`, `sehir_trafik_uzak`, `liman_uzak`, `vapur_motor`, `vapur_seyir`, `otobus_gecis`, `uzak_korna`, `uzak_siren` ve `motosiklet_gecis`. Tarifler aynı `efektler.json` dosyasında. Seyreden vapur ve Konak'taki vapur, projenin `IskeleYeni` modelinden ayrılan aynı gövdeyi kullanır.
+
+## Kompakt İzmir v6
+
+- `Source/Maps/izmir.json` ve `izmir_detay.json` önceki İzmir Kurye projesinden kopyalandı. © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Kaynak koordinatlar, işletme adları ve bina açıklıklarından üretilen kesitler aynı lisansla sunuluyor. Mesafeler, kıyı, meydanlar, cepheler ve duraklar oyun için yeniden düzenlendi. V5'ten kalan Köz için dayanak, kullanıcının OLCULER.md dosyasındaki adres ve tabela kaydı.
+- `Source/Models/anit.glb` ve diğer simge yapılar Doruk'un sağladığı Blender çalışmasından. Kaynak projedeki atın yazarı Артур Мигранов, [Horse](https://poly.pizza/m/b48xU1GsYOT), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Kaynak ekibi atı ölçekledi ve anıta uyarladı. V6'da modelin yönü, kaide ayrıntıları ve bronz yüzeyi düzenlendi. Gündoğdu'daki Cumhuriyet Ağacı için aynı sabit atlı modelden türetilen temsili bir taç kullanıldı. Yeni zemin, bina, ağaç, agav, kaide ve diğer çevre modelleri Scripts/v6city.py ile üretildi. Önceki Georgia Bold harf geometrisi yöntemi ve MIT MeshoptDecoder kullanıldı.
+- Oyun içindeki anıt yönü için [Visit İzmir](https://www.visitizmir.org/tr/destinasyon/10366) ve [Kültür Portalı](https://kulturportali.gov.tr/turkiye/izmir/kulturenvanteri/ataturk-aniti213353) incelendi. Fotoğraflar yalnız biçim ve oran referansı oldu. Oyuna fotoğraf veya fotoğraftan üretilen doku eklenmedi.
+- V5 bölümündeki NoEdge çocuklarının yerel iskeletleri yeniden sadeleştirildi. Göz dokuları örneklendi, tek renk kaynakların yerine giysi ve ten tonları köşe verisine işlendi. `Content/V6/Cocuk*` ile ham dosyalar yerel kalır. Çim kaplamasında önceki Poly Haven Grass Ground, tutamlarda önceki üç Quixel Megascans çeşidi yeniden renklendirildi. Yeni ses, model paketi veya harici doku indirilmedi.
+
+
+## t49 Kordon oyun cepheleri
+
+Cepheler ve kafe kapamaları, t48'in sayısal yapı tariflerinden üretildi. Sabit yerleşim için © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright), ODbL 1.0. Yeni tabelalar ve teslimat kodları genel veya kurgusaldır. Street View yalnızca yerel karşılaştırma için kullanıldı. Görüntü pikselleri oyun veya doku üretiminde kullanılmadı.
+
+Doku setleri [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) ile sunulur. [ambientCG lisansı](https://docs.ambientcg.com/license/) ve [Poly Haven lisansı](https://polyhaven.com/license/).
+
+| Yüzey | Set | Üretici | Tekrar |
+|---|---|---|---|
+| Sıva | [Plaster007](https://ambientcg.com/view?id=Plaster007) | Lennart Demes, ambientCG | 2 m |
+| Boyalı sıva | [PaintedPlaster012](https://ambientcg.com/view?id=PaintedPlaster012) | Lennart Demes, ambientCG | 2 m |
+| Kesme taş | [Large Sandstone Blocks](https://polyhaven.com/a/large_sandstone_blocks) | Rob Tuytel, Poly Haven | 3 m |
+| Mermer kaplama | [Marble012](https://ambientcg.com/view?id=Marble012) | Lennart Demes, ambientCG | 2 m |
+| Beton | [Brushed Concrete](https://polyhaven.com/a/brushed_concrete) | Dimitrios Savva ve Dario Barresi, Poly Haven | 2 m |
+| Cam üzerindeki izler | [SurfaceImperfections017](https://ambientcg.com/view?id=SurfaceImperfections017) | Lennart Demes, ambientCG | 40 cm |
+| Metal doğrama | [Metal032](https://ambientcg.com/view?id=Metal032) | Lennart Demes, ambientCG | 1 m |
+| Ahşap kepenk | [Wood048](https://ambientcg.com/view?id=Wood048) | Lennart Demes, ambientCG | 80 cm |
+
+Renk, DirectX normal ve pürüzlülük haritaları 1K kaynaklardan uyarlandı. Mermer, cam, metal ve ahşapta AO kaynak yükseklik haritasından hesaplandı. Diğer dört yüzeyde kaynağın AO haritası kullanıldı. Mac camında yüzey izleri ve Lumen yansımaları kullanıldı. Web atlasında gökyüzü geçişi ve yüzey gölgesi renk kanalına, kabartma ve pürüzlülük ikinci dokuya pişirildi. Dalgalar, pergola ve direkler t48 ölçülerinden kodla üretildi.
+
+
+## t38 İzmir
+
+
+- Yol, bina, park ve dış sınır verisi © [OpenStreetMap katkıda bulunanları](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). 16 Aralık 2026 kesitinin uyarlanmış veritabanı ve dönüşüm kodu yerel tra deposunda `Source/Maps/t38`, `Scripts/t38_ag.py`, `Scripts/t38_esik.py`, `GenisVeri.inl` ve `Kiyi.inl` içinde. Sıkıştırma, dönüş bağlantısı, kat tahminleri, ek kütleler ve trafik düzeni oyuna özgü.
+- Gar, saat, kapılar, Paraşüt Kulesi, iskele cephesi, otoparklar, çit, ağaç, tabela, kat ve dükkan modülleri ile yol yüzeyleri TRA için kodla ve Blender ile üretildi. Özgün kod ve üçüncü taraf içeriği taşımayan özgün parçalar proje kapsamındaki MIT lisansıyla paylaşılabilir. Harfler Blender'ın yerleşik yazısından geometriye çevrildi. Yazı tipi dosyası eklenmedi. Park araçları projenin `Scripts/street_mesh.py` üretimi.
+## t38 F4
+
+Gevrek arabası, üç bavul, bisiklet ve aynakolu, olta, kova ve dört renk taşıt kapısı bu oyun için `Scripts/t38_esya.py` ile üretildi. Yeni yakın, uzak ve eşik malzemeleri `Scripts/t38_ten.py` içindeki özgün gölgelendiricilerdir. Uzakta bekleyen kişiler için mevcut dört City Sample karakterinin duruşu `Scripts/t38_bekle.py` ile ayrı işlendi. Bu dört model yalnız yerel pişirme girdisidir ve açık depoya girmez. Gevrek yazısı tabelaya dönüştürülmüş sabit geometridir. Yeni font dosyası, dış karakter, doku veya ses alınmadı. Önceki insan ve hayvan modelleri, temel hareketler ve sesler aşağıdaki kaynak koşullarını korur. El, bakış, pedal ve eşik hareketleri oyun kodunda hesaplanır.
+
+`Gunluk.inl` için kullanılan sokak, dükkan ve otopark yerleşimi © [OpenStreetMap katkıda bulunanları](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Yaya hareketleri kurgudur. Yerel inceleme filmi oyundaki ortam ve motor seslerini kullanır. Video, inceleme kareleri ve ölçüm kayıtları oyun paketine veya açık depoya eklenmez.
+
+## t38 F3
+
+Alsancak için kat, cumba, vitrin, sokak eşyası, iskele geçidi ve iki yolcu gemisi bu projede Blender betikleriyle üretildi. Gar yazısı aynı F2 modelinden ayrıldı. Boya, sıva, zemin ve köpük desenleri kodla üretilir. Kordon çimi projenin mevcut çim dokularını kullanır. Yeni dış doku, marka logosu, müzik, ses veya karakter paketi yok. Tabelalar yerel Arial Bold, Arial Narrow Bold ve Georgia Bold ile oluşturulmuş sabit yazı geometrileridir. Font dosyaları dağıtılmaz. Mevcut yaya modelleri ve sesler kendi kaynak koşullarını korur.
+
+F1 fotoğrafları yalnız biçim, malzeme ve oran referansıdır. Yerel inceleme sayfaları, kaynaklar ve fotoğraf künyeleri pakete ve depoya dahil edilmez. 
+Sokak, bina ve işletme verileri © OpenStreetMap katkıda bulunanları, ODbL 1.0. https://www.openstreetmap.org/copyright
+
+## t41 gerçekçilik
+
+Yıpranmış zemin ve cepheler için aşağıdaki doku kaynakları kullanıldı. Hepsi [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/) ile yayımlanmıştır ([ambientCG lisansı](https://docs.ambientcg.com/license/), [Poly Haven lisansı](https://polyhaven.com/license)). 16 Aralık 2026 tarihinde 1K çözünürlükte indirildi ve `Scripts/t41_doku.py` ile dört ortak dokuda birleştirildi (`Source/Textures/t41_*.png`, oyunda `Content/Genis/T41_*`).
+
+| Kaynak | Yazar | Site | Oyundaki doku ve kullanım |
+|---|---|---|---|
+| [Road012B](https://ambientcg.com/view?id=Road012B) | Lennart Demes | ambientCG | `T41_Asfalt`: asfalt rengi |
+| [AsphaltDamageSet001](https://ambientcg.com/view?id=AsphaltDamageSet001) | Lennart Demes | ambientCG | `T41_Hasar`: çatlak ve dökülmüş asfalt |
+| [AsphaltDamageSet002](https://ambientcg.com/view?id=AsphaltDamageSet002) | Lennart Demes | ambientCG | `T41_Hasar`: çukur |
+| [ManholeCover009](https://ambientcg.com/view?id=ManholeCover009) | Lennart Demes | ambientCG | `T41_Hasar`: rögar kapağı |
+| [ChewingGum001](https://ambientcg.com/view?id=ChewingGum001) | Lennart Demes | ambientCG | `T41_Hasar`: sakız lekeleri (yalnız opaklık haritası) |
+| [PaintedPlaster009](https://ambientcg.com/view?id=PaintedPlaster009) | Lennart Demes | ambientCG | `T41_Maske` R: sıva dökülmesi (yükseklik haritasından) |
+| [Rust007](https://ambientcg.com/view?id=Rust007) | Lennart Demes | ambientCG | `T41_Maske` G: pas |
+| [Leaking006](https://ambientcg.com/view?id=Leaking006) | Lennart Demes | ambientCG | `T41_Maske` B: akıntı izi |
+| [Leaking010A](https://ambientcg.com/view?id=Leaking010A) | Lennart Demes | ambientCG | `T41_Maske` B: akıntı izi |
+| [SurfaceImperfections017](https://ambientcg.com/view?id=SurfaceImperfections017) | Lennart Demes | ambientCG | `T41_Maske` A: toz ve kir |
+| [Damaged Plaster](https://polyhaven.com/a/damaged_plaster) | Amal Kumar | Poly Haven | `T41_Siva`: dökülen sıvanın altındaki tuğla ve astar |
+
+- İskele, branda, sac çit, plastik bariyer, koni, duba, konteyner, yığınlar, uyarı levhaları, kepenkler ve tahta çakılı pencereler koddan üretilir (`Source/Kordon/Private/T41.inl`, `Mahalle.cpp`); dış kaynaklı model yoktur. Levhalarda yazı, firma, kurum ya da marka adı yoktur.
+- Zemin kusurlarının, şantiyelerin ve eski binaların yerleşimi `Scripts/t41_sehir.py` çıktısıdır. Yol ağı ve bina izleri © [OpenStreetMap katkıda bulunanları](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+- Referans fotoğraflar oyuna girmedi. Sanat yönü için yalnız Wikimedia Commons'tan açık lisanslı 34 fotoğrafa bakıldı (CC BY-SA 25, CC BY 7, CC0 2); liste ve atıflar yerel `t41-fable-gercekcilik/KAYNAKLAR.md` dosyasındadır. Hiçbir fotoğraf dokuya ya da pakete alınmadı. Google görüntüsü, Fab, Megascans, MetaHuman ve City Sample varlığı kullanılmadı.
+- Hazırlık sırasında indirilen ama oyunda kullanılmayan CC0 varlıklar depoya ve pakete alınmadı (Road006, Asphalt026C, PavingStones149 ve 152, PaintedPlaster012, Plaster007, RoadLines032C, CorrugatedSteel003, Tape002, Ground029; Poly Haven concrete_debris, corrugated_iron_02, cement_bag, concrete_road_barrier_02, WetFloorSign_01, water_manhole_cover, trashbag).
+## Cumhuriyet Meydanı, Atatürk Anıtı v9
+
+[Wikimedia Commons dizisi](https://commons.wikimedia.org/wiki/Category:Atat%C3%BCrk_Monument_(%C4%B0zmir)). Yerel asıllar korunur. Boyutlar görüntü yönü düzeltildikten sonra pikseldir. İnceleme panosunda kırpma ve ölçekleme yapıldı. 02, 14 ve 16 numaralı kareler perspektif düzeltmesi, maskeleme, derinlik çıkarımı ve yüzey ayrıntısı için kullanıldı. Bronz rengi ve mermer işlemsel üretildi. Fotoğraf dokusu yok. Panodaki kırpımlar ve kabartma uyarlamaları için kaynakların atıf ve aynı lisans koşulları korunmalı. Fotoğraf lisansları anıtın haklarından ayrıdır. Dağıtım öncesi ACIK_KAYNAK_NOTU.md uygulanır.
+
+| No | Dosya ve kaynak | Yazar | Lisans | Boyut |
+|---|---|---|---|---|
+| 01 | [Atatürk Anıtı Kabartmaları 2026 01.jpg](<https://commons.wikimedia.org/wiki/File:Atat%C3%BCrk_An%C4%B1t%C4%B1_Kabartmalar%C4%B1_2026_01.jpg>) | Satirdan kahraman | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 11840 × 5328 |
+| 02 | [Atatürk Anıtı Kabartmaları 2026 02.jpg](<https://commons.wikimedia.org/wiki/File:Atat%C3%BCrk_An%C4%B1t%C4%B1_Kabartmalar%C4%B1_2026_02.jpg>) | Satirdan kahraman | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 5328 × 11840 |
+| 03 | [Atatürk Anıtı Kabartmaları 2026 03.jpg](<https://commons.wikimedia.org/wiki/File:Atat%C3%BCrk_An%C4%B1t%C4%B1_Kabartmalar%C4%B1_2026_03.jpg>) | Satirdan kahraman | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 11840 × 5328 |
+| 04 | [Atatürk Anıtı Kabartmaları 2026 04.jpg](<https://commons.wikimedia.org/wiki/File:Atat%C3%BCrk_An%C4%B1t%C4%B1_Kabartmalar%C4%B1_2026_04.jpg>) | Satirdan kahraman | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 5328 × 11840 |
+| 05 | [Atatürk Monument - Akdeniz, Konak District, İzmir Province, Turkey - October 7, 2005 04.jpg](<https://commons.wikimedia.org/wiki/File:Atat%C3%BCrk_Monument_-_Akdeniz,_Konak_District,_%C4%B0zmir_Province,_Turkey_-_October_7,_2005_04.jpg>) | Giorgio Galeotti | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 4950 × 7425 |
+| 06 | [Atatürk Monument - Akdeniz, Konak District, İzmir Province, Turkey - October 7, 2005.jpg](<https://commons.wikimedia.org/wiki/File:Atat%C3%BCrk_Monument_-_Akdeniz,_Konak_District,_%C4%B0zmir_Province,_Turkey_-_October_7,_2005.jpg>) | Giorgio Galeotti | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 6160 × 9240 |
+| 07 | [Atatürk Monument at night.jpg](<https://commons.wikimedia.org/wiki/File:Atat%C3%BCrk_Monument_at_night.jpg>) | Jeremy | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | 898 × 1200 |
+| 08 | [Atatürk Monument in İzmir.JPG](<https://commons.wikimedia.org/wiki/File:Atat%C3%BCrk_Monument_in_%C4%B0zmir.JPG>) | Nedim Ardoğa | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 1403 × 1871 |
+| 09 | [Atatürk Monument, İzmir.jpg](<https://commons.wikimedia.org/wiki/File:Atat%C3%BCrk_Monument,_%C4%B0zmir.jpg>) | Jeremy | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | 959 × 1200 |
+| 10 | [Atatürkün heykəli İzmir 2022 (1).jpg](<https://commons.wikimedia.org/wiki/File:Atat%C3%BCrk%C3%BCn_heyk%C9%99li_%C4%B0zmir_2022_(1).jpg>) | Rəcəb Yaxşı | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 2489 × 2229 |
+| 11 | [Atatürkün heykəli İzmir 2022 (2).jpg](<https://commons.wikimedia.org/wiki/File:Atat%C3%BCrk%C3%BCn_heyk%C9%99li_%C4%B0zmir_2022_(2).jpg>) | Rəcəb Yaxşı | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 3024 × 3297 |
+| 12 | [Atatürkün heykəli İzmir 2022 (3).jpg](<https://commons.wikimedia.org/wiki/File:Atat%C3%BCrk%C3%BCn_heyk%C9%99li_%C4%B0zmir_2022_(3).jpg>) | Rəcəb Yaxşı | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 3024 × 4032 |
+| 13 | [Atatürkün heykəli İzmir 2022 (4).jpg](<https://commons.wikimedia.org/wiki/File:Atat%C3%BCrk%C3%BCn_heyk%C9%99li_%C4%B0zmir_2022_(4).jpg>) | Rəcəb Yaxşı | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 2957 × 2258 |
+| 14 | [Atatürkün heykəli İzmir 2022 (5).jpg](<https://commons.wikimedia.org/wiki/File:Atat%C3%BCrk%C3%BCn_heyk%C9%99li_%C4%B0zmir_2022_(5).jpg>) | Rəcəb Yaxşı | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 3024 × 3754 |
+| 15 | [Atatürkün heykəli İzmir 2022 (6).jpg](<https://commons.wikimedia.org/wiki/File:Atat%C3%BCrk%C3%BCn_heyk%C9%99li_%C4%B0zmir_2022_(6).jpg>) | Rəcəb Yaxşı | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 1986 × 2347 |
+| 16 | [Atatürkün heykəli İzmir 2022 (7).jpg](<https://commons.wikimedia.org/wiki/File:Atat%C3%BCrk%C3%BCn_heyk%C9%99li_%C4%B0zmir_2022_(7).jpg>) | Rəcəb Yaxşı | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 4032 × 3024 |
+| 17 | [Atatürkün heykəli İzmir 2022 (8).jpg](<https://commons.wikimedia.org/wiki/File:Atat%C3%BCrk%C3%BCn_heyk%C9%99li_%C4%B0zmir_2022_(8).jpg>) | Rəcəb Yaxşı | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 2484 × 4032 |
+| 18 | [Efes otelı.jpg](<https://commons.wikimedia.org/wiki/File:Efes_otel%C4%B1.jpg>) | akalan68 | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | 3186 × 2067 |
+| 19 | [Izmir Cumhuriyet square Ataturk Monument 2618.jpg](<https://commons.wikimedia.org/wiki/File:Izmir_Cumhuriyet_square_Ataturk_Monument_2618.jpg>) | Dosseman | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 4928 × 3280 |
+| 20 | [Izmir Cumhuriyet square Ataturk Monument 6350.jpg](<https://commons.wikimedia.org/wiki/File:Izmir_Cumhuriyet_square_Ataturk_Monument_6350.jpg>) | Dosseman | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 1848 × 2784 |
+| 21 | [Izmir-kordonboyu - panoramio - HALUK COMERTEL (19).jpg](<https://commons.wikimedia.org/wiki/File:Izmir-kordonboyu_-_panoramio_-_HALUK_COMERTEL_(19).jpg>) | HALUK COMERTEL | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | 1388 × 967 |
+| 22 | [IzmirCumhuriyetAniti.JPG](<https://commons.wikimedia.org/wiki/File:IzmirCumhuriyetAniti.JPG>) | Hbasak | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | 2736 × 3648 |
+| 23 | [Kordon at sunset - panoramio.jpg](<https://commons.wikimedia.org/wiki/File:Kordon_at_sunset_-_panoramio.jpg>) | Merih Sezgin | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | 2048 × 1536 |
+| 24 | [TR Izmir asv2020-02 img14 Cumhuriyet Square.jpg](<https://commons.wikimedia.org/wiki/File:TR_Izmir_asv2020-02_img14_Cumhuriyet_Square.jpg>) | A.Savin | [Free Art License](https://artlibre.org/licence/lal/en) | 4838 × 6048 |
+| 25 | [Turkey-2859 (2217179146) (2).jpg](<https://commons.wikimedia.org/wiki/File:Turkey-2859_(2217179146)_(2).jpg>) | Dennis G. Jarvis (archer10) | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) | 2448 × 3264 |
+| 26 | [Turkey-2859 (2217179146).jpg](<https://commons.wikimedia.org/wiki/File:Turkey-2859_(2217179146).jpg>) | Dennis G. Jarvis (archer10) | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) | 960 × 1280 |
+| 27 | [İzmir Atatürk Anıtı - 29 Ekim 25.jpg](<https://commons.wikimedia.org/wiki/File:%C4%B0zmir_Atat%C3%BCrk_An%C4%B1t%C4%B1_-_29_Ekim_25.jpg>) | Ozlmktv | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | 3000 × 4000 |
+
+### Yerel model çalışmaları
+
+- [Depth Anything V2 Small HF](https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf), Depth Anything, [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). Üç kabartma için göreli derinlik. Hesaplar Mac üzerinde yapıldı.
+- [TripoSG](https://huggingface.co/VAST-AI/TripoSG), VAST AI, model kartı MIT. [Kaynak kodu ve alt bileşenleri](https://github.com/VAST-AI-Research/TripoSG) yerel denemede kullanıldı. Paketteki [DINOv2 Large](https://huggingface.co/facebook/dinov2-large) görüntü kodlayıcı Meta tarafından [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) lisansı ile sunuluyor. Üçüncü taraf bildirimleri kaynak kodunda korunur. Dört adayın hiçbiri oyuna aktarılmadı. Atlı grup yerel kesitlerden yeniden modellendi.
+- Ağırlıklar, geliştirme ortamı ve referans kareleri uygulamaya eklenmedi. Kitabe geometrisi yerel Arial harflerinden uyarlandı, font dosyası dağıtılmıyor. V6'daki eski at bu meydanda artık kullanılmıyor.
+

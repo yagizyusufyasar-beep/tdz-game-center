@@ -1,0 +1,607 @@
+/* Aevum mobile HUD: phones and tablets only (html.mobile, set at boot by index.html when the device has no hover and a
+   coarse pointer, or ?mobile=1). Every rule here starts with html.mobile, so a desktop never matches one (and never
+   loads this file). The layout is two thumb zones on a landscape phone: the right thumb owns selection and commands
+   (card bottom-right, the selection strip and its chips left of it), the left thumb a rail of round quick-select
+   buttons; information sits in the top corners. Matte surfaces, theme3 colours, no blur, no frames, no shadows.
+   The behaviour lives in src/ui/mobile-hud.js; MOBILE-SPEC.md has the plan. */
+
+html.mobile {
+  --m-tap: calc(48px * var(--ui-k, 1));
+  --m-gap: 6px;
+  --m-r: 14px;
+  --m-st: max(6px, env(safe-area-inset-top));
+  --m-sb: max(8px, env(safe-area-inset-bottom));
+  --m-mm: clamp(96px, calc(100vh - 210px), 150px);   /* (bottom-left minimap: 110 px on a 320 px tall phone, 150 from 360) */
+  --m-surf: rgba(29, 30, 32, .94);
+  --m-tile: #26272a;
+  --m-press: #34353a;
+  --m-line: rgba(255, 255, 255, .06);
+  --m-card-w: calc(5 * var(--m-tap) + 4 * 5px + 12px);
+  --m-row2: calc(var(--m-st) + 46px);
+  --m-row3: calc(var(--m-st) + 92px);
+}
+
+/* ================================================================ base: the old phone zooms off, matte skin */
+html.mobile .hud { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* (iOS: a text field under a user-select:none parent can fail to focus or show its caret) */
+html.mobile .hud input, html.mobile .hud textarea { -webkit-user-select: text; user-select: text; }
+html.mobile .hud .hudbl, html.mobile .hud .blrow, html.mobile .hud .bottom { display: contents; zoom: 1; }
+html.mobile .hud .hudtop { zoom: 1; }
+html.mobile .hud .placehint { display: none !important; }
+/* the drop button of src/input.js is not part of this HUD (it has its own ×); the pan stick stays, matte, above the left rail */
+html.mobile .touch-drop { display: none !important; }
+html.mobile .touch-stick {
+  left: calc(8px + env(safe-area-inset-left)) !important; border-radius: 50% !important;
+  background: rgba(29,30,32,.55) !important; border: 1px solid rgba(255,255,255,.10) !important;
+}
+html.mobile .touch-stick > div { background: #f2c552 !important; border: 0 !important; box-shadow: 0 2px 6px rgba(0,0,0,.45) !important; opacity: .9; }
+
+html.mobile .hud .panel, html.mobile .hud .m-surf {
+  background: var(--m-surf); border: 1px solid var(--m-line); border-radius: var(--m-r); border-image: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; pointer-events: auto;
+}
+html.mobile .hud button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+
+/* ================================================================ top-left: the resource bar */
+html.mobile .hud .respanel {
+  position: absolute; left: 8px; top: var(--m-st); z-index: 7; height: 40px; width: auto; min-width: 0;
+  display: flex; flex-direction: row; align-items: center; gap: 0; padding: 0 6px; cursor: pointer;
+}
+html.mobile .hud .respanel .rtop { display: contents; }
+html.mobile .hud .respanel .tbtn.bellbtn { display: none; }
+html.mobile #ui .hud .respanel .res {
+  display: flex; align-items: center; gap: 5px; height: 40px; min-width: 0; width: auto; padding: 0 7px;
+  border: 0; border-radius: 0; font: 800 15px/1 var(--sans); letter-spacing: -.2px; background: none;
+}
+html.mobile #ui .hud .respanel > .res + .res { border-top: 0; }
+/* (owner 2026-12-19: on a real phone the population box slid over the gold icon) the items never shrink, so a wider
+   phone font or a long number widens the bar instead of pushing one item over the next */
+html.mobile #ui .hud:not(.m-res) .respanel .res { flex: none; }
+html.mobile .hud:not(.m-res) .respanel .res .i { flex: none; }
+html.mobile .hud:not(.m-res) .respanel .res b { overflow: visible; font-variant-numeric: tabular-nums; }
+/* narrow phones (src/ui/mobile-hud.js steps these in only when the bar would reach the top-right box) */
+html.mobile #ui .hud.m-fit1:not(.m-res) .respanel { padding: 0 3px; }
+html.mobile #ui .hud.m-fit1:not(.m-res) .respanel .res { padding: 0 4px; gap: 3px; font-size: 13.5px; }
+html.mobile .hud.m-fit1:not(.m-res) .respanel .res .i .gi { width: 16px; height: 16px; }
+html.mobile .hud.m-fit1:not(.m-res) .respanel .rtop .res.pop { padding: 0 5px 0 6px; font-size: 13px; }
+html.mobile .hud.m-fit2 .hudtop .agebox .n { display: none; }
+html.mobile .hud.m-fit2 .hudtop .agebox { min-width: 36px; }
+html.mobile .hud .respanel .res .i { display: flex; }
+html.mobile .hud .respanel .res .i .gi { width: 19px; height: 19px; }
+html.mobile .hud .respanel .res b { text-align: left; }
+html.mobile .hud .respanel .res .rate, html.mobile .hud .respanel .res .wk, html.mobile .hud .respanel .res .wk:empty { display: none; }
+html.mobile .hud .respanel .rtop .res.pop { order: 9; padding: 0 7px 0 9px; margin-left: 2px; gap: 4px; font-size: 14px; border-left: 1px solid rgba(255, 255, 255, .08); border-radius: 0; height: 24px; }
+html.mobile .hud .respanel .res.pop .gi { width: 17px; height: 17px; }
+html.mobile .hud .respanel .res.capped b, html.mobile .hud .respanel .pop.capped b { color: var(--red); }
+/* tapped open: one row per resource with its income per minute and its workers */
+html.mobile .hud.m-res .respanel {
+  height: auto; display: grid; grid-template-columns: 24px auto auto auto; column-gap: 10px; row-gap: 0; padding: 6px 12px 8px; z-index: 12;
+}
+html.mobile #ui .hud.m-res .respanel .res { display: contents; }
+html.mobile .hud.m-res .respanel .res > * { height: 34px; display: flex; align-items: center; }
+html.mobile .hud.m-res .respanel .res b { font-size: 16px; justify-content: flex-end; min-width: 44px; }
+html.mobile .hud.m-res .respanel .res .rate { display: flex; font: 800 12.5px var(--sans); color: var(--green); }
+html.mobile .hud.m-res .respanel .res .wk, html.mobile .hud.m-res .respanel .res .wk:empty { display: flex; gap: 2px; font: 700 12.5px var(--sans); color: var(--dim); }
+html.mobile .hud.m-res .respanel .res .wk .gi { width: 13px; height: 13px; }
+html.mobile .hud.m-res .respanel .rtop .res.pop { order: -1; grid-column: 1 / -1; border-left: 0; margin: 0 0 2px; padding: 0; height: 34px; border-bottom: 1px solid rgba(255, 255, 255, .07); }
+html.mobile #ui .hud.m-res .respanel .rtop .res.pop { display: flex; }
+html.mobile .hud.m-res .respanel .res.pop > * { height: auto; }
+html.mobile .hud .respanel .m-reshd { display: none; }
+html.mobile .hud.m-res .respanel .m-reshd { display: contents; }
+html.mobile .hud.m-res .respanel .m-reshd > span { order: -1; height: 22px; display: flex; align-items: flex-end; justify-content: flex-start; font: 700 10.5px var(--sans); color: var(--dim); white-space: nowrap; }
+/* (nothing earned or nobody working yet: a dim zero instead of an empty cell) */
+html.mobile .hud.m-res .respanel .res .rate:empty::before { content: "+0"; color: var(--dim); }
+html.mobile .hud.m-res .respanel .res .wk:empty::before { content: "0"; color: var(--dim); }
+
+/* ================================================================ top-right: age chip, clock, More, Menu */
+html.mobile .hud .hudtop { left: auto; right: 8px; top: var(--m-st); transform: none; align-items: flex-end; z-index: 8; }
+html.mobile #ui .hud .hudtop .topbar { height: 40px; padding: 0 3px 0 6px; flex-direction: row; align-items: center; border-top-width: 1px; }
+html.mobile .hud .topbar::before, html.mobile .hud .topbar::after { content: none; }
+html.mobile .hud .topbar .tbrow { gap: 2px; height: 40px; }
+html.mobile .hud .topbar .tbrow .sep { display: none; }
+html.mobile #ui .hud .topbar .tbtn { width: 42px; height: 40px; border-radius: 11px; background: none; border: 0; display: flex; align-items: center; justify-content: center; }
+html.mobile #ui .hud .topbar .tbtn:active, html.mobile #ui .hud .topbar .tbtn.on { background: var(--m-press); }
+html.mobile .hud .topbar .tbtn .gi { width: 22px; height: 22px; vertical-align: 0; }
+html.mobile #ui .hud .topbar .idlebtn, html.mobile #ui .hud .tbtn.m-king { display: none !important; }
+html.mobile .hud .hudtop .tbsteps, html.mobile .hud .hudtop .devpanel { display: none; }
+html.mobile .hud .agebox {
+  position: relative; min-width: 0; padding: 0 8px 0 10px; height: 40px; justify-content: center; align-items: flex-start; cursor: pointer;
+}
+html.mobile .hud .agebox .n { font: 700 11.5px/1 var(--caps); letter-spacing: .1em; white-space: nowrap; }
+html.mobile #ui .hud[class] .agebox .n::before { width: 5px; height: 5px; margin: 0 7px 1px 0; }
+html.mobile .hud .agebox .agebar { width: 100%; height: 3px; margin-top: 5px; border-radius: 2px; }
+html.mobile .hud .agebox.m-ready::after {
+  content: ""; position: absolute; right: 0; top: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--gold);
+}
+html.mobile .hud .clock { font: 800 13px var(--sans); color: var(--dim); padding: 0 8px 0 2px; height: 40px; display: flex; align-items: center; cursor: pointer; font-variant-numeric: tabular-nums; }
+html.mobile .hud .peace-badge { font-size: 11.5px; padding: 2px 7px; margin: 0 4px 0 0; }
+html.mobile .hud .m-morebtn { position: relative; margin-left: 2px; }
+html.mobile .hud .m-morebtn::before { content: ""; position: absolute; left: -2px; top: 10px; bottom: 10px; width: 1px; background: rgba(255, 255, 255, .09); }
+html.mobile .hud .m-dot { position: absolute; right: 7px; top: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+html.mobile .hud .fps { left: 50%; top: calc(var(--m-st) + 2px); transform: translateX(-50%); font-size: 10px; }
+/* (owner 2026-12-19: "mobilde fps yazısına gerek yok") */
+html.mobile #ui .hud .fps { display: none !important; }
+html.mobile .hud .m-sel ~ .fps, html.mobile .hud.m-res .fps { opacity: .7; }
+/* (narrow phones: the resource bar and the age chip fill the top row, so the label goes under the group row) */
+@media (max-width: 760px) {
+  html.mobile .hud .fps { left: 10px; top: calc(var(--m-row3) + 2px); transform: none; }
+  html.mobile .hud.m-tut .fps { display: none; }
+}
+
+/* the More sheet: the secondary buttons as labelled tiles */
+html.mobile .hud .m-more {
+  position: absolute; right: 8px; top: var(--m-row2); z-index: 12; display: grid; grid-template-columns: repeat(4, 76px); gap: 6px; padding: 8px;
+}
+/* (the popovers are opaque: the minimap or chat lines behind them read as dirt) */
+html.mobile .hud .m-more, html.mobile .hud.m-age .agepanel, html.mobile .hud .m-gsheet, html.mobile .hud.m-res .respanel { background: #1d1e20; }
+html.mobile #ui .hud .m-more .tbtn.m-tile {
+  position: relative; width: 76px; height: 64px; border-radius: 12px; border: 0; background: var(--m-tile);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 6px 4px 5px;
+}
+html.mobile #ui .hud .m-more .tbtn.m-tile:active { background: var(--m-press); transform: scale(.95); }
+html.mobile #ui .hud .m-more .tbtn.m-tile.on { background: var(--t3-on); }
+html.mobile .hud .m-more .m-tile .gi { width: 26px; height: 26px; fill: var(--gold); }
+html.mobile .hud .m-more .m-tile .m-lbl {
+  display: block; max-width: 100%; font: 700 10.5px/1.15 var(--sans); color: var(--ink); text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+}
+html.mobile .hud .m-more .m-tile .tb-dot { position: absolute; right: 10px; top: 8px; }
+
+/* the age dropdown (the existing age panel) */
+html.mobile .hud .agepanel { display: none; }
+html.mobile .hud.m-age .agepanel:not(.hidden) {
+  display: grid; position: absolute; right: 8px; left: auto; top: var(--m-row2); width: 312px; z-index: 12;
+  grid-template-columns: minmax(0, 1fr) 56px; column-gap: 12px; padding: 12px 12px 12px 14px; border-top-width: 1px;
+}
+html.mobile .hud .agepanel .ainfo { gap: 7px; }
+html.mobile .hud .agepanel .ahead { flex-direction: column; align-items: flex-start; gap: 8px; }
+html.mobile .hud .agepanel .ot { font: 700 12.5px var(--caps); letter-spacing: .1em; }
+html.mobile .hud .agepanel .acost { margin-left: 0; flex-wrap: wrap; gap: 5px; white-space: normal; }
+html.mobile .hud .agepanel .acost span { height: 30px; padding: 0 8px; border-radius: 9px; background: var(--m-tile); font: 800 13px var(--sans); }
+html.mobile .hud .agepanel .acost .gi { width: 16px; height: 16px; }
+html.mobile .hud .agepanel .om { font-size: 12px; -webkit-line-clamp: 3; }
+html.mobile #ui .hud .agepanel .agebtn { width: 56px; height: 56px; border-radius: 14px; border: 0; background: var(--m-tile); align-self: center; }
+html.mobile .hud .agepanel .agebtn .gi { width: 32px; height: 32px; }
+html.mobile #ui .hud .agepanel .agebtn.ready { background: var(--t3-gold-bg); border-image: none; border: 0; border-radius: 14px; }
+html.mobile .hud .agepanel .agebtn.ready::after { inset: -4px; border-radius: 17px; }
+/* tutorial: the objective lives in the age panel (TutorialUI.objective), so it stays open at the left */
+html.mobile .hud.m-tut .agepanel:not(.hidden) {
+  display: grid; position: absolute; left: 8px; right: auto; top: var(--m-row3); width: 270px; z-index: 6;
+  grid-template-columns: minmax(0, 1fr) 48px; padding: 9px 10px 9px 12px;
+}
+html.mobile #ui .hud.m-tut .agepanel .agebtn { width: 48px; height: 48px; }
+
+/* ================================================================ minimap (top-right, collapsible) */
+/* (owner 2026-12-19 "minimap sol alta") the minimap sits bottom-left; the thumb rail stands right of it, the stick above
+   it, the selection strip between the rail and the command card. Collapsed, it is a round button in the same corner and
+   the rail and strip stay where they are (nothing jumps) */
+html.mobile .hud { --m-mmw: var(--m-mm); --m-left-w: calc(var(--m-mmw) + var(--m-tap) + 24px + env(safe-area-inset-left)); }
+html.mobile .hud .minimap {
+  position: absolute; left: calc(8px + env(safe-area-inset-left)); right: auto; top: auto; bottom: var(--m-sb); z-index: 5;
+  width: var(--m-mm); height: var(--m-mm); padding: 4px; border-radius: 14px; box-sizing: border-box;
+}
+html.mobile .hud .minimap canvas { width: 100%; height: 100%; border-radius: 10px; touch-action: none; }
+/* the collapse button: a small round tab on the minimap's top-right corner */
+html.mobile .hud .m-mmtab {
+  position: absolute; left: auto; right: -8px; top: -8px; bottom: auto; width: 30px; height: 30px; padding: 0; border: 1px solid var(--m-line); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; background: var(--m-surf); color: var(--ink);
+}
+html.mobile .hud .m-mmtab .gi { width: 17px; height: 17px; fill: var(--ink); }
+html.mobile .hud .m-mmtab::after { content: ""; position: absolute; inset: -5px; }
+html.mobile .hud .m-mmico { display: none; }
+html.mobile .hud.m-mmoff .minimap { width: 44px; height: 44px; border-radius: 50%; padding: 0; cursor: pointer; }
+html.mobile .hud.m-mmoff .minimap canvas, html.mobile .hud.m-mmoff .m-mmtab { display: none; }
+html.mobile .hud.m-mmoff .m-mmico { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; }
+html.mobile .hud.m-mmoff .m-mmico .gi { width: 24px; height: 24px; fill: var(--gold); }
+
+/* ================================================================ control groups (top-left, under the resources) */
+html.mobile #ui .hud .groupbar {
+  display: flex !important; position: absolute; left: 8px; top: var(--m-row2); bottom: auto; transform: none; gap: 5px; zoom: 1; z-index: 6;
+}
+html.mobile #ui .hud .grp {
+  width: 48px; height: 40px; border-radius: 11px; border: 1px solid var(--m-line); background: var(--m-surf); opacity: 1; padding: 0 4px; box-shadow: none;
+}
+html.mobile #ui .hud .grp:not(.on) { display: none; }
+html.mobile #ui .hud .grp:first-child:not(.on), html.mobile #ui .hud .grp.on + .grp:not(.on) { display: flex; }
+html.mobile #ui .hud .grp:not(.on) { width: 40px; background: rgba(29, 30, 32, .7); }
+html.mobile #ui .hud .grp i { left: 5px; top: 3px; font: 700 10px var(--caps); }
+html.mobile #ui .hud .grp .gic .gi { width: 22px; height: 22px; }
+html.mobile #ui .hud .grp b { font: 800 12px var(--sans); }
+html.mobile #ui .hud .grp .gplus { font-size: 18px; color: rgba(244, 238, 223, .45); }
+html.mobile #ui .hud .grp.act { background: #3a3220; border-color: var(--gold); box-shadow: none; }
+html.mobile #ui .hud .grp:active { background: var(--m-press); }
+
+/* ================================================================ left thumb rail */
+html.mobile .hud .m-rail {
+  position: absolute; left: calc(var(--m-mmw) + 16px + env(safe-area-inset-left)); bottom: var(--m-sb); z-index: 6; display: flex; flex-direction: column-reverse; gap: 8px; pointer-events: none;
+}
+html.mobile #ui .hud .m-rail .m-rb {
+  position: relative; width: var(--m-tap); height: var(--m-tap); padding: 0; border-radius: 50%; border: 1px solid var(--m-line);
+  background: var(--m-surf); display: flex; align-items: center; justify-content: center; opacity: 1; pointer-events: auto; animation: none; box-shadow: none;
+}
+html.mobile #ui .hud .m-rail .m-rb:active { background: var(--m-press); transform: scale(.94); }
+html.mobile .hud .m-rail .m-rb > .gi, html.mobile .hud .m-rail .m-rb > img.gi { width: 30px; height: 30px; fill: var(--gold); }
+html.mobile #ui .hud .m-rail .idlebtn.hidden { display: flex !important; }
+html.mobile #ui .hud .m-rail .idlebtn.hidden > .gi { opacity: .45; }
+html.mobile #ui .hud .m-rail .idlebtn.hidden b { display: none; }
+html.mobile .hud .m-rail .idlebtn::after { content: none !important; }
+/* badges: a gold pill at the top right */
+html.mobile .hud .m-rail .idlebtn b, html.mobile .hud .m-rail .m-badge {
+  position: absolute; right: -4px; top: -4px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; box-sizing: border-box;
+  background: var(--gold); color: #33200a; font: 800 11px/19px var(--sans); text-align: center; margin: 0;
+}
+html.mobile #ui .hud .m-rail .idlebtn.has { background: var(--m-surf); border-color: rgba(242, 197, 82, .55); }
+html.mobile .hud .m-rail .m-alert .gi { fill: var(--red); width: 26px; height: 26px; }
+html.mobile #ui .hud .m-rail .m-alert { border-color: rgba(255, 107, 94, .5); }
+html.mobile #ui .hud .m-rail .m-rb.hidden:not(.idlebtn) { display: none !important; }
+html.mobile .hud .m-rail .m-alert.m-pulse { animation: mPulse 1.2s ease-out infinite; }
+@keyframes mPulse { 0% { box-shadow: 0 0 0 0 rgba(255, 107, 94, .6); } 100% { box-shadow: 0 0 0 14px rgba(255, 107, 94, 0); } }
+
+/* ================================================================ command card (bottom-right) */
+html.mobile #ui .hud .card {
+  position: absolute; right: 8px; bottom: var(--m-sb); left: auto; top: auto; width: auto; height: auto; z-index: 6;
+  display: grid; grid-template-columns: repeat(5, var(--m-tap)); grid-template-rows: none; grid-auto-rows: var(--m-tap); gap: 5px; padding: 6px; border-radius: 16px; align-content: start;
+}
+html.mobile #ui .hud .card.empty { display: none; }
+html.mobile #ui .hud .card .cmd {
+  width: var(--m-tap); height: var(--m-tap); border-radius: 12px; border: 0; background: var(--m-tile); padding: 0; overflow: hidden;
+}
+html.mobile #ui .hud .card .cmd:active { background: var(--m-press); transform: scale(.94); }
+html.mobile #ui .hud .card .cmd > span:first-child { display: flex; align-items: center; justify-content: center; }
+html.mobile #ui .hud .card .cmd > span:first-child img.gi { width: calc(var(--m-tap) - 12px); height: calc(var(--m-tap) - 12px); transform: none; filter: none; }
+html.mobile #ui .hud .card .cmd > span:first-child .gi { width: calc(var(--m-tap) - 20px); height: calc(var(--m-tap) - 20px); }
+html.mobile #ui .hud .card .cmd .hk { display: none; }
+html.mobile #ui .hud .card .cmd .lbl { bottom: 3px; font: 800 9.5px/1 var(--sans); color: var(--ink); text-shadow: 0 1px 2px #000; }
+/* a button with a label (Zil, Tümü, Taşı, market amounts): the picture moves up to make room */
+html.mobile #ui .hud .card .cmd:has(.lbl) > span:first-child { margin-bottom: 11px; }
+html.mobile #ui .hud .card .cmd:has(.lbl) > span:first-child img.gi { width: calc(var(--m-tap) - 18px); height: calc(var(--m-tap) - 18px); }
+html.mobile #ui .hud .card .cmd:has(.lbl) > span:first-child svg.gi { width: calc(var(--m-tap) - 26px); height: calc(var(--m-tap) - 26px); }
+html.mobile #ui .hud .card .cmd.off { opacity: .42; }
+html.mobile #ui .hud .card .cmd.active { background: var(--t3-gold-bg) !important; box-shadow: none; }
+html.mobile #ui .hud .card .cmd-empty { border: 0; border-radius: 12px; background: rgba(255, 255, 255, .025); }
+html.mobile #ui .hud .card .cmd.tut-hl { outline: 2px solid var(--gold); outline-offset: 1px; }
+
+/* ================================================================ selection strip, deselect and context chips */
+html.mobile #ui .hud .selpanel {
+  position: absolute; right: calc(var(--m-card-w) + 16px); bottom: var(--m-sb); left: auto; z-index: 6;
+  height: 72px; width: min(420px, calc(100% - var(--m-card-w) - 24px - var(--m-left-w))) !important; min-width: 0 !important; box-sizing: border-box;
+  display: flex; gap: 9px; padding: 7px 10px 7px 7px; overflow: hidden;
+}
+html.mobile #ui .hud .selpanel.empty { display: none; }
+html.mobile #ui .hud .selpanel .portrait { flex: 0 0 56px; width: 56px; height: 56px; border-radius: 12px; border: 0; background: var(--m-tile); font-size: 34px; }
+html.mobile .hud .selpanel .portrait img.gi { width: 86%; height: 86%; }
+html.mobile .hud .selpanel .selinfo {
+  flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-auto-rows: min-content; align-content: center; column-gap: 8px; row-gap: 4px;
+}
+html.mobile .hud .selpanel .selname { grid-column: 1 / 3; font: 600 15.5px/1.15 var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.mobile .hud .selpanel .selname small { margin-left: 7px; font-size: 9.5px; }
+html.mobile .hud .selpanel .hpbar { grid-column: 1; align-self: center; height: 7px; border-radius: 4px; }
+html.mobile .hud .selpanel .hptxt { grid-column: 2; font: 700 10.5px var(--sans); white-space: nowrap; align-self: center; }
+html.mobile .hud .selpanel .stats { grid-column: 1 / 3; font-size: 11.5px; flex-wrap: nowrap; white-space: nowrap; overflow: hidden; gap: 0 6px; letter-spacing: -.1px; }
+html.mobile .hud .selpanel .stats .gi { width: 13px; height: 13px; }
+html.mobile .hud .selpanel .seldesc, html.mobile .hud .selpanel .vq-list, html.mobile .hud .selpanel .cargo-list, html.mobile .hud .selpanel .multi { display: none; }
+/* a building's production queue: at the right of the strip, the first four */
+html.mobile .hud .selpanel .queue { grid-column: 3; grid-row: 1 / span 3; align-self: center; display: flex; gap: 4px; margin: 0; }
+html.mobile #ui .hud .selpanel .qi { width: 40px; height: 40px; border-radius: 10px; border: 0; background: var(--m-tile); }
+html.mobile .hud .selpanel .qi:nth-child(n+5) { display: none; }
+html.mobile .hud .selpanel .qi .gi { width: 30px; height: 30px; }
+/* several units: one chip per type */
+html.mobile .hud .selpanel .selinfo.msel { display: flex; flex-direction: row; align-items: center; }
+html.mobile .hud .selpanel .mgrp { display: flex; align-items: center; justify-content: flex-start; gap: 6px; min-width: 0; flex: 1; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; flex-wrap: nowrap; max-height: none; }
+html.mobile .hud .selpanel .mgrp::-webkit-scrollbar { display: none; }
+html.mobile .hud .selpanel .mgrp > b { flex: none; font: 600 15.5px var(--serif); margin: 0 4px 0 6px; white-space: nowrap; }
+html.mobile #ui .hud .selpanel .mg { flex: none; min-width: 52px; height: 54px; padding: 0 8px 0 4px; border-radius: 12px; border: 0; background: var(--m-tile); display: flex; align-items: center; gap: 2px; }
+html.mobile .hud .selpanel .mg .gi { width: 36px; height: 36px; }
+html.mobile .hud .selpanel .mg b { font: 800 12.5px var(--sans); }
+html.mobile #ui .hud .selpanel .mg:active { background: var(--m-press); }
+/* several buildings: the name and the combined queue */
+html.mobile .hud .selpanel .selinfo:not(.msel) > .stats { grid-column: 1 / -1; }
+html.mobile .hud .selpanel .mbqbar { grid-column: 1 / -1; }
+
+html.mobile .hud .m-ctx {
+  position: absolute; right: calc(var(--m-card-w) + 16px); bottom: calc(var(--m-sb) + 80px); z-index: 6;
+  display: flex; gap: 6px; align-items: center; pointer-events: none;
+}
+html.mobile #ui .hud .m-chip {
+  height: 44px; min-width: 44px; padding: 0 15px; border-radius: 22px; border: 1px solid var(--m-line); background: var(--m-surf); color: var(--ink);
+  font: 800 13px var(--sans); display: flex; align-items: center; gap: 5px; pointer-events: auto;
+}
+html.mobile #ui .hud .m-chip:active { background: var(--m-press); }
+html.mobile #ui .hud .m-chip.on { background: var(--t3-gold-bg); color: var(--t3-gold-ink); border-color: transparent; }
+html.mobile .hud .m-chip .gi { width: 17px; height: 17px; fill: currentColor; }
+/* (owner 2026-12-19: "çok kullanılacak") the deselect × stands right above the command card's right edge, where the thumb is;
+   --m-card-h is the card's own height, kept by mobile-hud.js */
+html.mobile #ui .hud .m-chip.m-selx { width: 44px; padding: 0; justify-content: center; position: absolute; top: auto; bottom: calc(var(--m-sb) + var(--m-card-h, 166px) + 8px); right: 8px; z-index: 7; }
+html.mobile .hud.m-placing .m-selx, html.mobile .hud.spectator-hud .m-selx { display: none !important; }
+html.mobile .hud .m-chip.m-selx .gi { width: 18px; height: 18px; fill: var(--dim); }
+
+/* ================================================================ placement bar (replaces the card while placing) */
+html.mobile .hud.m-placing .card, html.mobile .hud.m-placing .selpanel, html.mobile .hud.m-placing .m-ctx { display: none !important; }
+html.mobile .hud .m-placebar {
+  position: absolute; right: 8px; bottom: var(--m-sb); z-index: 9; display: flex; flex-direction: column; gap: 8px; padding: 10px; width: var(--m-card-w); box-sizing: border-box;
+}
+html.mobile .hud .m-pl-top { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 0 2px; }
+html.mobile .hud .m-pl-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+html.mobile .hud .m-pl-name .gi { width: 22px; height: 22px; fill: var(--gold); }
+html.mobile .hud .m-pl-name b { font: 600 16px var(--serif); color: var(--gold-hi); white-space: nowrap; }
+html.mobile .hud .m-pl-cost { display: flex; gap: 8px; font: 800 12.5px var(--sans); }
+html.mobile .hud .m-pl-cost span { display: inline-flex; align-items: center; gap: 3px; }
+html.mobile .hud .m-pl-cost .gi { width: 14px; height: 14px; }
+html.mobile .hud .m-pl-cost .no { color: var(--red); }
+html.mobile .hud .m-pl-hint { flex-basis: 100%; font: 700 11px var(--sans); color: var(--dim); }
+html.mobile .hud .m-pl-btns { display: flex; gap: 8px; }
+html.mobile #ui .hud .m-pl-btns button {
+  height: 52px; flex: 1 1 0; min-width: 0; border: 0; border-radius: 13px; background: var(--m-tile); color: var(--ink);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 800 10.5px var(--sans); padding: 0;
+}
+html.mobile #ui .hud .m-pl-btns button:active { background: var(--m-press); transform: scale(.95); }
+html.mobile .hud .m-pl-btns .gi { width: 22px; height: 22px; fill: currentColor; }
+html.mobile .hud .m-pl-btns img.gi { width: 28px; height: 28px; margin: -3px 0 -3px; }
+html.mobile #ui .hud .m-pl-btns .m-pl-x { color: #ff9c92; }
+html.mobile #ui .hud .m-pl-btns .m-pl-ok { flex: 1.6 1 0; flex-direction: row; gap: 7px; background: var(--t3-gold-bg); color: var(--t3-gold-ink); font: 700 17px var(--serif); }
+html.mobile #ui .hud .m-pl-btns .m-pl-ok .gi { width: 22px; height: 22px; }
+html.mobile #ui .hud .m-pl-btns .m-pl-ok.off { opacity: .45; }
+html.mobile #ui .hud .m-pl-btns .m-pl-rot.hidden { display: none !important; }
+
+/* ================================================================ target banner (top centre) */
+html.mobile .hud .m-target {
+  position: absolute; left: 50%; top: var(--m-row2); transform: translateX(-50%); z-index: 9; height: 48px; max-width: calc(100% - 252px);
+  display: flex; align-items: center; gap: 10px; padding: 0 4px 0 15px; border-radius: 24px; font: 800 13px var(--sans); white-space: nowrap; box-sizing: border-box;
+}
+html.mobile .hud .m-target .m-tg-t { overflow: hidden; text-overflow: ellipsis; }
+html.mobile #ui .hud .m-tg-x { flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--m-tile); display: flex; align-items: center; justify-content: center; }
+html.mobile .hud .m-tg-x .gi { width: 17px; height: 17px; fill: var(--ink); }
+
+/* ================================================================ info sheet (a long press replaces the hover tooltips) */
+html.mobile #ui > .tooltip:not(.m-info) { display: none !important; }
+html.mobile #ui > .tooltip.m-info {
+  position: fixed; left: auto !important; right: calc(var(--m-card-w) + 16px + env(safe-area-inset-right)) !important; top: auto !important; bottom: var(--m-sb) !important; transform: none; zoom: 1;
+  width: min(420px, calc(100vw - var(--m-card-w) - 88px)); max-width: none; min-width: 0; max-height: calc(100vh - var(--m-row2) - 16px); overflow: auto; box-sizing: border-box;
+  overscroll-behavior: contain; scrollbar-width: none;
+  z-index: 50; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--m-line); border-image: none; background: #1d1e20;
+  -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; font-size: 13px; pointer-events: auto !important; animation: none;
+}
+html.mobile #ui > .tooltip.m-info .tn { font-size: 15px; }
+html.mobile #ui > .tooltip.m-info::-webkit-scrollbar { display: none; }
+html.mobile #ui > .tooltip .tn kbd { display: none; }
+html.mobile #ui > .tooltip.m-info .tc span { display: inline-flex; align-items: center; gap: 3px; }
+html.mobile .tooltip .m-acts { display: flex; gap: 8px; margin-top: 10px; }
+html.mobile #ui .tooltip .m-act {
+  flex: 1; height: 44px; border: 0; border-radius: 12px; background: var(--m-tile); color: var(--ink); font: 800 14px var(--sans);
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+}
+html.mobile #ui .tooltip .m-act .gi { width: 22px; height: 22px; }
+html.mobile #ui .tooltip .m-act.m-danger { color: #ffb0a8; background: #3a2321; }
+html.mobile #ui .tooltip .m-act.m-primary { background: var(--t3-gold-bg); color: var(--t3-gold-ink); }
+
+/* the group sheet (a long press on a control group) */
+html.mobile .hud .m-gsheet {
+  position: absolute; top: calc(var(--m-row2) + 46px); z-index: 12; width: 210px; display: flex; flex-direction: column; gap: 6px; padding: 8px;
+}
+html.mobile .hud .m-sh-h { font: 700 12px var(--caps); letter-spacing: .1em; color: var(--gold); padding: 2px 4px 4px; }
+html.mobile #ui .hud .m-sh-b { height: 44px; border: 0; border-radius: 11px; background: var(--m-tile); color: var(--ink); font: 800 13.5px var(--sans); text-align: left; padding: 0 14px; }
+html.mobile #ui .hud .m-sh-b:active { background: var(--m-press); }
+html.mobile #ui .hud .m-sh-b.m-danger { color: #ff9c92; }
+
+/* ================================================================ toasts, log, banners, chat, scoreboard, tutorial */
+html.mobile .hud .toasts {
+  top: var(--m-row2) !important; right: 60px; width: min(280px, 36vw); max-height: calc(100vh - var(--m-row2) - 200px); gap: 5px; z-index: 4;
+}
+html.mobile .hud .toast { font-size: 12.5px; padding: 7px 10px; border-radius: 10px; max-width: 100%; }
+html.mobile .hud .toast:nth-last-child(n+4) { display: none; }
+html.mobile .hud .toastlog { top: var(--m-st); right: 8px; bottom: var(--m-sb); width: min(380px, 50vw); max-height: none; z-index: 20; border-radius: 16px; background: #1d1e20; }
+html.mobile .hud .tl-row { min-height: 40px; display: flex; align-items: center; }
+html.mobile #ui .hud .tl-x { width: 40px; height: 40px; }
+html.mobile .hud .attackbanner { top: var(--m-row3); max-width: 60vw; padding: 6px 16px; }
+html.mobile .hud .attackbanner b { font-size: 15px; }
+html.mobile .hud .plbanner, html.mobile #ui > .netbanner { top: var(--m-row2) !important; }
+html.mobile #ui .netbanner-x { width: 44px; height: 44px; }
+
+html.mobile .hud .chatdock {
+  top: var(--m-row3); left: 64px; right: auto; bottom: auto; width: min(300px, 40vw); height: auto; max-height: calc(100vh - var(--m-row3) - 100px); min-height: 0; z-index: 5;
+}
+html.mobile .hud .chatdock:not(.open) { pointer-events: none; }
+html.mobile .hud .chatdock:not(.open) .chathead { display: none; }
+html.mobile .hud .chatdock:not(.open) .cl.live { display: block; }
+html.mobile .hud .chatdock:not(.open) .cl:nth-last-child(n+4) { display: none; }
+html.mobile .hud .chatdock .cl { font-size: 13px; }
+.chatdock .m-chatnote { display: none; }
+html.mobile .hud .chatdock.open .m-chatnote { display: block; padding: 4px 10px 2px; font: 600 11.5px var(--sans); color: var(--dim); opacity: .6; }
+html.mobile .hud .chatdock.open {
+  top: var(--m-st); right: 8px; bottom: var(--m-sb); left: auto; width: min(380px, 50vw); height: auto !important; max-height: none; z-index: 20;
+  background: #1d1e20; border-radius: 16px; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html.mobile .hud .chatdock.open .chattoggle { width: 40px; height: 40px; }
+html.mobile .hud .hud-gchat { top: var(--m-st); right: 8px; bottom: var(--m-sb); width: min(380px, 50vw); }
+html.mobile #ui .hud .hud-gchat-x { top: 6px; right: 6px; width: 36px; height: 36px; }
+html.mobile .hud .scoreboard { top: var(--m-row3) !important; left: 64px; font-size: 12px; max-width: 220px; min-width: 0; padding: 6px 10px; }
+
+html.mobile .hud .tut-story {
+  left: 50%; right: auto; bottom: auto; top: var(--m-row2); transform: translateX(-50%); width: min(380px, 44vw); font-size: 13px; padding: 9px 12px 4px; z-index: 7;
+}
+html.mobile .hud .tut-story .mbtn { min-height: 40px; }
+html.mobile .hud .tut-hl { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* spectators: no own HUD */
+html.mobile .hud.spectator-hud .m-rail, html.mobile .hud.spectator-hud .m-ctx { display: none; }
+
+/* ================================================================ windows over the game: full-screen matte sheets */
+html.mobile #ui .overlay > .modal {
+  zoom: 1; --zv: 1; width: calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)) !important; max-width: none !important;
+  max-height: calc(100vh - 12px) !important; overflow: auto; box-sizing: border-box; border-radius: 16px; padding: 14px 16px;
+  background: #1d1e20; border: 1px solid var(--m-line); border-image: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html.mobile #ui .overlay > .modal.askbox, html.mobile .overlay.askov > .modal.askbox { width: min(440px, 92vw) !important; }
+html.mobile .overlay .mbtn { min-height: 46px; }
+html.mobile .overlay .mbtn.small { min-height: 40px; }
+html.mobile .overlay .seg button, html.mobile .overlay .su-seg button { min-height: 40px; }
+html.mobile .overlay .frow { min-height: 44px; }
+html.mobile .overlay input[type=range] { height: 28px; }
+html.mobile .overlay input[type=range]::-webkit-slider-thumb { width: 26px; height: 26px; }
+html.mobile .m-deskonly { display: none !important; }
+/* a pinned ✕ on every window that can be closed (mobile-hud.js adds it; the Kapat at the end can be screens away) */
+html.mobile #ui .overlay > .m-modal-x {
+  position: fixed; top: 14px; right: calc(16px + env(safe-area-inset-right)); z-index: 3; width: 44px; height: 44px; padding: 0; margin: 0;
+  border: 0; border-radius: 50%; background: var(--m-tile); display: flex; align-items: center; justify-content: center; box-shadow: none;
+}
+html.mobile #ui .overlay > .m-modal-x:active { background: var(--m-press); transform: scale(.94); }
+html.mobile #ui .overlay > .m-modal-x .gi { width: 20px; height: 20px; fill: var(--ink); }
+/* (the window's own heading stays clear of the ✕) */
+html.mobile #ui .overlay:has(> .m-modal-x) > .modal > h2:first-child { padding-left: 48px; padding-right: 48px; }
+html.mobile #ui .overlay .frow .vol-mute { flex: 0 0 40px; width: 40px; height: 40px; }
+html.mobile #ui .overlay .hg-chip { min-height: 36px; }
+/* pause: actions on the left, the settings scroll on the right */
+html.mobile #ui .overlay > .modal.t3-pause.pz-wide {
+  grid-template-columns: 230px minmax(0, 1fr); gap: 16px; height: calc(100vh - 12px); overflow: hidden; padding: 14px 16px;
+}
+html.mobile .modal.t3-pause .pz-side { overflow-y: auto; min-height: 0; scrollbar-width: none; }
+html.mobile .modal.t3-pause .pz-side::-webkit-scrollbar { display: none; }
+html.mobile .modal.t3-pause .pz-side .mbtn { min-height: 44px; padding-top: 6px; padding-bottom: 6px; }
+html.mobile .modal.t3-pause .pz-side > h2 { margin: 0 0 6px; font-size: 22px; }
+html.mobile .modal.t3-pause .pz-acts, html.mobile .modal.t3-pause .pz-foot { gap: 7px; }
+html.mobile .modal.t3-pause .pz-foot { padding-top: 10px; }
+html.mobile .modal.t3-pause .pz-main { min-height: 0; }
+html.mobile .modal.t3-pause .pz-title { margin: 2px 0 8px 2px; }
+html.mobile .modal.t3-pause .t3-set.pz-set { grid-template-columns: minmax(0, 1fr); overflow-x: hidden; overflow-y: auto; min-height: 0; padding: 4px 14px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+html.mobile .modal.t3-pause .pz-col .frow { min-height: 46px; }
+html.mobile .modal.t3-pause .pz-gm .frow { grid-template-columns: minmax(0, 1fr) 150px 48px; }
+html.mobile .modal.t3-pause .pz-gm .frow > .seg { width: auto; }
+html.mobile .modal.t3-pause .pz-gm .frow > .seg > button { min-width: 64px; }
+html.mobile .modal.t3-pause .pz-snd .frow { grid-template-columns: minmax(0, 1fr) 40px 150px 38px; }
+/* short phones: the left column fits without scrolling (Teslim Ol and Ana Menü side by side) */
+@media (max-height: 420px) {
+  html.mobile .modal.t3-pause .pz-side > h2 { font-size: 18px; margin-bottom: 4px; }
+  html.mobile .modal.t3-pause .pz-side .pause-info { font-size: 12px; margin-bottom: 6px; }
+  html.mobile .modal.t3-pause .pz-acts { gap: 5px; }
+  html.mobile .modal.t3-pause .pz-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding-top: 8px; }
+  html.mobile .modal.t3-pause .pz-foot .mbtn { padding-left: 4px; padding-right: 4px; white-space: nowrap; }
+}
+/* tech tree: a full-screen sheet, one age at a time (age tabs from mobile-hud.js), tiles wrap under their category */
+html.mobile #ui .overlay > .modal.techmodal {
+  width: calc(100vw - 12px - env(safe-area-inset-left) - env(safe-area-inset-right)) !important; max-width: none !important; height: calc(100vh - 12px); max-height: none;
+  position: relative; display: flex; flex-direction: column; overflow: hidden; padding: 8px 12px 8px; box-sizing: border-box; zoom: 1;
+}
+html.mobile #ui .overlay > .modal.techmodal > h2 { flex: none; display: flex; align-items: center; gap: 8px; font-size: 19px; margin: 0; padding: 2px 48px 0 2px; text-align: left; }
+html.mobile #ui .overlay > .modal.techmodal > h2::after { display: none; }
+html.mobile #ui .overlay > .modal.techmodal > h2 .gi { width: 20px; height: 20px; }
+html.mobile #ui .overlay > .modal.techmodal .techhead { position: absolute; top: 12px; right: 60px; margin: 0; font-size: 12px; }
+html.mobile .techmodal .m-agetabs { flex: none; display: flex; gap: 4px; margin: 6px 0 6px; padding: 3px; border-radius: 10px; background: rgba(0, 0, 0, .3); overflow-x: auto; scrollbar-width: none; }
+html.mobile .techmodal .m-agetabs::-webkit-scrollbar { display: none; }
+html.mobile #ui .techmodal .m-agetabs button { flex: 1 0 auto; min-height: 34px; padding: 0 10px; border: 0; border-radius: 7px; background: none; color: var(--dim, #a9a293); font: 800 12.5px Nunito, sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 5px; box-shadow: none; }
+html.mobile #ui .techmodal .m-agetabs button.on { background: linear-gradient(180deg, #ffe39a 0%, #f4c95f 18%, #e0a63b 70%, #c48a28 100%); color: #2a1c05; }
+html.mobile #ui .techmodal .m-agetabs button:disabled { opacity: .45; }
+html.mobile #ui .techmodal .m-agetabs button .gi { width: 13px; height: 13px; }
+html.mobile .techmodal.mm-tech .techgrid {
+  flex: 1; min-height: 0; min-width: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  grid-template-columns: 92px minmax(0, 1fr) !important; grid-auto-rows: max-content; gap: 6px 10px; align-content: start;
+}
+html.mobile .techmodal.mm-tech .techgrid > .tgc, html.mobile .techmodal.mm-tech .techgrid > .tga, html.mobile .techmodal.mm-tech .techgrid > .m-off { display: none !important; }
+html.mobile .techmodal.mm-tech .techgrid > .tgl { align-self: start; padding-top: 10px; font-size: 12px; }
+html.mobile .techmodal.mm-tech .techgrid > .tgcell { display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px; align-content: start; min-height: 0; }
+html.mobile .techmodal.mm-tech .techgrid > .tgcell:empty::before { content: "—"; color: var(--dim, #a9a293); padding: 10px 4px; }
+html.mobile .techmodal.mm-tech button.tech { flex: 0 1 calc(33.33% - 6px); width: auto; min-width: 170px; min-height: 52px; margin: 0; }
+html.mobile .techmodal .m-techfoot { flex: none; display: flex; align-items: center; gap: 8px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, .08); }
+html.mobile .techmodal .m-techfoot .techlegend { flex: 1; min-width: 0; margin: 0; display: flex; gap: 8px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; font-size: 11px; }
+html.mobile .techmodal .m-techfoot .techlegend::-webkit-scrollbar { display: none; }
+html.mobile .techmodal .m-techfoot .techlegend .lg:last-child { display: none; }
+html.mobile #ui .techmodal .m-techfoot .mbtn { flex: none; width: auto; min-height: 40px; margin: 0; padding: 0 14px; }
+html.mobile .tribute .tchip { min-height: 44px; min-width: 44px; }
+
+/* ================================================================ portrait phones: please turn the phone */
+html.mobile .m-rotate { display: none; }
+@media (orientation: portrait) and (max-width: 599px) {
+  html.mobile .m-rotate {
+    display: flex; position: fixed; inset: 0; z-index: 5000; background: #17181a; color: var(--ink, #f4eedf);
+    flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center;
+    font-family: "Nunito", "Segoe UI", system-ui, sans-serif;
+  }
+  html.mobile .m-rotate b { font: 800 18px/1.3 "Nunito", "Segoe UI", system-ui, sans-serif; max-width: 280px; }
+  html.mobile .m-rotate span { font: 700 14px "Nunito", "Segoe UI", system-ui, sans-serif; color: var(--dim, #b9b2a2); }
+  html.mobile .m-rot-ph {
+    position: relative; width: 56px; height: 96px; margin-bottom: 18px; border: 2.5px solid var(--gold, #f2c552); border-radius: 12px; box-sizing: border-box;
+    animation: mRot 2.6s ease-in-out infinite;
+  }
+  html.mobile .m-rot-ph i { position: absolute; left: 50%; bottom: 6px; width: 14px; height: 3px; margin-left: -7px; border-radius: 2px; background: var(--gold, #f2c552); }
+  @keyframes mRot { 0%, 25% { transform: rotate(0); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+  @media (prefers-reduced-motion: reduce) { html.mobile .m-rot-ph { animation: none; transform: rotate(-90deg); } }
+}
+
+/* ================================================================ tablets (600 px tall and more): bigger targets, more shown */
+@media (min-height: 600px) {
+  html.mobile { --m-tap: calc(56px * var(--ui-k, 1)); --m-mm: 200px; }
+  html.mobile #ui .hud .selpanel { height: 120px; width: min(460px, calc(100% - var(--m-card-w) - 24px - var(--m-left-w))) !important; padding: 9px 12px 9px 9px; }
+  html.mobile #ui .hud .selpanel .portrait { flex-basis: 72px; width: 72px; height: 72px; }
+  html.mobile .hud .selpanel .selinfo { align-content: start; }
+  html.mobile .hud .selpanel .seldesc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; grid-column: 1 / 3; font-size: 12px; }
+  html.mobile .hud .selpanel .selinfo.msel { flex-direction: column; align-items: stretch; gap: 6px; }
+  html.mobile .hud .selpanel .selinfo.msel .mgrp { flex: none; }
+  html.mobile .hud .selpanel .multi { display: grid; grid-template-columns: repeat(auto-fill, 40px); grid-auto-rows: 40px; max-height: 44px; overflow: auto; gap: 4px; scrollbar-width: none; }
+  html.mobile .hud .selpanel .multi::-webkit-scrollbar { display: none; }
+  html.mobile #ui .hud .selpanel .mu { border: 0; background: var(--m-tile); border-radius: 9px; }
+  html.mobile #ui .hud .selpanel .mg { height: 46px; }
+  html.mobile .hud .selpanel .mg .gi { width: 32px; height: 32px; }
+  html.mobile .hud .m-ctx { bottom: calc(var(--m-sb) + 128px); }
+  html.mobile .hud .respanel .res .rate { display: inline; font: 800 11px var(--sans); color: var(--green); }
+  html.mobile #ui .hud .respanel .res { padding: 0 9px; }
+  html.mobile .hud .hudtop .tbsteps:not(.hidden) { display: flex; margin-top: 6px; background: var(--m-surf); border: 1px solid var(--m-line); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html.mobile #ui .hud .grp { width: 54px; height: 46px; }
+  html.mobile #ui .hud .grp:not(.on) { width: 46px; }
+  html.mobile #ui > .tooltip.m-info { width: min(480px, calc(100vw - var(--m-card-w) - 96px)); font-size: 14px; }
+  html.mobile #ui .hud .respanel, html.mobile #ui .hud .hudtop .topbar, html.mobile .hud .respanel .res { height: 46px; }
+  html.mobile #ui .hud .hudtop .topbar .tbtn { width: 48px; height: 46px; }
+  html.mobile .hud .topbar .tbrow, html.mobile .hud .agebox, html.mobile .hud .clock { height: 46px; }
+  html.mobile { --m-row2: calc(var(--m-st) + 54px); --m-row3: calc(var(--m-st) + 108px); }
+  html.mobile .hud .m-placebar { width: max(var(--m-card-w), 340px); }
+}
+
+/* (the menu screens: src/ui/mobile-menus.css) */
+html.mobile .dm-modal { width: 96vw; height: 92vh; }
+
+/* the joystick (input.js, fixed on the body) steps aside while a window (tech tree, pause, results...) is open */
+html.mobile body:has(#ui .overlay:not(.hidden)) .touch-stick { display: none !important; }
+/* (short phones, src/input.js m-stick-side: the stick fills the left column from the group row down, so the control
+   groups, the FPS label and the chat lines sit to its right instead of under it) */
+html.mobile.m-stick-side { --m-stick-x: calc(var(--m-stick-w, 84px) + 16px + env(safe-area-inset-left)); }
+html.mobile.m-stick-side #ui .hud .groupbar { left: var(--m-stick-x); }
+/* the chat lines start right of the stick on every phone */
+html.mobile .hud .chatdock:not(.open) { left: calc(var(--m-stick-w, 84px) + 16px + env(safe-area-inset-left)); }
+/* (--m-stick-w is in screen px, the phone HUD is zoomed: back to the HUD's own px) */
+@media (max-height: 599px) { html.mobile .hud .chatdock:not(.open) { left: calc(var(--m-stick-w, 78px) / (.85 * min(var(--ui-k, 1), 1)) + 16px + env(safe-area-inset-left)); } }
+html.mobile .techmodal.mm-tech .techgrid { overflow-x: hidden; }
+html.mobile .techmodal.mm-tech button.tech[hidden] { display: none !important; }
+/* (320px-tall phones: the pause column's last row, Teslim Ol / Ana Menü, stays on screen) */
+@media (max-height: 340px) {
+  html.mobile .modal.t3-pause .pz-side .mbtn { min-height: 38px; padding-top: 4px; padding-bottom: 4px; }
+  html.mobile .modal.t3-pause .pz-side > h2 { font-size: 17px; margin-bottom: 2px; }
+  html.mobile .modal.t3-pause .pz-side .pause-info { margin-bottom: 4px; }
+  html.mobile .modal.t3-pause .pz-acts { gap: 4px; }
+  html.mobile .modal.t3-pause .pz-foot { padding-top: 6px; }
+}
+
+/* (owner 2026-12-19, bottom-left minimap) narrow phones: a smaller minimap and no portrait in the selection strip, so the
+   strip between the rail and the command card still holds the name, health and stats */
+/* (m-nar1 is set by ui.js from the HUD's own width: the viewport over the HUD zoom, so Arayüz Boyutu moves them) */
+html.mobile.m-nar1 { --m-mm: 96px; }
+html.mobile.m-nar1 #ui .hud .selpanel .portrait { display: none; }
+
+/* (owner 2026-12-19: "her şey çok büyük") phones draw the in-game HUD at 85 % (Northgard-like density); tablets stay at 100 % */
+@media (max-height: 599px) {
+  /* Settings > Arayüz Boyutu (--ui-k) scales the whole HUD on top of that; the buttons inside keep their own 48 px so the
+     setting is not applied twice */
+  html.mobile #ui .hud { zoom: calc(.85 * min(var(--ui-k, 1), 1)); --m-tap: 48px; --m-card-w: calc(5 * 48px + 4 * 5px + 12px); }
+}
+/* (2026-12-24) the new age screen on a short phone: the title and the last row were cut off, so smaller letters and one-line chips */
+@media (max-height: 520px) {
+  html.mobile .ageup.long::before, html.mobile .ageup.long::after { height: calc(6vh / var(--zv, 1)); }
+  html.mobile .ageup.long .lab { font-size: 11px; letter-spacing: .35em; }
+  html.mobile .ageup.long .big { font-size: 32px; line-height: 1.1; letter-spacing: .12em; }
+  html.mobile .ageup.long .aurows { margin-top: 8px; gap: 5px; }
+  html.mobile .ageup.long .aurow { gap: 3px; }
+  html.mobile .ageup.long .aul { font-size: 10px; letter-spacing: 3px; }
+  html.mobile .ageup.long .aui { gap: 4px; }
+  html.mobile .ageup.long .auit { flex-direction: row; width: auto; gap: 5px; padding: 2px 7px; border-radius: 7px; }
+  html.mobile .ageup.long .auit i { font-size: 15px; }
+  html.mobile .ageup.long .auit em { font-size: 11px; white-space: nowrap; }
+  html.mobile .ageup.long .auskip { bottom: calc(7vh / var(--zv, 1)); font-size: 10px; }
+}

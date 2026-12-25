@@ -442,8 +442,10 @@
         weeklyPlays: [420, 515, 478, 602, 688, 755, 812],
         gamePlays: {
           'project-abyss': 1840, 'saltwater': 1620, 'override-fps': 1490, 'primal-survival': 1210,
-          'island-royale': 980, 'donercim-3d': 860, 'formula-racer': 720, 'pc-tycoon-3d': 740,
-          'voxel-haven': 610, 'blacktide': 480, 'celik-ufuk': 430, 'whitepass-4x4': 390, 'black-rain': 350
+          'island-royale': 980, 'donercim-3d': 860, 'pc-tycoon-3d': 740, 'formula-racer': 720,
+          'voxel-haven': 610, 'grand-drive': 560, 'blacktide': 480, 'snow-racers-extreme': 450,
+          'celik-ufuk': 430, 'playground': 410, 'whitepass-4x4': 390, 'aevum': 370, 'tra': 620,
+          'black-rain': 350, 'project-extreme-terrain': 330
         }
       },
       meta: { invoiceSeq: 1043 }

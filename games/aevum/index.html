@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Aevum</title>
+<!-- the deployed commit: server.js fills it in on the live site (RENDER_GIT_COMMIT), then style.css and src/** come
+     from jsDelivr at that commit instead of this host; empty = everything from this host (README: How the live site is served) -->
+<meta name="aevum-cdn" content="393bc159ea68fd57301fe79436bdeec26fc28130">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="icon" href="./favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1220">
+<!-- the loading sign (#boot-splash, below): the page showed nothing at all until every module had arrived and the menu
+     was built. In the page's own dark background and the logo's gold; src/main.js removes it when the first menu is up -->
+<style>
+#boot-splash { position: fixed; inset: 0; z-index: 99998; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; background: #0a0d13; pointer-events: none; user-select: none; transition: opacity .22s ease; }
+html.theme3 #boot-splash { background: #0b0c0a; }
+#boot-splash.out { opacity: 0; }
+#boot-splash b { font: 400 42px/1 Georgia, 'Times New Roman', serif; letter-spacing: 12px; margin-right: -12px; background: linear-gradient(180deg, #fff0bf 0%, #f0c765 48%, #b98836 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#boot-splash i { width: 28px; height: 28px; box-sizing: border-box; border-radius: 50%; border: 2px solid rgba(240, 199, 101, .2); border-top-color: #f0c765; animation: boot-spin .9s linear infinite; }
+@keyframes boot-spin { to { transform: rotate(360deg); } }
+</style>
+<!-- (the import map comes before anything that loads a module: a later one would be ignored) -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<!-- three.js (the biggest download; the minified build of the same version) and the add-ons the game imports: asked for
+     now, with the page, not when the modules that import them have arrived (test/boot-preload-test.mjs keeps them in step) -->
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js">
+<script>
+/* where the code comes from: the Cloudflare Pages deploy of the deployed commit (c<sha12>.aevum-cdn.pages.dev), or this host (no commit, a local server, ?cdn=0);
+   ?cdn=1 tries the CDN on a local server. Only the inline splash needs to be styled at first paint. */
+(function () {
+  var m = document.querySelector('meta[name="aevum-cdn"]'), c = m ? m.content : '', q = location.search, h = location.hostname;
+  var local = h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || /\.localhost$/.test(h);
+  var on = /^[0-9a-f]{40}$/.test(c) && !/[?&]cdn=0/.test(q) && (!local || /[?&]cdn=1/.test(q));
+  window.AEVUM_CODE = on ? 'https://c' + c.slice(0, 12) + '.aevum-cdn.pages.dev/' : './';
+  var base = window.AEVUM_CODE;
+  function css(id, href) {
+    document.write('<link rel="stylesheet" media="print" fetchpriority="high" id="' + id + '" href="' + href + '">');
+    var l = document.getElementById(id);
+    if (!l) return;
+    return new Promise(function (done) {
+      l.onload = function () { l.media = 'all'; done(); };
+      l.onerror = function () {
+        if (!on || href.indexOf(base) !== 0) return done();
+        l.onerror = done;
+        if (id === 'aevum-css') l.href = './style.css';
+        else l.href = './' + href.slice(base.length);
+      };
+    });
+  }
+  var styles = [css('aevum-css', window.AEVUM_CODE + 'style.css')];
+  /* the icon sprite (284 KB) starts to download now, next to the modules, not after all of them (src/icons.js takes this
+     promise of its text). src/cdn.js knows where assets come from: the asset pin on jsDelivr, or this host */
+  if (typeof fetch === 'function') window.AEVUM_SPRITE = import(window.AEVUM_CODE + 'src/cdn.js').then(function (m) { return m.fetchAsset('icons/icons.svg', undefined, { cache: 'no-cache' }); }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; });
+  /* drafts, off unless the URL asks: ?menu2 / ?menu3 pick a main menu draft (its module is imported only then), and
+     ?menu3 also turns on the new look for every screen (html.theme3): its fonts and stylesheets are written here, by
+     the parser, so the first paint already has them. Without the flag none of this is requested. */
+  var flag = function (n) { var m = new RegExp('[?&]' + n + '(?:=([^&]*))?(?:&|$)').exec(q); return !!m && m[1] !== '0'; };
+  var d = window.AEVUM_MENU = flag('menu2') ? 'menu2' : flag('eskimenu') ? '' : 'menu3';   /* (owner 2026-11-27: the new look for everyone; ?eskimenu shows the old one) */
+  if (d === 'menu3') {
+    if (document.documentElement) document.documentElement.classList.add('theme3');
+    var t = window.AEVUM_CODE + 'src/ui/';
+    window.AEVUM_FONT_CSS = css('aevum-menu3-font', 'https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Alegreya:wght@500;600;700;800&family=Nunito:wght@500;600;700;800&display=swap');
+    styles.push(css('aevum-t3', t + 'theme3.css'), css('aevum-menu3-css', t + 'menu3.css'));
+  }
+  /* phones and tablets (no hover, a coarse pointer; ?mobile=1 to test, ?mobile=0 to turn it off): html.touch + html.mobile
+     and the thumb-zone HUD's stylesheet (src/ui/mobile.css; src/ui/ui.js imports src/ui/mobile-hud.js). A desktop or a
+     touchscreen laptop never gets either, and never downloads them. */
+  var mob = false;
+  try { mob = /[?&]mobile=1/.test(q) || (!/[?&]mobile=0/.test(q) && !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches)); } catch (e) { mob = false; }
+  if (mob) {
+    if (document.documentElement) document.documentElement.classList.add('touch', 'mobile');
+    styles.push(css('aevum-mobile-css', window.AEVUM_CODE + 'src/ui/mobile.css'));
+  }
+  window.AEVUM_STYLES = Promise.all(styles);
+  css('aevum-emoji', 'https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap');
+  // Generate the first village while the browser is still downloading the application.
+  function startWorker(url, input, ms) {
+    return new Promise(function (done) {
+      var worker, timer;
+      function finish(data) { clearTimeout(timer); if (worker) worker.terminate(); done(data); }
+      try {
+        worker = new Worker(url, { type: 'module' });
+        worker.onmessage = function (e) {
+          if (e.data && input && input.cache) {
+            clearTimeout(timer);
+            window.AEVUM_NEXT_VILLAGE = worker;
+            done(e.data);
+          } else {
+            var w = worker;
+            if (e.data && e.data.own) worker = null;   /* (own: it ends itself, once it has stored a copy) */
+            if (e.data && e.data.more) e.data.full = new Promise(function (r) { w.onmessage = function (m) { r(m.data); }; w.onerror = function (x) { x.preventDefault(); r(null); }; });   /* (a better one follows) */
+            finish(e.data);
+          }
+        };
+        worker.onerror = function (e) { e.preventDefault(); finish(null); };
+        worker.onmessageerror = function () { finish(null); };
+        timer = setTimeout(function () { finish(null); }, ms);   /* (a slow computer: the worker is still quicker than starting over on the page) */
+        if (input) worker.postMessage(input);
+      } catch (e) { finish(null); }
+    });
+  }
+  if (typeof Worker === 'function') {
+    window.AEVUM_VILLAGE = startWorker('./src/demo-worker.js', { draft: !!d, cache: true, commit: on ? c : '' }, 8000);
+    if (typeof OffscreenCanvas === 'function') window.AEVUM_SOIL = startWorker('./src/render/soil-worker.js', null, 8000);   /* (then the page paints a small one itself) */
+  }
+  /* every module of the game is asked for now, in parallel with the stylesheets. (Found level by level - main.js,
+     what it imports, what those import, then the menu's own modules - they took 7 request waves one after the other.)
+     PRE: the static imports of src/main.js; PRE_MENU3: the main menu's modules; PRE_EN: the English texts. */
+  /* PRELOAD-BEGIN the three lists are written by: node tools/build-preload.mjs */
+  var PRE = 'main.js testmode.js sim/game.js render/local-orders.js demo.js render/renderer.js render/water-look.js render/world-ahead.js ui/ui.js input.js audio.js storage.js profile.js cloud/sync.js chatlog.js net/hashparts.js changelog.js perfwatch.js crashwatch.js render/gl-guard.js kabuswatch.js cloud/config.js cloud/auth.js cloud/google.js net/notice.js ui/notice-ui.js i18n.js icons.js render/glb-models.js data.js sim/dmath.js sim/astra-model.js sim/astra-v3-model.js sim/astra.js sim/mapscript.js sim/landscape.js sim/ai.js sim/aegis.js sim/quests.js sim/tutorial.js sim/history.js sim/waves.js sim/dragon.js sim/boons.js render/cpu2d.js render/coast.js render/ground-map.js render/terrain-data.js render/ground-material.js render/sun-shadow.js render/fow-soft.js render/fx.js render/entities.js render/construction.js render/suru/suru-view.js render/isci/dosya.js render/king-position.js render/world-batches.js render/floaters.js render/orderlines.js render/interior.js render/warm.js render/landmarks.js render/living.js render/embers.js render/flora.js render/sharpness.js render/outer-land.js render/mood.js render/water.js render/water-waves.js render/hours.js render/ground-layers.js render/water-field.js ui/waves-ui.js ui/aegis-ui.js ui/profile-ui.js rank.js ui/cloud-ui.js ui/mention.js ui/updates-ui.js ui/news-ui.js ui/gchat-ui.js ui/map-preview.js ui/tutorial-ui.js ui/ask.js ui/graphs-ui.js ui/busy.js sim/kabus-brain.js ui/nemesis-limits.js ui/skeleton.js cursor.js cdn.js voice-lines.js cloud/rest.js cloud/codec.js avatars.js sim/nemesis-policy.js sim/wave-data.js render/ground-palette.js render/ground-tex.js render/models-sea.js render/tower-cannon.js render/static-batch.js render/asker/asker-view.js render/asker/asker.js render/isci/isci-view.js render/suru/gidis.js render/suru/suru.js render/landmark-kit.js render/landmark-shapes.js render/landmark-life.js render/water-falls.js render/water-ripples.js ui/banner.js achievements.js news.js ui/invite-guard.js ui/map-preview-data.js render/isci/donus.js render/isci/durus.js render/isci/isci.js render/asker/donanim.js render/suru/dort.js render/suru/makine.js render/landmark-statue.js render/landmark-stone.js render/landmark-nature.js render/landmark-bones.js render/landmark-danger.js render/isci/kosu.js';
+  var PRE_MENU3 = 'ui/theme3.js ui/menu3.js ui/menu-shared.js ui/privacy-ui.js ui/menu3-art.js ui/nemesis-veins.js';
+  var PRE_EN = 'i18n/en-ui.js i18n/en-data.js i18n/en-sim.js i18n/en-misc.js';
+  /* PRELOAD-END */
+  if (on) {
+    var en = false;   /* (the language, as src/i18n.js picks it) */
+    try {
+      var s = null;
+      try { s = localStorage.getItem('aevum.lang'); } catch (e) { /* no storage */ }
+      if (s === 'tr' || s === 'en') en = s === 'en';
+      else { var ls = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]; en = !ls.some(function (x) { return /^tr\b/i.test(String(x || '')); }); }
+    } catch (e) { en = false; }
+    (PRE + (d === 'menu3' ? ' ' + PRE_MENU3 : '') + (en ? ' ' + PRE_EN : '')).split(' ').forEach(function (p) { if (p) document.write('<link rel="modulepreload" href="' + window.AEVUM_CODE + 'src/' + p + '">'); });
+  }
+})();
+</script>
+<!-- emoji fallback: Windows 10's emoji font lacks the newer icons (🪵 🪨 🪙 🫐); only the glyphs a page uses are downloaded -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="ui"></div>
+<div id="boot-splash" aria-hidden="true"><b>AEVUM</b><i></i></div>
+<script>
+/* the game's entry module (its imports load from the same place); if it or any module it imports cannot be fetched
+   from the CDN, nothing of it has run yet and the same files are loaded from this host */
+(function () {
+  var base = window.AEVUM_CODE || './';
+  function dropSplash() { var el = document.getElementById('boot-splash'); if (el && el.remove) el.remove(); }
+  function onBootFail() { if (!window.__aevumBooted) dropSplash(); }
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('error', onBootFail);
+    window.addEventListener('unhandledrejection', onBootFail);
+  }
+  function load(src, fallback) {
+    var s = document.createElement('script');
+    s.type = 'module'; s.src = src;
+    s.onerror = fallback
+      ? function () { console.warn('[cdn] code from this host'); window.AEVUM_CODE = './'; load(fallback, null); }
+      : dropSplash;
+    document.body.appendChild(s);
+  }
+  load(base + 'src/main.js', base === './' ? null : './src/main.js');
+})();
+</script>
+</body>
+</html>

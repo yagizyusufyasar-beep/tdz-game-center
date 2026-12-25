@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Project Extreme Terrain — an open-world 4x4 off-road simulation. Conquer mud, snow, rock and rivers in a massive handcrafted wilderness." />
+  <title>Project Extreme Terrain — Open World 4x4 Simulation</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2310191d'/%3E%3Cpath d='M8 48 25 16l9 16 5-8 17 24z' fill='%23f2ab3c'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js" } }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas"></canvas>
+    <div id="vignette" aria-hidden="true"></div>
+    <div id="damage-vignette" aria-hidden="true"></div>
+
+    <!-- ================= LOADING ================= -->
+    <div id="loading-screen" class="screen">
+      <div class="loading-box">
+        <div class="logo-mark"><span class="logo-bar"></span><span class="logo-icon">▲</span><span class="logo-bar"></span></div>
+        <div class="loading-kicker">EXPEDITION SYSTEMS ONLINE</div>
+        <h1 class="loading-title">PROJECT <b>EXTREME TERRAIN</b></h1>
+        <div class="loading-bar"><div id="loading-fill"></div></div>
+        <div id="loading-status">Initialising terrain engine…</div>
+        <div class="loading-tip">TIP — Shift engages low range, locks the diffs and lets you crawl out of almost anything.</div>
+      </div>
+    </div>
+
+    <!-- ================= START SCREEN ================= -->
+    <div id="start-screen" class="screen hidden">
+      <div class="start-gradient"></div>
+      <div class="start-content">
+        <div class="start-left">
+          <div class="title-kicker">OPEN WORLD 4x4 OFF-ROAD SIMULATION</div>
+          <h1 class="game-title">PROJECT<br><span>EXTREME</span><br>TERRAIN</h1>
+          <p class="game-tagline">Ten biomes. One endless wilderness. Real mud, real rocks, real recovery. Build your rig, take the contract and push past the last trail marker.</p>
+          <div class="title-actions">
+            <button id="btn-continue" class="btn btn-primary hidden"><span>CONTINUE EXPEDITION</span><small id="continue-info">Saved game</small></button>
+            <button id="btn-new" class="btn btn-primary"><span>START EXPEDITION</span><small>New career · $14,000 · Kestrel 4x4</small></button>
+            <button id="btn-new-reset" class="btn btn-ghost hidden"><span>NEW EXPEDITION</span><small>Overwrite saved career</small></button>
+          </div>
+          <div class="title-features">
+            <div><b>7</b><span>Vehicle classes</span></div>
+            <div><b>10</b><span>Biomes to master</span></div>
+            <div><b>10</b><span>Contracts</span></div>
+            <div><b>13</b><span>Discoveries</span></div>
+          </div>
+        </div>
+        <div class="start-right">
+          <div class="brief-card">
+            <div class="brief-kicker">EXPEDITION BRIEF</div>
+            <h3>THE PINE WOOD VALLEY</h3>
+            <p>Pinewood Valley sits between snowbound peaks and the Red Mesa desert. Whisperwood Forest hides a mirror lake, Muddy Hollow swallows tyres, and the old Rustworks foundry waits to the north.</p>
+            <div class="brief-controls">
+              <div><span class="keycap">W A S D</span><span>Drive</span></div>
+              <div><span class="keycap">SHIFT</span><span>Low range / diff locks</span></div>
+              <div><span class="keycap">SPACE</span><span>Handbrake</span></div>
+              <div><span class="keycap">C</span><span>Camera mode</span></div>
+              <div><span class="keycap">F</span><span>Winch attach / detach</span></div>
+              <div><span class="keycap">T</span><span>Select winch anchor</span></div>
+              <div><span class="keycap">Q / Z</span><span>Retract / extend cable</span></div>
+              <div><span class="keycap">E</span><span>Enter / exit / interact</span></div>
+              <div><span class="keycap">R</span><span>Engine start / stop</span></div>
+              <div><span class="keycap">M · J</span><span>Map · Contracts</span></div>
+              <div><span class="keycap">ESC</span><span>Pause menu</span></div>
+            </div>
+            <div class="brief-warning">Mouse click captures the camera · Wheel zooms · All progress saves locally.</div>
+          </div>
+        </div>
+      </div>
+      <div class="start-footer"><span>PROJECT EXTREME TERRAIN</span><span>BUILD 1.0 · SINGLE PLAYER · MULTIPLAYER-READY ARCHITECTURE</span></div>
+    </div>
+
+    <!-- ================= HUD ================= -->
+    <div id="hud" class="hidden">
+      <div class="hud-top-left">
+        <div class="panel objective-panel">
+          <div class="obj-head"><span id="obj-kicker">CURRENT CONTRACT</span><span id="obj-category" class="obj-cat hidden">—</span></div>
+          <div id="obj-title">No active contract</div>
+          <div id="obj-desc">Open the contract board with <b>J</b> to pick a job.</div>
+          <div class="obj-progress"><div id="obj-dots"></div><div id="obj-timer" class="hidden">00:00</div></div>
+          <div class="obj-foot"><span id="obj-next">Explore freely — 13 discoveries await.</span><span id="obj-distance"></span></div>
+        </div>
+        <div id="hud-warning" class="hud-warning hidden"></div>
+      </div>
+
+      <div class="hud-top-center">
+        <div class="compass-wrap"><canvas id="compass-canvas" width="660" height="60"></canvas><div class="compass-needle"></div></div>
+        <div class="region-line"><span id="hud-region-name">Pinewood Valley</span><span class="dot">•</span><span id="hud-time">08:30</span><span class="dot">•</span><span id="hud-weather">Clear</span></div>
+      </div>
+
+      <div class="hud-top-right">
+        <div class="wallet-block panel">
+          <div class="wallet-top"><span class="wallet-label">CREDITS</span><span id="hud-session">SOLO SESSION</span></div>
+          <div id="hud-credits">$14,000</div>
+          <div class="level-line"><span id="hud-level">LV 1</span><div class="xp-track"><div id="hud-xp-fill"></div></div><span id="hud-xp">0 / 260 XP</span></div>
+        </div>
+        <div class="hud-quick-hints"><span><b>M</b> Map</span><span><b>J</b> Contracts</span><span><b>ESC</b> Pause</span></div>
+      </div>
+
+      <div class="hud-bottom-left">
+        <div class="minimap-shell">
+          <canvas id="minimap-canvas" width="440" height="440"></canvas>
+          <div class="minimap-ring"></div>
+          <div class="minimap-north">N</div>
+          <div class="minimap-label">GPS LIVE</div>
+        </div>
+        <div class="loc-block">
+          <div id="hud-location">Pinewood Valley</div>
+          <div id="hud-coords">X -820 · Z 500 · EL +07 M</div>
+          <div id="hud-discovery">EXPLORATION 0 / 13</div>
+        </div>
+      </div>
+
+      <div class="hud-bottom-right">
+        <div class="terrain-chip panel" id="terrain-chip">
+          <span class="t-dot" id="terrain-dot"></span>
+          <div><div id="hud-terrain">Asphalt</div><div id="hud-terrain-sub">GRIP 94% · DRY · SINK 0 CM</div></div>
+        </div>
+        <div class="drive-cluster panel" id="drive-cluster">
+          <div class="indicator-row" id="indicator-row">
+            <span class="chip" id="ind-awd">AWD</span>
+            <span class="chip" id="ind-diff">DIFF OPEN</span>
+            <span class="chip" id="ind-low">LOW RANGE</span>
+            <span class="chip" id="ind-engine">ENGINE</span>
+            <span class="chip" id="ind-brake">BRAKE</span>
+            <span class="chip" id="ind-winch">WINCH</span>
+          </div>
+          <div class="cluster-main">
+            <div class="tach-wrap">
+              <svg viewBox="0 0 220 150" class="tach-svg" aria-hidden="true">
+                <path d="M 56.4 137 A 70 70 0 1 1 164 137" class="tach-bg" />
+                <path d="M 143.7 30.6 A 70 70 0 0 1 164 137" class="tach-red" />
+                <path d="M 56.4 137 A 70 70 0 1 1 164 137" class="tach-progress" id="tach-progress" pathLength="100" />
+                <g id="tach-ticks"></g>
+                <line id="tach-needle" x1="110" y1="92" x2="110" y2="30" />
+                <circle cx="110" cy="92" r="7" class="tach-hub" />
+              </svg>
+              <div class="speed-center"><div id="hud-speed">0</div><div class="speed-unit">KM/H</div></div>
+            </div>
+            <div class="gear-box">
+              <div class="gear-label">GEAR</div>
+              <div id="hud-gear">N</div>
+              <div id="hud-mode">AUTO · 2H</div>
+            </div>
+          </div>
+          <div class="cluster-bars">
+            <div class="bar-row"><span class="bar-name">FUEL</span><div class="bar"><div id="bar-fuel" class="bar-fill fuel"></div></div><span id="val-fuel" class="bar-val">80 L</span></div>
+            <div class="bar-row"><span class="bar-name">TEMP</span><div class="bar"><div id="bar-temp" class="bar-fill temp"></div></div><span id="val-temp" class="bar-val">72°C</span></div>
+            <div class="bar-row"><span class="bar-name">BODY</span><div class="bar"><div id="bar-body" class="bar-fill body"></div></div><span id="val-body" class="bar-val">100%</span></div>
+          </div>
+          <div class="damage-mini"><span id="val-engine">ENG 100%</span><span id="val-tires">TYRES 100%</span><span id="val-susp">SUSP 100%</span><span id="val-tank">TANK 100%</span></div>
+        </div>
+      </div>
+
+      <div id="foot-hud" class="panel hidden">
+        <div class="foot-title">ON FOOT</div>
+        <div class="foot-row"><span><b>W / S</b> Walk</span><span><b>A / D</b> Turn</span><span><b>SHIFT</b> Sprint</span><span><b>E</b> Enter vehicle / Interact</span></div>
+      </div>
+
+      <div id="winch-panel" class="panel winch-panel hidden">
+        <div class="winch-head"><span class="winch-title">WINCH CONTROL</span><span id="winch-state" class="winch-state">SELECTING</span></div>
+        <div class="winch-target"><span id="winch-label">—</span><span id="winch-type">—</span></div>
+        <div class="winch-stats">
+          <div><span>DISTANCE</span><b id="winch-dist">0.0 m</b></div>
+          <div><span>CABLE</span><b id="winch-cable">0.0 m</b></div>
+          <div><span>TENSION</span><b id="winch-tension">0.0 kN</b></div>
+        </div>
+        <div class="tension-bar"><div id="winch-tension-fill"></div><div class="tension-marks"><i></i><i></i><i></i><i></i></div></div>
+        <div class="winch-keys"><span><b>F</b> <span id="winch-key-f">Attach</span></span><span><b>T</b> Next anchor</span><span><b>Q</b> Retract</span><span><b>Z</b> Extend</span></div>
+        <div id="winch-hint" class="winch-hint">Hold Q to reel in. Tension builds until the vehicle breaks free.</div>
+      </div>
+
+      <div id="winch-marker" class="winch-marker hidden"><span class="wm-ring"></span><span class="wm-label" id="winch-marker-label">ANCHOR</span></div>
+      <div id="interact-prompt" class="interact-prompt hidden"><span class="keycap" id="interact-key">E</span><span id="interact-text">Interact</span></div>
+      <div id="recover-hint" class="recover-hint hidden">VEHICLE FLIPPED — PRESS <b>X</b> TO RECOVER</div>
+      <div id="hud-hints" class="hud-hints">
+        <span><b>W/S/A/D</b> Drive</span><span><b>SHIFT</b> Low range</span><span><b>SPACE</b> Handbrake</span><span><b>C</b> Camera</span><span><b>L</b> Lights</span><span><b>F</b> Winch</span><span><b>T</b> Anchor</span><span><b>Q/Z</b> Reel</span><span><b>H</b> Spare tyre</span><span><b>R</b> Engine</span><span><b>E</b> Exit</span><span><b>X</b> Recover</span>
+      </div>
+      <div id="toasts"></div>
+    </div>
+
+    <!-- ================= MISSION POPUP ================= -->
+    <div id="mission-popup" class="mission-popup hidden">
+      <div class="mp-kicker">CONTRACT COMPLETE</div>
+      <div class="mp-title" id="mp-title">—</div>
+      <div class="mp-reward" id="mp-reward">+$0</div>
+      <div class="mp-details" id="mp-details">—</div>
+    </div>
+
+    <!-- ================= MAP ================= -->
+    <div id="map-screen" class="overlay hidden">
+      <div class="overlay-head">
+        <div><div class="oh-kicker">NAVIGATION</div><h2>EXPEDITION MAP</h2></div>
+        <div class="oh-meta"><span id="map-region">Pinewood Valley</span><span id="map-elev">Elevation —</span><button class="btn-close" id="map-close">CLOSE <b>ESC</b></button></div>
+      </div>
+      <div class="map-layout">
+        <div class="map-canvas-wrap">
+          <canvas id="map-canvas" width="1100" height="1100"></canvas>
+          <div class="map-zoom-controls"><button id="map-zoom-in">+</button><button id="map-zoom-out">−</button><button id="map-center">⌖</button></div>
+          <div class="map-scale">1 km</div>
+        </div>
+        <aside class="map-side">
+          <div class="side-section">
+            <h3>WAYPOINTS</h3>
+            <p class="side-copy">Click on the map to drop a custom GPS waypoint. Drag to pan, scroll to zoom.</p>
+            <div class="map-waypoint-row"><span id="map-waypoint-info">No custom waypoint</span><button id="map-clear-waypoint" class="btn-mini">CLEAR</button></div>
+          </div>
+          <div class="side-section">
+            <h3>ACTIVE CONTRACT</h3>
+            <div id="map-mission" class="map-mission">No active contract. Accept one from the contract log or a notice board.</div>
+            <button id="map-open-contracts" class="btn btn-secondary btn-sm">OPEN CONTRACT LOG</button>
+          </div>
+          <div class="side-section">
+            <h3>QUICK ACTIONS</h3>
+            <button id="map-recover" class="btn btn-secondary btn-sm"><span>RECOVER TO GARAGE</span><small>Roadside tow · $250</small></button>
+            <p class="side-copy tiny">Teleports your vehicle and driver to the nearest unlocked garage. Active timed contracts will be abandoned.</p>
+          </div>
+          <div class="side-section map-legend">
+            <h3>LEGEND</h3>
+            <div class="legend-grid">
+              <span><i class="lg garage"></i> Garage</span><span><i class="lg fuel"></i> Fuel</span><span><i class="lg camp"></i> Camp / workshop</span><span><i class="lg board"></i> Contract board</span><span><i class="lg discover"></i> Discovery</span><span><i class="lg undiscovered"></i> Undiscovered</span><span><i class="lg mission"></i> Active checkpoint</span><span><i class="lg waypoint"></i> Waypoint</span><span><i class="lg player"></i> You</span><span><i class="lg road"></i> Road / trail</span>
+            </div>
+          </div>
+          <div class="side-section map-coord-box"><span id="map-cursor">Cursor: —</span><span id="map-pos">Position: —</span></div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ================= CONTRACTS ================= -->
+    <div id="contracts-screen" class="overlay hidden">
+      <div class="overlay-head">
+        <div><div class="oh-kicker">CONTRACT LOG</div><h2>EXPEDITION CONTRACTS</h2></div>
+        <div class="oh-meta"><span id="contracts-summary">0 / 10 completed</span><button class="btn-close" id="contracts-close">CLOSE <b>ESC</b></button></div>
+      </div>
+      <div class="contracts-layout">
+        <div id="contracts-list" class="contracts-list"></div>
+        <div id="contracts-detail" class="contracts-detail panel">
+          <div class="cd-kicker" id="cd-category">—</div>
+          <h2 id="cd-title">Select a contract</h2>
+          <div class="cd-diff" id="cd-diff"></div>
+          <p id="cd-desc"></p>
+          <div class="cd-grid">
+            <div><span>REWARD</span><b id="cd-reward">—</b></div>
+            <div><span>XP</span><b id="cd-xp">—</b></div>
+            <div><span>TIME LIMIT</span><b id="cd-time">—</b></div>
+            <div><span>STATUS</span><b id="cd-status">—</b></div>
+          </div>
+          <div class="cd-block"><h4>CHECKPOINTS</h4><ol id="cd-checkpoints"></ol></div>
+          <div class="cd-block"><h4>ROUTE HINT</h4><p id="cd-hint">—</p></div>
+          <div class="cd-actions">
+            <button id="cd-accept" class="btn btn-primary btn-sm"><span>ACCEPT CONTRACT</span></button>
+            <button id="cd-abandon" class="btn btn-danger btn-sm hidden"><span>ABANDON CONTRACT</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= GARAGE ================= -->
+    <div id="garage-screen" class="overlay garage-overlay hidden">
+      <div class="garage-vignette"></div>
+      <div class="garage-panel">
+        <div class="garage-head">
+          <div>
+            <div class="oh-kicker">HOME BASE</div>
+            <h2 id="garage-title">GARAGE</h2>
+            <div class="garage-sub"><span id="garage-vehicle-name">Kestrel 4x4</span><span class="dot">•</span><span id="garage-vehicle-class">4x4 SUV</span><span class="dot">•</span><span id="garage-credits">$14,000</span></div>
+          </div>
+          <div class="garage-head-right">
+            <button id="garage-close" class="btn-close">CLOSE <b>ESC</b></button>
+          </div>
+        </div>
+        <div class="garage-tabs" id="garage-tabs">
+          <button data-tab="garage" class="active">MY GARAGE</button>
+          <button data-tab="customize">CUSTOMIZE</button>
+          <button data-tab="performance">PERFORMANCE</button>
+          <button data-tab="service">SERVICE</button>
+        </div>
+        <div class="garage-body">
+          <div class="garage-content" id="garage-content"></div>
+          <aside class="garage-stats" id="garage-stats"></aside>
+        </div>
+        <div class="garage-toast" id="garage-toast"></div>
+      </div>
+    </div>
+
+    <!-- ================= PAUSE ================= -->
+    <div id="pause-screen" class="overlay pause-overlay hidden">
+      <div class="pause-card panel">
+        <div class="oh-kicker">EXPEDITION PAUSED</div>
+        <h2>PAUSED</h2>
+        <div class="pause-actions">
+          <button id="pause-resume" class="btn btn-primary btn-sm"><span>RESUME EXPEDITION</span></button>
+          <button id="pause-save" class="btn btn-secondary btn-sm"><span>SAVE GAME</span><small id="pause-save-info">Autosaves regularly</small></button>
+          <button id="pause-map" class="btn btn-secondary btn-sm"><span>OPEN MAP</span></button>
+          <button id="pause-controls" class="btn btn-secondary btn-sm"><span>CONTROLS &amp; TIPS</span></button>
+          <button id="pause-recover" class="btn btn-secondary btn-sm"><span>RECOVER TO GARAGE</span><small>Roadside tow · $250</small></button>
+          <button id="pause-restart" class="btn btn-danger btn-sm"><span>NEW EXPEDITION</span><small>Resets your save file</small></button>
+        </div>
+        <div class="pause-settings">
+          <div class="setting-row"><label for="vol-master">MASTER VOLUME</label><input id="vol-master" type="range" min="0" max="1" step="0.05" value="0.8" /><span id="vol-master-val">80%</span></div>
+          <div class="setting-row"><label for="cam-dist">CHASE DISTANCE</label><input id="cam-dist" type="range" min="5.2" max="15" step="0.2" value="8.6" /><span id="cam-dist-val">8.6 m</span></div>
+          <div class="setting-row"><label>WEATHER PREVIEW</label><div class="inline-btns" id="weather-btns"><button data-w="clear">Clear</button><button data-w="cloudy">Cloudy</button><button data-w="rain">Rain</button><button data-w="fog">Fog</button><button data-w="storm">Storm</button><button data-w="snowstorm">Snow</button></div></div>
+        </div>
+        <div id="pause-controls-panel" class="pause-controls-panel hidden">
+          <h4>CONTROLS</h4>
+          <div class="controls-grid">
+            <span><b>W / S</b> Accelerate / brake &amp; reverse</span><span><b>A / D</b> Steer</span>
+            <span><b>SPACE</b> Handbrake</span><span><b>SHIFT</b> Low range &amp; diff locks</span>
+            <span><b>C</b> Cycle camera (chase / close / hood / cockpit / cinematic)</span><span><b>L</b> Headlights on / off</span>
+            <span><b>F</b> Attach or detach winch</span><span><b>T</b> Select / cycle winch anchor</span>
+            <span><b>Q / Z</b> Retract / extend winch cable</span><span><b>E</b> Enter / exit vehicle &amp; interact</span>
+            <span><b>R</b> Engine start / stop</span><span><b>H</b> Use spare tyre (once per trip)</span>
+            <span><b>X</b> Recover flipped vehicle</span><span><b>M</b> Map &nbsp; <b>J</b> Contracts</span>
+            <span><b>N</b> Cycle weather preview</span><span><b>ESC</b> Pause / close menus</span>
+          </div>
+          <p class="tiny">On foot: <b>W/S</b> walk, <b>A/D</b> turn, <b>SHIFT</b> sprint, <b>E</b> enter your vehicle when close or use camp workshops, fuel pumps and notice boards. Click the game view to capture the mouse for camera orbit; mouse wheel changes distance.</p>
+        </div>
+        <div class="pause-footer"><span>Progress is stored locally in your browser.</span><span id="pause-build">PROJECT EXTREME TERRAIN · SOLO</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

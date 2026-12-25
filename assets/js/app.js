@@ -224,7 +224,7 @@
     el.favTopCount.textContent = String(state.favorites.size);
   }
   function updateMetaCounts() {
-    if (el.sideFootMeta) el.sideFootMeta.textContent = 'v1.3 · ' + GAMES.length + ' oyun · Yerel arşiv';
+    if (el.sideFootMeta) el.sideFootMeta.textContent = 'v1.5 · ' + GAMES.length + ' oyun · Yerel arşiv';
     if (el.footerMeta) el.footerMeta.textContent = 'Yerel oyun portalı · ' + GAMES.length + ' oyun · Tek tıkla oyna';
   }
 

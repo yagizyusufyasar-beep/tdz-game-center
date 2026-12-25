@@ -4,7 +4,7 @@
 > 💻 **Kaynak deposu:** https://github.com/yagizyusufyasar-beep/tdz-game-center
 
 CrazyGames ve Poki'den ilham alan, tamamen yerel çalışan oyun portalı.
-Bu klasördeki **13 3D oyun** tek bir modern arayüzde toplandı: öne çıkanlar vitrini,
+Bu klasördeki **19 3D oyun** tek bir modern arayüzde toplandı: öne çıkanlar vitrini,
 popüler oyunlar sıralaması, koleksiyonlar, kategori menüsü, canlı arama, favoriler, son oynadıklarım,
 oyun detay sayfaları ve tam ekran oyun oynatıcısı. Ayrıca **Gameverse** katmanıyla üyelik planları,
 premium kullanıcı paneli, arkadaş sistemi ve yönetim paneli (Admin Dashboard) eklendi.
@@ -37,7 +37,7 @@ Sunucu kapanana kadar portal açık kalır. Kapatmak için açılan komut pencer
 
 ---
 
-## 🕹️ Portaldaki oyunlar (13)
+## 🕹️ Portaldaki oyunlar (19)
 
 | # | Oyun | Tür | Kaynak klasör (orijinal) | Portal içindeki yolu |
 |---|---|---|---|---|
@@ -54,6 +54,12 @@ Sunucu kapanana kadar portal açık kalır. Kapatmak için açılan komut pencer
 | 11 | **Blacktide** — Kara Yelken Düellosu | Deniz Savaşı · Düello | doğrudan `games/` içine eklendi | `games/blacktide/` |
 | 12 | **Formula Racer** — Las Vegas at Night | Yarış · Formula | doğrudan `games/` içine eklendi | `games/formula-racer/` |
 | 13 | **Whitepass 4×4** — Alpine Off-Road Simulator | Simülasyon · Arazi Sürüşü | doğrudan `games/` içine eklendi | `games/whitepass-4x4/` |
+| 14 | **Snow Racers Extreme** | Yarış · Kar Kızağı | `snow-racers-extreme/` | `games/snow-racers-extreme/` |
+| 15 | **Playground: İnşa Et ve Patlat** | Sandbox · Yıkım Fiziği | `pleigraund-stroi-i-vzryvai/` | `games/pleigraund-stroi-i-vzryvai/` |
+| 16 | **Aevum** — Çağları Aş · Uygarlığını Kur | Strateji · Gerçek Zamanlı | `aevum/` | `games/aevum/` |
+| 17 | **Project Extreme Terrain** — Open World 4×4 | Simülasyon · Açık Dünya | `project-extreme-terrain/` | `games/project-extreme-terrain/` |
+| 18 | **Grand Drive** — Auto Vice Miami | Açık Dünya · Aksiyon | `grand-drive-auto-vice-miami/` | `games/grand-drive-auto-vice-miami/` |
+| 19 | **TRA: İzmir Kurye** — Kordon · Alsancak | Sürüş · Kurye Simülasyonu | `tra/hafif/` (hafif tarayıcı sürümü) | `games/tra/` |
 
 > **Project Abyss** tek dosyalık (`PROJECT-ABYSS.html`) bir derleme olduğu için portala
 > `games/project-abyss/index.html` olarak kopyalandı; hem sunucu üzerinden hem de doğrudan
@@ -64,7 +70,7 @@ kayıtları tarayıcının `localStorage` alanında ayrı anahtarlarla tutulur.
 
 ### Portalın özellikleri
 
-- **Öne çıkanlar vitrini** — otomatik dönen 6 slayt (Project Abyss, Saltwater, Blacktide, Formula Racer, Voxel Haven, PC Tycoon 3D)
+- **Öne çıkanlar vitrini** — otomatik dönen 7 slayt (Project Abyss, Saltwater, Blacktide, Formula Racer, TRA: İzmir Kurye, Voxel Haven, PC Tycoon 3D)
 - **Koleksiyonlar** — ruh haline göre seçilmiş 4 oyun listesi (Açık Dünyada Kaybol, Hayatta Kalma Ustası, Nefesini Tut, Rahatla & Yönet)
 - **Popüler Oyunlar Top 4** — senin oynama sayılarına göre şekillenen sıralama
 - **Kategoriler** — Aksiyon, Nişancılık, Hayatta Kalma, Simülasyon, Açık Dünya, Strateji, Macera, Çok Oyunculu, Yeni Çıkanlar
@@ -113,17 +119,23 @@ tdz-game-center/
 │       ├── og-cover.jpg
 │       └── screens/*.jpg       Oyun kapak görüntüleri (gerçek oyunlardan alındı)
 └── games/
+    ├── aevum/                  Aevum — 3B gerçek zamanlı strateji
     ├── black-rain/             Black Rain: Requiem (FPS · dalga hayatta kalma)
     ├── blacktide/              Blacktide — Kara Yelken Düellosu
     ├── celik-ufuk/
     ├── donercim-3d/            Dönercim 3D v1.0 (10 aşamalı tam sürüm)
     ├── formula-racer/          Formula Racer — Las Vegas at Night
+    ├── grand-drive-auto-vice-miami/  Grand Drive — Auto Vice Miami
     ├── island-royale/
     ├── override-fps/           Override v1.0.4
     ├── pc-tycoon-3d/
+    ├── pleigraund-stroi-i-vzryvai/   Playground: İnşa Et ve Patlat
     ├── primal-survival/
     ├── project-abyss/
+    ├── project-extreme-terrain/      Project Extreme Terrain
     ├── saltwater/              Saltwater — Maravista Edition v0.5
+    ├── snow-racers-extreme/    Snow Racers Extreme
+    ├── tra/                    TRA: İzmir Kurye (hafif tarayıcı sürümü)
     ├── voxel-haven/
     └── whitepass-4x4/          Whitepass 4×4 — Alpine Off-Road Simulator
 ```
@@ -157,7 +169,8 @@ Sidebar sayaçları, popüler sıralaması ve arama sonuçları katalogdan otoma
 
 ## 📌 Kapsam notları
 
-- **Dahil edilenler:** yukarıdaki 13 web oyunu (hepsi tarayıcıda çalışır). `project-abyss/` içindeki tek dosyalık derleme (`PROJECT-ABYSS.html`) portala kopyalandı; kaynak kodu (`src/`, `scripts/`) orijinal klasörde duruyor.
+- **Dahil edilenler:** yukarıdaki 19 web oyunu (hepsi tarayıcıda çalışır). `project-abyss/` içindeki tek dosyalık derleme (`PROJECT-ABYSS.html`) portala kopyalandı; kaynak kodu (`src/`, `scripts/`) orijinal klasörde duruyor.
+- **TRA notu:** `tra/` klasöründeki Unreal WebAssembly sürümü COOP/COEP başlıkları ve özel sunucu gerektirdiği için portala `tra/hafif/` altındaki **hafif tarayıcı sürümü** (`games/tra/`) eklendi. Bu sürüm statik sunucuda ve GitHub Pages’te çalışır.
 - **Dahil edilmeyenler:**
   - `project-wild-west/` — kaynak kodunda stil dosyası (`css/style.css`) ve giriş betiği (`src/main.js`) henüz eksik; yapım aşamasında bir proje.
   - `vice-harbor/` — kaynak kodunda giriş dosyası (`index.html`) ve oyun döngüsü yok; yapım aşamasında bir proje.

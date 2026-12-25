@@ -671,6 +671,293 @@
         { keys: ['Esc'], label: 'Duraklat / menü' }
       ],
       tip: 'Zorlu tırmanışlarda Q ile vitesi, X ile AWD’yi, Z ile diferansiyel kilidini devreye al; saplandığında F ile kurtarma vincini kullan. J ile görevleri ve garajı, U ile ücretsiz garajı açabilirsin.'
+    },
+
+    {
+      id: 'snow-racers-extreme',
+      title: 'Snow Racers Extreme',
+      subtitle: 'Extreme Snow Sled Racing',
+      isNew: true,
+      genreLabel: 'Yarış · Kar Kızağı',
+      tagline: 'Karlı dağ yollarında kızağını sür, rampalardan uç ve The Express trenini geç.',
+      description:
+        "Snow Racers Extreme, karlı dağların arasında geçen hızlı ve eğlenceli bir arcade kar kızağı yarışı. Kızağını A/D ile yönlendir, rampalardan havalanıp havada takla at, The Express treniyle yarış ve 6 kişilik gridde birinci ol. Smash komboları, altın toplama, free ride modu ve farklı parkurlarla dolu bu oyun; klavye ve dokunmatik kontrollerle hemen oynanabilen, renkli ve tempolu bir kış macerası sunuyor.",
+      genres: ['action', 'simulation'],
+      primaryGenre: 'Yarış',
+      tags: ['3D', 'Yarış', 'Kar', 'Arcade', 'Kızak', 'Tek Oyunculu'],
+      keywords: 'snow racers extreme kar yarisi kizak snowboard kayak dag kis arcade hiz rampa tren',
+      players: 'Tek Oyunculu · 6 yarışçı',
+      engine: 'Three.js',
+      version: 'v1.0',
+      rank: 93,
+      badge: 'Yeni',
+      accent: '#46b8ff',
+      accent2: '#1b4fd6',
+      icon: 'zap',
+      cover: 'assets/img/screens/snow-racers-extreme.jpg',
+      heroPos: '50% 50%',
+      url: 'games/snow-racers-extreme/',
+      fileOk: false,
+      features: [
+        'Karlı dağ parkurlarında hızlı arcade kar kızağı yarışı; 6 kişilik gridde birincilik mücadelesi',
+        'Rampalardan havalanıp takla at, The Express treniyle yarış ve akrobasi hareketleriyle puan topla',
+        'Smash komboları, altın toplama, free ride modu ve farklı parkurlar',
+        'Klavye ve dokunmatik kontroller; hızlı, renkli ve kolay öğrenilebilir oynanış'
+      ],
+      controls: [
+        { keys: ['A', 'D'], label: 'Kızağı sola / sağa yönlendir (veya yön tuşları)' },
+        { keys: ['W', 'S'], label: 'Hızlan / frenle (veya yön tuşları)' },
+        { keys: ['Shift'], label: 'Boost' },
+        { keys: ['Space'], label: 'Zıpla / rampadan havalan' },
+        { keys: ['E'], label: 'Smash / özel hareket' },
+        { keys: ['R'], label: 'Parkuru yeniden başlat' },
+        { keys: ['Esc'], label: 'Duraklat' }
+      ],
+      tip: 'A/D ile kızağını yönlendir, Shift ile boost topla ve rampalardan Space ile zıplayıp havada takla at. Rakipleri iterken veya nesnelere çarparken E ile smash komboları yap; altın toplamayı ve turuncu varilleri kaçırma.'
+    },
+
+    {
+      id: 'playground',
+      title: 'Playground: İnşa Et ve Patlat',
+      subtitle: 'Build & Blast Sandbox',
+      isNew: true,
+      genreLabel: 'Sandbox · Yıkım Fiziği',
+      tagline: 'Yıkılabilir voksel dünyasında inşa et, silahları kap ve her şeyi patlat.',
+      description:
+        'Playground: İnşa Et ve Patlat, yıkılabilir voksel dünyasında geçen fizik tabanlı bir kum havuzu oyunu. Konut mahallesi, şehir blokları, ofis kulesi, şantiye, park ve otopark gibi haritalarda silahlar, patlayıcılar, karakterler ve yapılarla sınırsızca oyna; binaları parça parça yık, kuleler kur ve çöken yapıları izle. Rapier fizik motoru, Türkçe arayüz, ücretsiz uçuş, ölümsüzlük ve sınırsız cephane gibi sandbox seçenekleriyle tamamen tarayıcıda çalışır.',
+      genres: ['simulation', 'action'],
+      primaryGenre: 'Sandbox',
+      tags: ['3D', 'Sandbox', 'Voxel', 'Fizik', 'Yıkım', 'Türkçe', 'Tek Oyunculu'],
+      keywords: 'playground insa et patlat voxel sandbox yikim fizik patlama silah build blast rapier',
+      players: 'Tek Oyunculu',
+      engine: 'Three.js + Rapier',
+      version: 'v1.0',
+      rank: 89,
+      badge: 'Yeni',
+      accent: '#ff9d2e',
+      accent2: '#a33a12',
+      icon: 'cube',
+      cover: 'assets/img/screens/playground.jpg',
+      heroPos: '50% 50%',
+      url: 'games/pleigraund-stroi-i-vzryvai/',
+      fileOk: false,
+      features: [
+        'Tamamen yıkılabilir voksel dünyası: binaları, kuleleri ve objeleri fizik kurallarıyla parçala',
+        'Silahlar, patlayıcılar, karakterler ve yapı taşlarıyla sınırsız sandbox',
+        'Konut mahallesi, şehir blokları, ofis kulesi, şantiye, park ve otopark haritaları',
+        'Türkçe arayüz; uçuş, ölümsüzlük, sınırsız cephane ve harita sıfırlama seçenekleri'
+      ],
+      controls: [
+        { keys: ['W', 'A', 'S', 'D'], label: 'Hareket' },
+        { keys: ['Fare'], label: 'Etrafa bakış / nişan' },
+        { keys: ['Sol Tık'], label: 'Ateş / kullan' },
+        { keys: ['Sağ Tık'], label: 'Blok yerleştir / malzeme ve mod değiştir' },
+        { keys: ['Space'], label: 'Zıpla (jetpack ile basılı tut: uç)' },
+        { keys: ['Shift'], label: 'Sprint' },
+        { keys: ['C'], label: 'Çömel' },
+        { keys: ['E'], label: 'Etkileşim / kullan' },
+        { keys: ['G'], label: 'Nesne fırlat' },
+        { keys: ['Q'], label: 'Elindekini bırak' },
+        { keys: ['R'], label: 'Şarjör değiştir / nesneyi döndür' },
+        { keys: ['F'], label: 'El feneri' },
+        { keys: ['X'], label: 'Yerleştirilen patlayıcıyı ateşle' },
+        { keys: ['1', '-', '8'], label: 'Hızlı eşya yuvası' },
+        { keys: ['Tab'], label: 'Nesne menüsü' },
+        { keys: ['H'], label: 'İpuçlarını göster' },
+        { keys: ['Esc'], label: 'Duraklat' }
+      ],
+      tip: 'Tab ile nesne menüsünü açıp silah, patlayıcı veya yapı seç; sol tıkla kullan, sağ tıkla blok yerleştir. X ile yerleştirdiğin patlayıcıları ateşle, H ile ipuçlarını göster; Space’e basılı tutarak jetpack ile uçabilirsin.'
+    },
+
+    {
+      id: 'aevum',
+      title: 'Aevum',
+      subtitle: 'Çağları Aş · Uygarlığını Kur',
+      isNew: true,
+      genreLabel: 'Strateji · Gerçek Zamanlı',
+      tagline: 'Taş Devri’nden Sanayi Çağı’na: köyünü kur, kaynak topla, ordunu yönet ve çağları aş.',
+      description:
+        "Aevum, Taş Devri’nden Sanayi Çağı’na uzanan beş çağda geçen, tarayıcıda çalışan özgün bir 3B gerçek zamanlı strateji oyunu. Köyünü kur, ağaç ve maden topla, üretim zincirleri ve pazar ticaretiyle ekonomi yönet, 22 farklı birim ve 26 binayla ordunu oluştur ve 1–3 yapay zekâ rakibine karşı savaş. Farklı harita türleri, teknolojiler, görevler, savaş sisi ve otomatik kayıt; tek oyunculu hayatta kalma, sandbox ve senaryo modlarıyla Türkçe bir RTS deneyimi. Yerel kopyada çok oyunculu ve bulut özellikleri çevrimdışıdır; Three.js ilk açılışta internetten yüklenir.",
+      genres: ['strategy', 'simulation'],
+      primaryGenre: 'Strateji',
+      tags: ['3D', 'Strateji', 'RTS', 'Gerçek Zamanlı', 'İnşa', 'Türkçe', 'Tek Oyunculu'],
+      keywords: 'aevum rts strateji gerçek zamanlı çağ taş devri sanayi köy ordu kaynak savaş imparatorluk',
+      players: 'Tek Oyunculu · Çok oyunculu (sunuculu)',
+      engine: 'Three.js',
+      version: 'v0.9.53',
+      rank: 87,
+      badge: 'Yeni',
+      accent: '#f0b44c',
+      accent2: '#7a3a1e',
+      icon: 'crown',
+      cover: 'assets/img/screens/aevum.jpg',
+      heroPos: '50% 50%',
+      url: 'games/aevum/',
+      fileOk: false,
+      features: [
+        'Taş Devri’nden Sanayi Çağı’na beş çağ, 22 birim ve 26 bina',
+        'Köy kur, kaynak topla, üretim zincirleri ve pazar ticaretiyle ekonomi yönet',
+        '1–3 yapay zekâ rakibi, üç zorluk seviyesi ve farklı harita türleri; hayatta kalma, sandbox ve görevler',
+        'Savaş sisi, teknolojiler, otomatik kayıt ve Türkçe arayüz',
+        'Çok oyunculu lobi, bulut kayıtları ve sıralama için Node.js sunucusu / internet gerekir'
+      ],
+      controls: [
+        { keys: ['Sol Tık', 'Sürükle'], label: 'Seç / kutu ile seç' },
+        { keys: ['Shift', 'Sol Tık'], label: 'Seçime ekle / çıkar' },
+        { keys: ['Çift Tık'], label: 'Ekrandaki aynı türden tüm birimleri seç' },
+        { keys: ['Sağ Tık'], label: 'Yürü / saldır / topla / inşa et' },
+        { keys: ['W', 'A', 'S', 'D'], label: 'Kamerayı kaydır (veya yön tuşları / ekran kenarı)' },
+        { keys: ['Fare Tekerleği'], label: 'Yakınlaş / uzaklaş' },
+        { keys: ['Orta Tuş', 'Sürükle'], label: 'Kamerayı döndür' },
+        { keys: ['Ctrl', '1', '-', '9'], label: 'Grup ata / seç' },
+        { keys: ['Tab'], label: 'Sıradaki boşta köylü' },
+        { keys: ['Delete'], label: 'Seçili kendi birimini / binanı sil' },
+        { keys: ['P', 'F10'], label: 'Duraklat (tek oyunculu)' },
+        { keys: ['F5'], label: 'Hızlı kayıt (tek oyunculu)' },
+        { keys: ['Esc'], label: 'Yerleştirmeyi iptal et / seçimi bırak' }
+      ],
+      tip: 'İlk işin birkaç köylüyü oduncu kampına ve maden ocağına yönlendirmek olsun (sağ tık). Boşluk tuşu son uyarının olduğu yere götürür; F5 ile hızlı kayıt alabilir, P ile duraklatabilirsin. Yerel kopyada çok oyunculu ve bulut kayıtları çevrimdışıdır.'
+    },
+
+    {
+      id: 'project-extreme-terrain',
+      title: 'Project Extreme Terrain',
+      subtitle: 'Open World 4×4 Simulation',
+      isNew: true,
+      genreLabel: 'Simülasyon · Açık Dünya',
+      tagline: 'On biyom, tek sonsuz vahşi doğa: çamurda, karda ve kayada 4×4 keşif kariyerine başla.',
+      description:
+        'Project Extreme Terrain, Three.js ile geliştirilmiş açık dünya 4×4 off-road simülasyonu. 10 biyom, 7 araç sınıfı, 10 sözleşme ve 13 keşif noktasıyla dolu el yapımı vahşi doğada çamur, kar, kaya ve nehirleri aş. Aracını garajda hazırla; düşük vites, diferansiyel kilitleri, el freni ve kurtarma vinciyle zorlu parkurlarda ilerle. Detaylı araç fiziği, yakıt ve hasar takibi, dinamik hava, gündüz-gece döngüsü, prosedürel arazi ve seslerle tarayıcıda tam bir keşif deneyimi.',
+      genres: ['simulation', 'openworld', 'adventure'],
+      primaryGenre: 'Simülasyon',
+      tags: ['3D', 'Simülasyon', 'Açık Dünya', '4×4', 'Off-Road', 'Keşif', 'Tek Oyunculu'],
+      keywords: 'project extreme terrain 4x4 offroad arazi acik dunya camur kar nehir kesif vinces simulasyon',
+      players: 'Tek Oyunculu',
+      engine: 'Three.js',
+      version: 'v1.0',
+      rank: 86,
+      badge: 'Yeni',
+      accent: '#ffb02e',
+      accent2: '#7a4a1c',
+      icon: 'compass',
+      cover: 'assets/img/screens/project-extreme-terrain.jpg',
+      heroPos: '50% 50%',
+      url: 'games/project-extreme-terrain/',
+      fileOk: false,
+      features: [
+        '10 biyom, 7 araç sınıfı, 10 sözleşme ve 13 keşif noktasıyla el yapımı açık dünya',
+        'Çamur, kar, kaya ve nehirlerde 4×4 fizik; düşük vites, diferansiyel kilitleri ve kurtarma vinci',
+        'Kariyer, sözleşmeler, araç yükseltme ve keşif odaklı ilerleme',
+        'Dinamik hava, gündüz-gece döngüsü, prosedürel arazi ve sesler; fare + klavye kontrolleri'
+      ],
+      controls: [
+        { keys: ['W', 'A', 'S', 'D'], label: 'Araç sürüşü' },
+        { keys: ['Shift'], label: 'Düşük vites / diferansiyel kilitleri' },
+        { keys: ['Space'], label: 'El freni' },
+        { keys: ['C'], label: 'Kamera modu' },
+        { keys: ['F'], label: 'Vinci tak / çıkar' },
+        { keys: ['T'], label: 'Vinç bağlantı noktası seç' },
+        { keys: ['Q', 'Z'], label: 'Halatı topla / uzat' },
+        { keys: ['E'], label: 'Araca bin / in / etkileşim' },
+        { keys: ['R'], label: 'Motoru çalıştır / durdur' },
+        { keys: ['M', 'J'], label: 'Harita / sözleşmeler' },
+        { keys: ['Fare'], label: 'Kamera (tıkla: fareyi yakala, tekerlek: yakınlaş)' },
+        { keys: ['Esc'], label: 'Duraklat / menü' }
+      ],
+      tip: 'Sözleşmeyi açmak için M / J haritasını kullan; çamurda veya dik yamaçta Shift ile düşük vites ve kilitleri devreye al. Saplandığında F ile vinci tak, T ile bağlantı noktası seç ve Q / Z ile halatı kontrol et; E ile araçtan inip yakıt ve keşif noktalarını topla.'
+    },
+
+    {
+      id: 'grand-drive',
+      title: 'Grand Drive',
+      subtitle: 'Auto Vice Miami',
+      isNew: true,
+      genreLabel: 'Açık Dünya · Aksiyon',
+      tagline: 'Neon sokaklar, lüks arabalar ve suç dolu bir Miami: şehri ele geçir.',
+      description:
+        "Grand Drive: Auto Vice Miami, 80'lerin neon estetiğini taşıyan açık dünya aksiyon ve sürüş deneyimi. WebAssembly ile tarayıcıda çalışan reVC motoru sayesinde şehir sokaklarında araç kullan, görevlere atıl, silahları kullan ve Miami'nin suç dünyasında yüksel. Görevler, araçlar, yaya keşfi ve açık dünya aksiyonu; klavye + fare kontrolleriyle tek oyunculu ve çevrimdışı oynanabilir.",
+      genres: ['action', 'openworld', 'adventure'],
+      primaryGenre: 'Açık Dünya',
+      tags: ['3D', 'Açık Dünya', 'Aksiyon', 'Sürüş', 'Suç', 'Tek Oyunculu'],
+      keywords: 'grand drive auto vice miami gta araba sürüş açık dünya aksiyon şehir görev silah neon',
+      players: 'Tek Oyunculu',
+      engine: 'reVC · WebAssembly',
+      version: 'v1.0',
+      rank: 88,
+      badge: 'Yeni',
+      accent: '#ff4fa3',
+      accent2: '#3b1b6e',
+      icon: 'car',
+      cover: 'assets/img/screens/grand-drive.jpg',
+      heroPos: '50% 50%',
+      url: 'games/grand-drive-auto-vice-miami/',
+      fileOk: false,
+      features: [
+        'Açık dünya şehirde araç sürüşü, yaya keşfi ve görevler',
+        '80’ler Miami estetiği: neon sokaklar, lüks arabalar ve suç hikâyesi',
+        'Tarayıcıda WebAssembly ile çalışan reVC motoru; kurulum gerektirmez',
+        'Klavye + fare kontrolleri, tek oyunculu çevrimdışı oynanış'
+      ],
+      controls: [
+        { keys: ['W', 'A', 'S', 'D'], label: 'Hareket / araç kullanımı' },
+        { keys: ['Fare'], label: 'Etrafa bakış / nişan' },
+        { keys: ['Sol Tık'], label: 'Ateş / saldırı' },
+        { keys: ['Sağ Tık'], label: 'Hedef alma' },
+        { keys: ['Space'], label: 'Zıplama / el freni' },
+        { keys: ['Shift'], label: 'Koşma' },
+        { keys: ['F', 'Enter'], label: 'Araca bin / in, görev etkileşimi' },
+        { keys: ['Fare Tekerleği'], label: 'Silah değiştir' },
+        { keys: ['Esc'], label: 'Menü / duraklat' }
+      ],
+      tip: 'Araca binmek için F / Enter tuşunu kullan; görev işaretlerini takip ederek hikâyede ilerle. Haritada kaybolursan Esc menüsünden haritayı açabilir, silahını fare tekerleğiyle değiştirebilirsin.'
+    },
+
+    {
+      id: 'tra',
+      title: 'TRA: İzmir Kurye',
+      subtitle: 'Kordon · Alsancak Teslimat',
+      isNew: true,
+      genreLabel: 'Sürüş · Kurye Simülasyonu',
+      tagline: 'İzmir’in sokaklarında motosikletinle sipariş yetiştir: Kordon’dan Alsancak’a kurye rotası seni bekliyor.',
+      description:
+        "TRA: İzmir Kurye, İzmir'in Alsancak ve Kordon hattında geçen Türkçe bir 3D kurye ve sürüş deneyimi. Motosikletinle Atatürk Caddesi ve çevresindeki sokaklarda siparişleri topla; Cafe Melanie, Deniz Restaurant ve Özsüt gibi duraklara zamanında teslim et, kazancını artır. Three.js ve Rapier fizik motoruyla geliştirilen bu tarayıcı sürümü; gerçek İzmir sokak dokusu, yapay zekâ trafiği ve yayalar, gece-gündüz döngüsü, kamera açıları, harita, gezi turu ve otomatik sürüş yardımıyla 5 dakikalık teslimat turlarında hızlı ve akıcı bir oynanış sunar. Kurulum gerektirmeyen hafif sürüm, doğrudan tarayıcıda çalışır.",
+      genres: ['simulation', 'openworld', 'adventure'],
+      primaryGenre: 'Sürüş',
+      tags: ['3D', 'Türkçe', 'İzmir', 'Kurye', 'Sürüş', 'Açık Dünya', 'Tek Oyunculu'],
+      keywords: 'tra izmir kurye kordon alsancak motor motosiklet teslimat kurye sürüş açık dünya sahil',
+      players: 'Tek Oyunculu',
+      engine: 'Three.js + Rapier',
+      version: 'Tarayıcı Sürümü',
+      rank: 90,
+      featured: true,
+      badge: 'Yeni',
+      accent: '#ff8a3d',
+      accent2: '#17466b',
+      icon: 'car',
+      cover: 'assets/img/screens/tra.jpg',
+      heroPos: '50% 50%',
+      url: 'games/tra/',
+      fileOk: false,
+      features: [
+        'İzmir Alsancak ve Kordon hattında geçen Türkçe 3D kurye ve motosiklet sürüşü',
+        'Siparişleri topla; Cafe Melanie, Deniz Restaurant ve Özsüt gibi duraklara zamanında teslim et',
+        'Yapay zekâ trafiği ve yayalar, gece-gündüz döngüsü, gerçek İzmir sokak dokusu',
+        'Harita, kamera açıları, gezi turu, otomatik sürüş yardımı ve 5 dakikalık hızlı teslimat turları',
+        'Hafif tarayıcı sürümü: kurulum gerektirmez, klavye ve fareyle oynanır'
+      ],
+      controls: [
+        { keys: ['W', 'S'], label: 'Gaz / fren (veya yön tuşları)' },
+        { keys: ['A', 'D'], label: 'Sola / sağa dön (veya yön tuşları)' },
+        { keys: ['Shift'], label: 'Kayma / drift' },
+        { keys: ['Space'], label: 'Otomatik sürüş yardımını aç / kapat' },
+        { keys: ['C'], label: 'Kamera açısını değiştir' },
+        { keys: ['T'], label: 'Gece / gündüz' },
+        { keys: ['M'], label: 'Haritayı göster / gizle' },
+        { keys: ['G'], label: 'Gezi turu' },
+        { keys: ['H'], label: 'HUD’ı göster / gizle' },
+        { keys: ['P', 'Esc'], label: 'Duraklat' }
+      ],
+      tip: 'Rota asistanındaki oku takip ederek önce paketi al, sonra sipariş durağına git. Zaman dolarsa üzülme; yeni teslimat turu hemen başlar. Zorlandığında Space ile otomatik sürüş yardımını açabilir, T ile gece sürüşüne geçebilirsin.'
     }
   ];
 
@@ -684,7 +971,7 @@
       accent: '#2fe6c8',
       accent2: '#0b5f87',
       cover: 'assets/img/screens/saltwater.jpg',
-      games: ['saltwater', 'project-abyss', 'primal-survival', 'island-royale', 'voxel-haven', 'whitepass-4x4']
+      games: ['saltwater', 'project-abyss', 'primal-survival', 'island-royale', 'voxel-haven', 'whitepass-4x4', 'project-extreme-terrain', 'grand-drive', 'tra']
     },
     {
       id: 'survive',
@@ -694,27 +981,27 @@
       accent: '#e8a545',
       accent2: '#7a3b1c',
       cover: 'assets/img/screens/primal-survival.jpg',
-      games: ['primal-survival', 'project-abyss', 'voxel-haven', 'island-royale', 'black-rain']
+      games: ['primal-survival', 'project-abyss', 'voxel-haven', 'island-royale', 'black-rain', 'aevum']
     },
     {
       id: 'action',
       title: 'Nefesini Tut',
-      tagline: 'FPS, yarış, deniz savaşı ve battle royale.',
+      tagline: 'FPS, yarış, patlama ve deniz savaşı: aksiyon burada.',
       icon: 'crosshair',
       accent: '#ff6a3d',
       accent2: '#7c1f3a',
       cover: 'assets/img/screens/override-fps.jpg',
-      games: ['override-fps', 'island-royale', 'blacktide', 'formula-racer', 'celik-ufuk', 'black-rain']
+      games: ['override-fps', 'island-royale', 'blacktide', 'formula-racer', 'celik-ufuk', 'black-rain', 'snow-racers-extreme', 'playground', 'grand-drive']
     },
     {
       id: 'chill',
       title: 'Rahatla & Yönet',
-      tagline: 'Döner kes, PC topla, dükkânını büyüt.',
+      tagline: 'Döner kes, PC topla, köyünü büyüt.',
       icon: 'wrench',
       accent: '#45dcff',
       accent2: '#2a3bb5',
       cover: 'assets/img/screens/donercim-3d.jpg',
-      games: ['donercim-3d', 'pc-tycoon-3d']
+      games: ['donercim-3d', 'pc-tycoon-3d', 'aevum']
     }
   ];
 })();
