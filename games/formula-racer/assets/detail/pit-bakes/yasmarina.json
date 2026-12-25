@@ -1,0 +1,19 @@
+{
+  "device": "CPU",
+  "track": "yasmarina",
+  "u0": -7.20000114440918,
+  "u1": 5.070805454254151,
+  "v0": 5024.0,
+  "v1": 6148.0,
+  "encoding": "sqrt(indirect/4), direct irradiance alpha",
+  "layout": "floor:left half; outer wall:third quarter; inner wall:last quarter",
+  "width": 1024,
+  "height": 2048,
+  "samples": 128,
+  "bounces": 8,
+  "day": false,
+  "meshes": 20,
+  "receiver_meshes": 6,
+  "geometry_sha256": "8d37697744ff4a692cba7f9a216cf312a753662892147a2be1c1505cc1cea2b9",
+  "survey_sha256": "c5a6e781cfb57732299a50d2ca9474fbd8e5e1dd95a6420536034b135ec245ef"
+}

@@ -1,0 +1,1598 @@
+{
+  "engine": "CYCLES",
+  "pass_type": "AO",
+  "target": "VERTEX_COLORS",
+  "meshes": 168,
+  "vertices": 138850,
+  "triangles": 208870,
+  "base": {
+    "engine": "CYCLES",
+    "blender": "4.0.2",
+    "device": "CPU",
+    "pass": "AO",
+    "target": "VERTEX_COLORS",
+    "samples": 64,
+    "seconds": 55.204354083980434,
+    "meshes": 168,
+    "vertices": 127768,
+    "triangles": 194406,
+    "source_sha256": "4bf3f6e5b331e33fd38f9207356a1933f7e9cc36accffc9d07adf044e82408da",
+    "order_sha256": "ff543f65c9fa18bc974ce966257c89d806ee143274b05399c36449b0e818cee1",
+    "ao_sha256": "85eb478fff60810c239c1853d75e4155ff30e68bdb4988a85eafdd14ac1f5197"
+  },
+  "remap": {
+    "source_sha256": "10265cb3b8b7c9c019a8d7c203b2b810dfc3d5d54022a5036591579d2f9cc685",
+    "indices": [
+      138,
+      139,
+      140,
+      156,
+      157,
+      158
+    ],
+    "samples": 192,
+    "angles": [
+      0
+    ],
+    "distances": [
+      0.045,
+      0.19,
+      0.62
+    ],
+    "weights": [
+      0.14,
+      0.27,
+      0.59
+    ]
+  },
+  "ao_sha256": "f83c1352f9cfeaff258a1220413d8fa7698aff4f1a71f7402723953bfea0d78d",
+  "manifest": [
+    {
+      "name": "mb_0000_chassis_monocoque",
+      "vertices": 2706,
+      "offset": 0,
+      "min": 0,
+      "max": 255,
+      "mean": 32.25129342202513,
+      "occluder": true
+    },
+    {
+      "name": "mb_0001_chassis_monocoque",
+      "vertices": 3030,
+      "offset": 2706,
+      "min": 0,
+      "max": 255,
+      "mean": 51.88184818481848,
+      "occluder": true
+    },
+    {
+      "name": "mb_0002_chassis_monocoque",
+      "vertices": 553,
+      "offset": 5736,
+      "min": 0,
+      "max": 255,
+      "mean": 51.945750452079565,
+      "occluder": true
+    },
+    {
+      "name": "mb_0003_chassis_monocoque",
+      "vertices": 8,
+      "offset": 6289,
+      "min": 90,
+      "max": 135,
+      "mean": 112.625,
+      "occluder": true
+    },
+    {
+      "name": "mb_0004_chassis_monocoque",
+      "vertices": 148,
+      "offset": 6297,
+      "min": 0,
+      "max": 213,
+      "mean": 54.08783783783784,
+      "occluder": true
+    },
+    {
+      "name": "mb_0005_chassis_monocoque",
+      "vertices": 148,
+      "offset": 6445,
+      "min": 0,
+      "max": 219,
+      "mean": 84.93243243243244,
+      "occluder": true
+    },
+    {
+      "name": "mb_0006_chassis_monocoque",
+      "vertices": 1881,
+      "offset": 6593,
+      "min": 0,
+      "max": 255,
+      "mean": 142.2413609782031,
+      "occluder": true
+    },
+    {
+      "name": "mb_0007_chassis_monocoque",
+      "vertices": 1449,
+      "offset": 8474,
+      "min": 0,
+      "max": 255,
+      "mean": 30.24775707384403,
+      "occluder": true
+    },
+    {
+      "name": "mb_0008_chassis_monocoque",
+      "vertices": 1369,
+      "offset": 9923,
+      "min": 0,
+      "max": 255,
+      "mean": 107.40978816654493,
+      "occluder": true
+    },
+    {
+      "name": "mb_0009_chassis_monocoque",
+      "vertices": 24,
+      "offset": 11292,
+      "min": 40,
+      "max": 255,
+      "mean": 179.58333333333334,
+      "occluder": true
+    },
+    {
+      "name": "mb_0010_chassis_monocoque_decal",
+      "vertices": 1569,
+      "offset": 11316,
+      "min": 255,
+      "max": 255,
+      "mean": 255.0,
+      "occluder": false
+    },
+    {
+      "name": "mb_0011_chassis_monocoque_decal",
+      "vertices": 1029,
+      "offset": 12885,
+      "min": 255,
+      "max": 255,
+      "mean": 255.0,
+      "occluder": false
+    },
+    {
+      "name": "mb_0012_chassis_monocoque_decal",
+      "vertices": 363,
+      "offset": 13914,
+      "min": 255,
+      "max": 255,
+      "mean": 255.0,
+      "occluder": false
+    },
+    {
+      "name": "mb_0013_helmet",
+      "vertices": 493,
+      "offset": 14277,
+      "min": 0,
+      "max": 180,
+      "mean": 22.3184584178499,
+      "occluder": true
+    },
+    {
+      "name": "mb_0014_helmet",
+      "vertices": 493,
+      "offset": 14770,
+      "min": 0,
+      "max": 214,
+      "mean": 34.454361054766736,
+      "occluder": true
+    },
+    {
+      "name": "mb_0015_helmet",
+      "vertices": 493,
+      "offset": 15263,
+      "min": 0,
+      "max": 251,
+      "mean": 64.40365111561866,
+      "occluder": true
+    },
+    {
+      "name": "mb_0016_helmet",
+      "vertices": 493,
+      "offset": 15756,
+      "min": 0,
+      "max": 255,
+      "mean": 87.20081135902637,
+      "occluder": true
+    },
+    {
+      "name": "mb_0017_helmet_decal",
+      "vertices": 225,
+      "offset": 16249,
+      "min": 255,
+      "max": 255,
+      "mean": 255.0,
+      "occluder": false
+    },
+    {
+      "name": "mb_0018_floor_diffuser",
+      "vertices": 717,
+      "offset": 16474,
+      "min": 0,
+      "max": 255,
+      "mean": 159.78940027894004,
+      "occluder": true
+    },
+    {
+      "name": "mb_0019_floor_diffuser",
+      "vertices": 264,
+      "offset": 17191,
+      "min": 0,
+      "max": 255,
+      "mean": 71.14772727272727,
+      "occluder": true
+    },
+    {
+      "name": "mb_0020_front_wing",
+      "vertices": 2826,
+      "offset": 17455,
+      "min": 0,
+      "max": 255,
+      "mean": 130.8312101910828,
+      "occluder": true
+    },
+    {
+      "name": "mb_0021_front_wing",
+      "vertices": 5346,
+      "offset": 20281,
+      "min": 0,
+      "max": 255,
+      "mean": 46.78208005985784,
+      "occluder": true
+    },
+    {
+      "name": "mb_0022_front_wing",
+      "vertices": 480,
+      "offset": 25627,
+      "min": 0,
+      "max": 224,
+      "mean": 122.975,
+      "occluder": true
+    },
+    {
+      "name": "mb_0023_front_wing",
+      "vertices": 2244,
+      "offset": 26107,
+      "min": 0,
+      "max": 255,
+      "mean": 137.8016934046346,
+      "occluder": true
+    },
+    {
+      "name": "mb_0024_front_wing_decal",
+      "vertices": 8,
+      "offset": 28351,
+      "min": 255,
+      "max": 255,
+      "mean": 255.0,
+      "occluder": false
+    },
+    {
+      "name": "mb_0025_rear_wing",
+      "vertices": 2681,
+      "offset": 28359,
+      "min": 0,
+      "max": 255,
+      "mean": 125.64267064528161,
+      "occluder": true
+    },
+    {
+      "name": "mb_0026_rear_wing",
+      "vertices": 1529,
+      "offset": 31040,
+      "min": 0,
+      "max": 255,
+      "mean": 84.10529758011772,
+      "occluder": true
+    },
+    {
+      "name": "mb_0027_rear_wing_decal",
+      "vertices": 8,
+      "offset": 32569,
+      "min": 255,
+      "max": 255,
+      "mean": 255.0,
+      "occluder": false
+    },
+    {
+      "name": "mb_0028_rear_wing",
+      "vertices": 432,
+      "offset": 32577,
+      "min": 0,
+      "max": 203,
+      "mean": 49.208333333333336,
+      "occluder": true
+    },
+    {
+      "name": "mb_0029_rear_wing_decal",
+      "vertices": 4,
+      "offset": 33009,
+      "min": 255,
+      "max": 255,
+      "mean": 255.0,
+      "occluder": false
+    },
+    {
+      "name": "mb_0030_drs_flap",
+      "vertices": 717,
+      "offset": 33013,
+      "min": 0,
+      "max": 251,
+      "mean": 46.9860529986053,
+      "occluder": true
+    },
+    {
+      "name": "mb_0031_drs_flap",
+      "vertices": 319,
+      "offset": 33730,
+      "min": 0,
+      "max": 255,
+      "mean": 127.32915360501568,
+      "occluder": true
+    },
+    {
+      "name": "mb_0032_drs_flap_decal",
+      "vertices": 4,
+      "offset": 34049,
+      "min": 255,
+      "max": 255,
+      "mean": 255.0,
+      "occluder": false
+    },
+    {
+      "name": "mb_0033_drs_flap_decal",
+      "vertices": 4,
+      "offset": 34053,
+      "min": 255,
+      "max": 255,
+      "mean": 255.0,
+      "occluder": false
+    },
+    {
+      "name": "mb_0034_sidepods",
+      "vertices": 2338,
+      "offset": 34057,
+      "min": 0,
+      "max": 255,
+      "mean": 38.26090675791274,
+      "occluder": true
+    },
+    {
+      "name": "mb_0035_sidepods",
+      "vertices": 2009,
+      "offset": 36395,
+      "min": 0,
+      "max": 255,
+      "mean": 72.60676953708312,
+      "occluder": true
+    },
+    {
+      "name": "mb_0036_sidepods",
+      "vertices": 440,
+      "offset": 38404,
+      "min": 0,
+      "max": 247,
+      "mean": 27.279545454545456,
+      "occluder": true
+    },
+    {
+      "name": "mb_0037_sidepods",
+      "vertices": 962,
+      "offset": 38844,
+      "min": 0,
+      "max": 195,
+      "mean": 51.435550935550935,
+      "occluder": true
+    },
+    {
+      "name": "mb_0038_sidepods",
+      "vertices": 594,
+      "offset": 39806,
+      "min": 0,
+      "max": 253,
+      "mean": 112.58585858585859,
+      "occluder": true
+    },
+    {
+      "name": "mb_0039_sidepods_decal",
+      "vertices": 876,
+      "offset": 40400,
+      "min": 255,
+      "max": 255,
+      "mean": 255.0,
+      "occluder": false
+    },
+    {
+      "name": "mb_0040_sidepods_decal",
+      "vertices": 585,
+      "offset": 41276,
+      "min": 255,
+      "max": 255,
+      "mean": 255.0,
+      "occluder": false
+    },
+    {
+      "name": "mb_0041_sidepods",
+      "vertices": 2009,
+      "offset": 41861,
+      "min": 0,
+      "max": 255,
+      "mean": 75.7979094076655,
+      "occluder": true
+    },
+    {
+      "name": "mb_0042_halo",
+      "vertices": 5768,
+      "offset": 43870,
+      "min": 0,
+      "max": 255,
+      "mean": 63.01768377253814,
+      "occluder": true,
+      "source_index": 53
+    },
+    {
+      "name": "mb_0043_halo",
+      "vertices": 2989,
+      "offset": 49638,
+      "min": 0,
+      "max": 255,
+      "mean": 87.93108062897291,
+      "occluder": true,
+      "source_index": 54
+    },
+    {
+      "name": "mb_0044_halo",
+      "vertices": 1075,
+      "offset": 52627,
+      "min": 0,
+      "max": 187,
+      "mean": 8.269767441860465,
+      "occluder": true
+    },
+    {
+      "name": "mb_0045_part",
+      "vertices": 360,
+      "offset": 53702,
+      "min": 0,
+      "max": 255,
+      "mean": 87.52222222222223,
+      "occluder": true
+    },
+    {
+      "name": "mb_0046_steering_wheel",
+      "vertices": 1284,
+      "offset": 54062,
+      "min": 0,
+      "max": 227,
+      "mean": 49.230529595015575,
+      "occluder": true
+    },
+    {
+      "name": "mb_0047_steering_wheel",
+      "vertices": 2576,
+      "offset": 55346,
+      "min": 0,
+      "max": 139,
+      "mean": 28.902173913043477,
+      "occluder": true
+    },
+    {
+      "name": "mb_0048_steering_wheel",
+      "vertices": 2772,
+      "offset": 57922,
+      "min": 0,
+      "max": 138,
+      "mean": 29.575757575757574,
+      "occluder": true
+    },
+    {
+      "name": "mb_0049_steering_wheel",
+      "vertices": 3816,
+      "offset": 60694,
+      "min": 0,
+      "max": 209,
+      "mean": 24.230345911949687,
+      "occluder": true
+    },
+    {
+      "name": "mb_0050_steering_wheel_decal",
+      "vertices": 4,
+      "offset": 64510,
+      "min": 255,
+      "max": 255,
+      "mean": 255.0,
+      "occluder": false
+    },
+    {
+      "name": "mb_0051_steering_wheel_decal",
+      "vertices": 4,
+      "offset": 64514,
+      "min": 255,
+      "max": 255,
+      "mean": 255.0,
+      "occluder": false
+    },
+    {
+      "name": "mb_0052_steering_wheel_decal",
+      "vertices": 4,
+      "offset": 64518,
+      "min": 255,
+      "max": 255,
+      "mean": 255.0,
+      "occluder": false
+    },
+    {
+      "name": "mb_0053_steering_wheel",
+      "vertices": 72,
+      "offset": 64522,
+      "min": 0,
+      "max": 116,
+      "mean": 43.166666666666664,
+      "occluder": true
+    },
+    {
+      "name": "mb_0054_steering_wheel",
+      "vertices": 1776,
+      "offset": 64594,
+      "min": 0,
+      "max": 153,
+      "mean": 18.74042792792793,
+      "occluder": true
+    },
+    {
+      "name": "mb_0055_steering_wheel",
+      "vertices": 789,
+      "offset": 66370,
+      "min": 0,
+      "max": 184,
+      "mean": 24.487959442332066,
+      "occluder": true
+    },
+    {
+      "name": "mb_0056_steering_wheel",
+      "vertices": 32,
+      "offset": 67159,
+      "min": 64,
+      "max": 139,
+      "mean": 98.53125,
+      "occluder": true
+    },
+    {
+      "name": "mb_0057_steering_wheel",
+      "vertices": 641,
+      "offset": 67191,
+      "min": 0,
+      "max": 154,
+      "mean": 16.733229329173167,
+      "occluder": true
+    },
+    {
+      "name": "mb_0058_steering_wheel",
+      "vertices": 1282,
+      "offset": 67832,
+      "min": 0,
+      "max": 183,
+      "mean": 19.47659906396256,
+      "occluder": true
+    },
+    {
+      "name": "mb_0059_steering_wheel",
+      "vertices": 1430,
+      "offset": 69114,
+      "min": 0,
+      "max": 153,
+      "mean": 21.193706293706295,
+      "occluder": true
+    },
+    {
+      "name": "mb_0060_steering_wheel",
+      "vertices": 789,
+      "offset": 70544,
+      "min": 0,
+      "max": 124,
+      "mean": 19.656527249683144,
+      "occluder": true
+    },
+    {
+      "name": "mb_0061_steering_wheel",
+      "vertices": 789,
+      "offset": 71333,
+      "min": 0,
+      "max": 124,
+      "mean": 17.40684410646388,
+      "occluder": true
+    },
+    {
+      "name": "mb_0062_steering_wheel_decal",
+      "vertices": 4,
+      "offset": 72122,
+      "min": 255,
+      "max": 255,
+      "mean": 255.0,
+      "occluder": false
+    },
+    {
+      "name": "mb_0063_steering_wheel_decal",
+      "vertices": 4,
+      "offset": 72126,
+      "min": 255,
+      "max": 255,
+      "mean": 255.0,
+      "occluder": false
+    },
+    {
+      "name": "mb_0064_steering_wheel",
+      "vertices": 4,
+      "offset": 72130,
+      "min": 116,
+      "max": 128,
+      "mean": 123.5,
+      "occluder": true
+    },
+    {
+      "name": "mb_0065_steering_wheel",
+      "vertices": 4,
+      "offset": 72134,
+      "min": 72,
+      "max": 120,
+      "mean": 98.5,
+      "occluder": true
+    },
+    {
+      "name": "mb_0066_glove_left",
+      "vertices": 1702,
+      "offset": 72138,
+      "min": 0,
+      "max": 219,
+      "mean": 49.30082256169213,
+      "occluder": true
+    },
+    {
+      "name": "mb_0067_glove_left",
+      "vertices": 1397,
+      "offset": 73840,
+      "min": 0,
+      "max": 182,
+      "mean": 37.721546170365066,
+      "occluder": true
+    },
+    {
+      "name": "mb_0068_glove_left",
+      "vertices": 1702,
+      "offset": 75237,
+      "min": 0,
+      "max": 208,
+      "mean": 38.15569917743831,
+      "occluder": true
+    },
+    {
+      "name": "mb_0069_glove_left",
+      "vertices": 462,
+      "offset": 76939,
+      "min": 0,
+      "max": 198,
+      "mean": 43.435064935064936,
+      "occluder": true
+    },
+    {
+      "name": "mb_0070_glove_left",
+      "vertices": 231,
+      "offset": 77401,
+      "min": 0,
+      "max": 176,
+      "mean": 49.303030303030305,
+      "occluder": true
+    },
+    {
+      "name": "mb_0071_index",
+      "vertices": 231,
+      "offset": 77632,
+      "min": 0,
+      "max": 219,
+      "mean": 74.23376623376623,
+      "occluder": true
+    },
+    {
+      "name": "mb_0072_index",
+      "vertices": 493,
+      "offset": 77863,
+      "min": 0,
+      "max": 225,
+      "mean": 29.545638945233264,
+      "occluder": true
+    },
+    {
+      "name": "mb_0073_index",
+      "vertices": 231,
+      "offset": 78356,
+      "min": 0,
+      "max": 218,
+      "mean": 91.96969696969697,
+      "occluder": true
+    },
+    {
+      "name": "mb_0074_index",
+      "vertices": 429,
+      "offset": 78587,
+      "min": 0,
+      "max": 2,
+      "mean": 0.06526806526806526,
+      "occluder": true
+    },
+    {
+      "name": "mb_0075_distal",
+      "vertices": 1147,
+      "offset": 79016,
+      "min": 0,
+      "max": 154,
+      "mean": 3.371403661726242,
+      "occluder": true
+    },
+    {
+      "name": "mb_0076_distal",
+      "vertices": 231,
+      "offset": 80163,
+      "min": 0,
+      "max": 173,
+      "mean": 34.2034632034632,
+      "occluder": true
+    },
+    {
+      "name": "mb_0077_middle",
+      "vertices": 231,
+      "offset": 80394,
+      "min": 0,
+      "max": 153,
+      "mean": 21.926406926406926,
+      "occluder": true
+    },
+    {
+      "name": "mb_0078_middle",
+      "vertices": 493,
+      "offset": 80625,
+      "min": 0,
+      "max": 1,
+      "mean": 0.004056795131845842,
+      "occluder": true
+    },
+    {
+      "name": "mb_0079_middle",
+      "vertices": 231,
+      "offset": 81118,
+      "min": 0,
+      "max": 86,
+      "mean": 8.406926406926408,
+      "occluder": true
+    },
+    {
+      "name": "mb_0080_middle",
+      "vertices": 429,
+      "offset": 81349,
+      "min": 0,
+      "max": 1,
+      "mean": 0.02097902097902098,
+      "occluder": true
+    },
+    {
+      "name": "mb_0081_distal",
+      "vertices": 1147,
+      "offset": 81778,
+      "min": 0,
+      "max": 26,
+      "mean": 0.41935483870967744,
+      "occluder": true
+    },
+    {
+      "name": "mb_0082_distal",
+      "vertices": 231,
+      "offset": 82925,
+      "min": 0,
+      "max": 102,
+      "mean": 12.277056277056277,
+      "occluder": true
+    },
+    {
+      "name": "mb_0083_ring",
+      "vertices": 231,
+      "offset": 83156,
+      "min": 0,
+      "max": 122,
+      "mean": 14.813852813852813,
+      "occluder": true
+    },
+    {
+      "name": "mb_0084_ring",
+      "vertices": 493,
+      "offset": 83387,
+      "min": 0,
+      "max": 0,
+      "mean": 0.0,
+      "occluder": true
+    },
+    {
+      "name": "mb_0085_ring",
+      "vertices": 231,
+      "offset": 83880,
+      "min": 0,
+      "max": 49,
+      "mean": 4.186147186147186,
+      "occluder": true
+    },
+    {
+      "name": "mb_0086_ring",
+      "vertices": 429,
+      "offset": 84111,
+      "min": 0,
+      "max": 120,
+      "mean": 3.5664335664335662,
+      "occluder": true
+    },
+    {
+      "name": "mb_0087_distal",
+      "vertices": 1147,
+      "offset": 84540,
+      "min": 0,
+      "max": 12,
+      "mean": 0.12554489973844812,
+      "occluder": true
+    },
+    {
+      "name": "mb_0088_distal",
+      "vertices": 231,
+      "offset": 85687,
+      "min": 0,
+      "max": 74,
+      "mean": 8.913419913419913,
+      "occluder": true
+    },
+    {
+      "name": "mb_0089_little",
+      "vertices": 231,
+      "offset": 85918,
+      "min": 0,
+      "max": 96,
+      "mean": 12.753246753246753,
+      "occluder": true
+    },
+    {
+      "name": "mb_0090_little",
+      "vertices": 493,
+      "offset": 86149,
+      "min": 0,
+      "max": 77,
+      "mean": 0.25760649087221094,
+      "occluder": true
+    },
+    {
+      "name": "mb_0091_little",
+      "vertices": 231,
+      "offset": 86642,
+      "min": 0,
+      "max": 31,
+      "mean": 2.329004329004329,
+      "occluder": true
+    },
+    {
+      "name": "mb_0092_little",
+      "vertices": 429,
+      "offset": 86873,
+      "min": 0,
+      "max": 103,
+      "mean": 11.972027972027972,
+      "occluder": true
+    },
+    {
+      "name": "mb_0093_distal",
+      "vertices": 1147,
+      "offset": 87302,
+      "min": 0,
+      "max": 9,
+      "mean": 0.1002615518744551,
+      "occluder": true
+    },
+    {
+      "name": "mb_0094_distal",
+      "vertices": 231,
+      "offset": 88449,
+      "min": 0,
+      "max": 65,
+      "mean": 7.285714285714286,
+      "occluder": true
+    },
+    {
+      "name": "mb_0095_glove_right",
+      "vertices": 1702,
+      "offset": 88680,
+      "min": 0,
+      "max": 223,
+      "mean": 49.46180963572268,
+      "occluder": true
+    },
+    {
+      "name": "mb_0096_glove_right",
+      "vertices": 1397,
+      "offset": 90382,
+      "min": 0,
+      "max": 185,
+      "mean": 37.42877594846099,
+      "occluder": true
+    },
+    {
+      "name": "mb_0097_glove_right",
+      "vertices": 1702,
+      "offset": 91779,
+      "min": 0,
+      "max": 217,
+      "mean": 37.95417156286722,
+      "occluder": true
+    },
+    {
+      "name": "mb_0098_glove_right",
+      "vertices": 462,
+      "offset": 93481,
+      "min": 0,
+      "max": 198,
+      "mean": 42.55194805194805,
+      "occluder": true
+    },
+    {
+      "name": "mb_0099_glove_right",
+      "vertices": 231,
+      "offset": 93943,
+      "min": 0,
+      "max": 178,
+      "mean": 48.96536796536797,
+      "occluder": true
+    },
+    {
+      "name": "mb_0100_index",
+      "vertices": 231,
+      "offset": 94174,
+      "min": 0,
+      "max": 229,
+      "mean": 75.23376623376623,
+      "occluder": true
+    },
+    {
+      "name": "mb_0101_index",
+      "vertices": 493,
+      "offset": 94405,
+      "min": 0,
+      "max": 209,
+      "mean": 29.377281947261665,
+      "occluder": true
+    },
+    {
+      "name": "mb_0102_index",
+      "vertices": 231,
+      "offset": 94898,
+      "min": 0,
+      "max": 220,
+      "mean": 92.28571428571429,
+      "occluder": true
+    },
+    {
+      "name": "mb_0103_index",
+      "vertices": 429,
+      "offset": 95129,
+      "min": 0,
+      "max": 2,
+      "mean": 0.08857808857808858,
+      "occluder": true
+    },
+    {
+      "name": "mb_0104_distal",
+      "vertices": 1147,
+      "offset": 95558,
+      "min": 0,
+      "max": 155,
+      "mean": 3.3635571054925895,
+      "occluder": true
+    },
+    {
+      "name": "mb_0105_distal",
+      "vertices": 231,
+      "offset": 96705,
+      "min": 0,
+      "max": 173,
+      "mean": 33.95238095238095,
+      "occluder": true
+    },
+    {
+      "name": "mb_0106_middle",
+      "vertices": 231,
+      "offset": 96936,
+      "min": 0,
+      "max": 157,
+      "mean": 21.662337662337663,
+      "occluder": true
+    },
+    {
+      "name": "mb_0107_middle",
+      "vertices": 493,
+      "offset": 97167,
+      "min": 0,
+      "max": 4,
+      "mean": 0.008113590263691683,
+      "occluder": true
+    },
+    {
+      "name": "mb_0108_middle",
+      "vertices": 231,
+      "offset": 97660,
+      "min": 0,
+      "max": 84,
+      "mean": 8.683982683982684,
+      "occluder": true
+    },
+    {
+      "name": "mb_0109_middle",
+      "vertices": 429,
+      "offset": 97891,
+      "min": 0,
+      "max": 1,
+      "mean": 0.016317016317016316,
+      "occluder": true
+    },
+    {
+      "name": "mb_0110_distal",
+      "vertices": 1147,
+      "offset": 98320,
+      "min": 0,
+      "max": 25,
+      "mean": 0.4106364428945074,
+      "occluder": true
+    },
+    {
+      "name": "mb_0111_distal",
+      "vertices": 231,
+      "offset": 99467,
+      "min": 0,
+      "max": 100,
+      "mean": 12.575757575757576,
+      "occluder": true
+    },
+    {
+      "name": "mb_0112_ring",
+      "vertices": 231,
+      "offset": 99698,
+      "min": 0,
+      "max": 112,
+      "mean": 14.696969696969697,
+      "occluder": true
+    },
+    {
+      "name": "mb_0113_ring",
+      "vertices": 493,
+      "offset": 99929,
+      "min": 0,
+      "max": 0,
+      "mean": 0.0,
+      "occluder": true
+    },
+    {
+      "name": "mb_0114_ring",
+      "vertices": 231,
+      "offset": 100422,
+      "min": 0,
+      "max": 46,
+      "mean": 4.367965367965368,
+      "occluder": true
+    },
+    {
+      "name": "mb_0115_ring",
+      "vertices": 429,
+      "offset": 100653,
+      "min": 0,
+      "max": 124,
+      "mean": 3.5477855477855478,
+      "occluder": true
+    },
+    {
+      "name": "mb_0116_distal",
+      "vertices": 1147,
+      "offset": 101082,
+      "min": 0,
+      "max": 9,
+      "mean": 0.13339145597210114,
+      "occluder": true
+    },
+    {
+      "name": "mb_0117_distal",
+      "vertices": 231,
+      "offset": 102229,
+      "min": 0,
+      "max": 82,
+      "mean": 8.818181818181818,
+      "occluder": true
+    },
+    {
+      "name": "mb_0118_little",
+      "vertices": 231,
+      "offset": 102460,
+      "min": 0,
+      "max": 96,
+      "mean": 12.787878787878787,
+      "occluder": true
+    },
+    {
+      "name": "mb_0119_little",
+      "vertices": 493,
+      "offset": 102691,
+      "min": 0,
+      "max": 72,
+      "mean": 0.2535496957403651,
+      "occluder": true
+    },
+    {
+      "name": "mb_0120_little",
+      "vertices": 231,
+      "offset": 103184,
+      "min": 0,
+      "max": 38,
+      "mean": 2.5454545454545454,
+      "occluder": true
+    },
+    {
+      "name": "mb_0121_little",
+      "vertices": 429,
+      "offset": 103415,
+      "min": 0,
+      "max": 110,
+      "mean": 12.17016317016317,
+      "occluder": true
+    },
+    {
+      "name": "mb_0122_distal",
+      "vertices": 1147,
+      "offset": 103844,
+      "min": 0,
+      "max": 8,
+      "mean": 0.09415867480383609,
+      "occluder": true
+    },
+    {
+      "name": "mb_0123_distal",
+      "vertices": 231,
+      "offset": 104991,
+      "min": 0,
+      "max": 74,
+      "mean": 6.9393939393939394,
+      "occluder": true
+    },
+    {
+      "name": "mb_0124_forearm_left",
+      "vertices": 4477,
+      "offset": 105222,
+      "min": 0,
+      "max": 211,
+      "mean": 26.375251284342195,
+      "occluder": true
+    },
+    {
+      "name": "mb_0125_part",
+      "vertices": 493,
+      "offset": 109699,
+      "min": 0,
+      "max": 76,
+      "mean": 7.089249492900609,
+      "occluder": true
+    },
+    {
+      "name": "mb_0126_forearm_right",
+      "vertices": 4477,
+      "offset": 110192,
+      "min": 0,
+      "max": 206,
+      "mean": 26.12955103864195,
+      "occluder": true
+    },
+    {
+      "name": "mb_0127_part",
+      "vertices": 493,
+      "offset": 114669,
+      "min": 0,
+      "max": 86,
+      "mean": 6.963488843813387,
+      "occluder": true
+    },
+    {
+      "name": "mb_0128_brake_discs",
+      "vertices": 297,
+      "offset": 115162,
+      "min": 0,
+      "max": 198,
+      "mean": 39.9023569023569,
+      "occluder": true
+    },
+    {
+      "name": "mb_0129_brake_discs",
+      "vertices": 297,
+      "offset": 115459,
+      "min": 0,
+      "max": 145,
+      "mean": 15.013468013468014,
+      "occluder": true
+    },
+    {
+      "name": "mb_0130_brake_discs",
+      "vertices": 297,
+      "offset": 115756,
+      "min": 0,
+      "max": 199,
+      "mean": 39.7003367003367,
+      "occluder": true
+    },
+    {
+      "name": "mb_0131_brake_discs",
+      "vertices": 297,
+      "offset": 116053,
+      "min": 0,
+      "max": 145,
+      "mean": 14.643097643097644,
+      "occluder": true
+    },
+    {
+      "name": "mb_0132_wheel_fl",
+      "vertices": 513,
+      "offset": 116350,
+      "min": 0,
+      "max": 255,
+      "mean": 165.2046783625731,
+      "occluder": true
+    },
+    {
+      "name": "mb_0133_wheel_fl",
+      "vertices": 785,
+      "offset": 116863,
+      "min": 0,
+      "max": 255,
+      "mean": 45.4687898089172,
+      "occluder": true
+    },
+    {
+      "name": "mb_0134_wheel_fl_decal",
+      "vertices": 4,
+      "offset": 117648,
+      "min": 255,
+      "max": 255,
+      "mean": 255.0,
+      "occluder": false
+    },
+    {
+      "name": "mb_0135_wheel_fl",
+      "vertices": 1139,
+      "offset": 117652,
+      "min": 0,
+      "max": 255,
+      "mean": 96.36435469710273,
+      "occluder": true
+    },
+    {
+      "name": "mb_0136_wheel_fl",
+      "vertices": 1029,
+      "offset": 118791,
+      "min": 0,
+      "max": 242,
+      "mean": 24.97667638483965,
+      "occluder": true
+    },
+    {
+      "name": "mb_0137_wheel_fl",
+      "vertices": 40,
+      "offset": 119820,
+      "min": 0,
+      "max": 255,
+      "mean": 107.8,
+      "occluder": true
+    },
+    {
+      "name": "mb_0138_suspension_fl",
+      "vertices": 882,
+      "offset": 119860,
+      "min": 0,
+      "max": 251,
+      "mean": 79.8219954648526,
+      "occluder": true,
+      "source_index": 173
+    },
+    {
+      "name": "mb_0139_suspension_fl",
+      "vertices": 1356,
+      "offset": 120742,
+      "min": 0,
+      "max": 219,
+      "mean": 20.8952802359882,
+      "occluder": true,
+      "source_index": 174
+    },
+    {
+      "name": "mb_0140_suspension_fl",
+      "vertices": 1608,
+      "offset": 122098,
+      "min": 0,
+      "max": 235,
+      "mean": 41.759328358208954,
+      "occluder": true,
+      "source_index": 175
+    },
+    {
+      "name": "mb_0141_wheel_rl",
+      "vertices": 513,
+      "offset": 123706,
+      "min": 0,
+      "max": 255,
+      "mean": 147.49122807017545,
+      "occluder": true
+    },
+    {
+      "name": "mb_0142_wheel_rl",
+      "vertices": 785,
+      "offset": 124219,
+      "min": 0,
+      "max": 255,
+      "mean": 42.79745222929936,
+      "occluder": true
+    },
+    {
+      "name": "mb_0143_wheel_rl_decal",
+      "vertices": 4,
+      "offset": 125004,
+      "min": 255,
+      "max": 255,
+      "mean": 255.0,
+      "occluder": false
+    },
+    {
+      "name": "mb_0144_wheel_rl",
+      "vertices": 1139,
+      "offset": 125008,
+      "min": 0,
+      "max": 255,
+      "mean": 96.39157155399474,
+      "occluder": true
+    },
+    {
+      "name": "mb_0145_wheel_rl",
+      "vertices": 1029,
+      "offset": 126147,
+      "min": 0,
+      "max": 242,
+      "mean": 24.94849368318756,
+      "occluder": true
+    },
+    {
+      "name": "mb_0146_wheel_rl",
+      "vertices": 40,
+      "offset": 127176,
+      "min": 0,
+      "max": 255,
+      "mean": 107.775,
+      "occluder": true
+    },
+    {
+      "name": "mb_0147_suspension_rl",
+      "vertices": 256,
+      "offset": 127216,
+      "min": 0,
+      "max": 77,
+      "mean": 4.46484375,
+      "occluder": true
+    },
+    {
+      "name": "mb_0148_suspension_rl",
+      "vertices": 64,
+      "offset": 127472,
+      "min": 0,
+      "max": 177,
+      "mean": 38.140625,
+      "occluder": true
+    },
+    {
+      "name": "mb_0149_suspension_rl",
+      "vertices": 64,
+      "offset": 127536,
+      "min": 0,
+      "max": 92,
+      "mean": 5.953125,
+      "occluder": true
+    },
+    {
+      "name": "mb_0150_wheel_fr",
+      "vertices": 513,
+      "offset": 127600,
+      "min": 0,
+      "max": 255,
+      "mean": 164.4600389863548,
+      "occluder": true
+    },
+    {
+      "name": "mb_0151_wheel_fr",
+      "vertices": 785,
+      "offset": 128113,
+      "min": 0,
+      "max": 255,
+      "mean": 46.01910828025478,
+      "occluder": true
+    },
+    {
+      "name": "mb_0152_wheel_fr_decal",
+      "vertices": 4,
+      "offset": 128898,
+      "min": 255,
+      "max": 255,
+      "mean": 255.0,
+      "occluder": false
+    },
+    {
+      "name": "mb_0153_wheel_fr",
+      "vertices": 1139,
+      "offset": 128902,
+      "min": 0,
+      "max": 255,
+      "mean": 96.42142230026339,
+      "occluder": true
+    },
+    {
+      "name": "mb_0154_wheel_fr",
+      "vertices": 1029,
+      "offset": 130041,
+      "min": 0,
+      "max": 244,
+      "mean": 24.90184645286686,
+      "occluder": true
+    },
+    {
+      "name": "mb_0155_wheel_fr",
+      "vertices": 40,
+      "offset": 131070,
+      "min": 0,
+      "max": 255,
+      "mean": 108.125,
+      "occluder": true
+    },
+    {
+      "name": "mb_0156_suspension_fr",
+      "vertices": 882,
+      "offset": 131110,
+      "min": 0,
+      "max": 252,
+      "mean": 79.58163265306122,
+      "occluder": true,
+      "source_index": 192
+    },
+    {
+      "name": "mb_0157_suspension_fr",
+      "vertices": 1356,
+      "offset": 131992,
+      "min": 0,
+      "max": 217,
+      "mean": 21.320058997050147,
+      "occluder": true,
+      "source_index": 193
+    },
+    {
+      "name": "mb_0158_suspension_fr",
+      "vertices": 1608,
+      "offset": 133348,
+      "min": 0,
+      "max": 235,
+      "mean": 41.81405472636816,
+      "occluder": true,
+      "source_index": 194
+    },
+    {
+      "name": "mb_0159_wheel_rr",
+      "vertices": 513,
+      "offset": 134956,
+      "min": 0,
+      "max": 255,
+      "mean": 147.94346978557505,
+      "occluder": true
+    },
+    {
+      "name": "mb_0160_wheel_rr",
+      "vertices": 785,
+      "offset": 135469,
+      "min": 0,
+      "max": 255,
+      "mean": 41.24968152866242,
+      "occluder": true
+    },
+    {
+      "name": "mb_0161_wheel_rr_decal",
+      "vertices": 4,
+      "offset": 136254,
+      "min": 255,
+      "max": 255,
+      "mean": 255.0,
+      "occluder": false
+    },
+    {
+      "name": "mb_0162_wheel_rr",
+      "vertices": 1139,
+      "offset": 136258,
+      "min": 0,
+      "max": 255,
+      "mean": 96.44249341527656,
+      "occluder": true
+    },
+    {
+      "name": "mb_0163_wheel_rr",
+      "vertices": 1029,
+      "offset": 137397,
+      "min": 0,
+      "max": 244,
+      "mean": 24.862001943634596,
+      "occluder": true
+    },
+    {
+      "name": "mb_0164_wheel_rr",
+      "vertices": 40,
+      "offset": 138426,
+      "min": 0,
+      "max": 255,
+      "mean": 108.525,
+      "occluder": true
+    },
+    {
+      "name": "mb_0165_suspension_rr",
+      "vertices": 256,
+      "offset": 138466,
+      "min": 0,
+      "max": 62,
+      "mean": 4.1953125,
+      "occluder": true
+    },
+    {
+      "name": "mb_0166_suspension_rr",
+      "vertices": 64,
+      "offset": 138722,
+      "min": 0,
+      "max": 179,
+      "mean": 39.140625,
+      "occluder": true
+    },
+    {
+      "name": "mb_0167_suspension_rr",
+      "vertices": 64,
+      "offset": 138786,
+      "min": 0,
+      "max": 93,
+      "mean": 5.71875,
+      "occluder": true
+    }
+  ],
+  "previous_remap": {
+    "source_sha256": "12256ed8a45051605f533693b7c6713e7234b0ab939d52eb4d71132df70cb6bc",
+    "indices": [
+      42,
+      43,
+      138,
+      139,
+      140,
+      156,
+      157,
+      158
+    ],
+    "samples": 192,
+    "angles": [
+      0
+    ],
+    "distances": [
+      0.045,
+      0.19,
+      0.62
+    ],
+    "weights": [
+      0.14,
+      0.27,
+      0.59
+    ]
+  }
+}

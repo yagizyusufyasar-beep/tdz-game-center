@@ -1,0 +1,29 @@
+{
+ "track": "monza",
+ "lengthM": 5793.0,
+ "sunAzimuthDeg": 258.0,
+ "sunElevationDeg": 33.5,
+ "roadMaxRU": 13.0,
+ "roadCols": 1,
+ "hasGI": true,
+ "giScale": 3.2,
+ "heroLmScale": 3.2,
+ "bounces": {
+  "max": 8,
+  "diffuse": 4,
+  "glossy": 4,
+  "transparent": 16
+ },
+ "nearBounds": {
+  "x0": -806.35,
+  "x1": 2068.65,
+  "z0": -2492.68,
+  "z1": 1307.3200000000002
+ },
+ "farBounds": {
+  "x0": -7368.85,
+  "x1": 8631.15,
+  "z0": -8592.68,
+  "z1": 7407.32
+ }
+}

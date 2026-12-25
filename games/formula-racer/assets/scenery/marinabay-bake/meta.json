@@ -1,0 +1,47 @@
+{
+ "track": "marinabay",
+ "night": true,
+ "lengthM": 4927.0,
+ "roadMaxRU": 13.0,
+ "roadCols": 2,
+ "hasGI": true,
+ "giScale": 3.2,
+ "heroLmScale": 3.2,
+ "bounces": 8,
+ "nearBounds": {
+  "x0": -2233.94,
+  "x1": 816.06,
+  "z0": -1284.22,
+  "z1": 1240.78
+ },
+ "farBounds": {
+  "x0": -8708.94,
+  "x1": 7291.06,
+  "z0": -8021.72,
+  "z1": 7978.28
+ },
+ "device": "CUDA",
+ "samples": {
+  "road": 40,
+  "terrain": 24,
+  "buildings": 128,
+  "ambientOcclusion": 64,
+  "indirectProof": 20,
+  "lane": 40,
+  "direct": 12
+ },
+ "architectureScale": 1.68,
+ "encoding": "sqrt(E / (E + 2.35))",
+ "architectureSize": [
+  4608,
+  4608
+ ],
+ "roadSize": [
+  256,
+  8192
+ ],
+ "terrainSize": [
+  2048,
+  2048
+ ]
+}

@@ -1,0 +1,125 @@
+Whitepass 4×4  /  Location audio
+
+All source sounds below were published under CC0 1.0 on Freesound.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Edits include excerpting, mono downmix, EQ, normalization, looping and MP3 encoding. In-game editing includes changes of speed and pitch and layering. Some effects combine or repurpose field recordings.
+
+start.mp3   /   Diesel engine Startup and Stutdown by roboroo
+https://freesound.org/s/436793/
+
+stall.mp3   /   Diesel engine Startup and Stutdown by roboroo
+https://freesound.org/s/436793/
+
+idle.mp3   /   Diesel idle 1.wav by C-V
+https://freesound.org/s/565598/
+
+lug.mp3   /   Truck Engine (Diesel) by Spencer_Eisenhauer
+https://freesound.org/s/611760/
+
+drive.mp3   /   4WD Engine & Rev.wav by Alex_hears_things
+https://freesound.org/s/379914/
+
+rev.mp3   /   Diesel Start-Idle-Revs MZ000004.wav by DAVESTALKER
+https://freesound.org/s/443319/
+
+turbo.mp3   /   Turbo Spooling and Blow Off.WAV by EwanPenman11
+https://freesound.org/s/659544/
+
+dump.mp3   /   Turbo Spooling and Blow Off.WAV by EwanPenman11
+https://freesound.org/s/659544/
+
+shift.mp3   /   Gear Shift by microman502
+https://freesound.org/s/818294/
+
+parking.mp3   /   Handbrake Engage, Disengage by microman502
+https://freesound.org/s/818295/
+
+coupler.mp3   /   Metallic clunk.wav by michael_grinnell
+https://freesound.org/s/512475/
+
+thud.mp3   /   #2 Thump Metal .wav by LittleLuigi
+https://freesound.org/s/363463/
+
+flex.mp3   /   Car_Suspension_Creak.aif by nmscher
+https://freesound.org/s/86234/
+
+wood.mp3   /   tree_creak_4 by Comradar
+https://freesound.org/s/797994/
+
+winch.mp3   /   ratchet pulley winch pull metal plastic junk slide rattle.flac by kyles
+https://freesound.org/s/454148/
+
+ratchet.mp3   /   Ratchet strap-2 by nikerk
+https://freesound.org/s/812052/
+
+mud.mp3   /   walking through thick wet mud.wav by walthamstow_walker
+https://freesound.org/s/543775/
+
+puddle.mp3   /   Car driving in exterior, Toyota Landcruiser 4x4, motor, dirt road, gravel, puddle mud, offroad, microphone outside the window by felix.blume
+https://freesound.org/s/668552/
+
+snow.mp3   /   auto car passby slow on snow crunchy.flac by kyles
+https://freesound.org/s/450715/
+
+crush.mp3   /   crunching snow.mp3 by deia15
+https://freesound.org/s/91322/
+
+dirt.mp3   /   Car driving on a gravel dirt road, close recording of front wheel from outside by felix.blume
+https://freesound.org/s/685231/
+
+water.mp3   /   R23-07-Fast Water Running.wav by craigsmith
+https://freesound.org/s/482844/
+
+splash.mp3   /   121023 Car passes wet street rain splash, urban residential, Toronto.wav by TRP
+https://freesound.org/s/616807/
+
+wind.mp3   /   forest light wind through bare trees winter GREAT FOR FALLING SNOW.flac by kyles
+https://freesound.org/s/637566/
+
+woods.mp3   /   Wind and Ambient in Pine Forest.mp3 by setcookie
+https://freesound.org/s/654566/
+
+rain.mp3   /   Rainy forest by Throndronis
+https://freesound.org/s/799518/
+
+gale.mp3   /   WInter storm wind lashing snow DISTILERY 190212.flac by TRP
+https://freesound.org/s/574552/
+
+Whitepass 4×4  /  Powertrain update
+The following Freesound location recordings were released under CC0 1.0 by their creators.
+Edits include trimming, equalization, pitch tracking and correction, loop matching, and compression.
+The exhaust pulse resonator adds original procedural audio to these recordings.
+
+tail.mp3   /   Diesel Start-Idle-Revs MZ000004.wav by DAVESTALKER
+https://freesound.org/s/443319/
+
+growl.mp3   /   3008gtrevving.wav by Mihacappy
+https://freesound.org/s/865222/
+
+torque.mp3   /   Diesel Start-Idle-Revs MZ000004.wav by DAVESTALKER
+https://freesound.org/s/443319/
+
+roar.mp3   /   3008gtrevving.wav by Mihacappy
+https://freesound.org/s/865222/
+
+horn.mp3   /   Car_horn_long.wav by deleted_user_2104797
+https://freesound.org/s/164627/
+
+wiper.mp3   /   Windscreen Wipers in the Rain Loop (3) by OwlStorm
+https://freesound.org/s/541292/
+
+overrun.mp3   /   Diesel Start-Idle-Revs MZ000004.wav by DAVESTALKER
+https://freesound.org/s/443319/
+
+stress.mp3   /   Old_Truck_Metal_Squeaks-Creaks-Rattle-Impact_Small_Squeaks_Tension_Press_Release.wav by dilsun
+https://freesound.org/s/508276/
+
+suction.mp3   /   Walking on Squelchy Mud by biffa
+https://freesound.org/s/657869/
+
+wheelspin.mp3   /   S07-20 car stuck in mud; medium distance engine revs; wheels spin.wav by craigsmith
+https://freesound.org/s/675266/
+
+The stress sound uses a truck metal creak as a tension cue. Suction uses muddy footsteps.
+Wheelspin comes from a car spinning its wheels in mud. The two-note horn is a layered car horn.

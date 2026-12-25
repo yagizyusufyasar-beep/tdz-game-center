@@ -1,0 +1,14 @@
+Both files are released under CC0 1.0 Universal. The publishers' rights statements are also embedded in each file's glTF asset metadata.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+tevy.glb — Crew-Cab Pickup, v1 LOD0, tevy.dev
+Source https://tevy.dev/models/pickup-truck
+File https://tevy.dev/models/pickup-truck/v1/lod0.glb
+43,964 triangles, 28 named materials.
+
+crew.glb — Pickup truck, full-size crew cab 5.9 m, 1.7 m bed, Innerscene Corp.
+Source https://www.innerscene.com/tools/library/3d-parts/pickup-truck-full-size-crew-cab-5-9-m-1-7-m-bed-1bd52d3b
+File https://www.innerscene.com/api/library/pickup-truck-full-size-crew-cab-5-9-m-1-7-m-bed-1bd52d3b/download
+31,648 triangles, 17 materials.
+8387c676ae953c00727bb8873cbd101673a36d796eecb913a494b2d6fc3019d7  crew.glb
+aad5d59ed3c8dc914a42957f7b40d031b04d69cf33921e41c7f24b6381024d89  tevy.glb

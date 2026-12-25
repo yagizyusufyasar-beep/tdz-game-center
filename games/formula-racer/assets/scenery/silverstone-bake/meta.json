@@ -1,0 +1,36 @@
+{
+ "track": "silverstone",
+ "lengthM": 5891.0,
+ "sunAzimuthDeg": 215.0,
+ "sunElevationDeg": 42.0,
+ "roadMaxRU": 13.0,
+ "roadCols": 2,
+ "hasGI": true,
+ "giScale": 3.2,
+ "nearBounds": {
+  "x0": -857.09,
+  "x1": 1792.9099999999999,
+  "z0": -1991.22,
+  "z1": 1333.78
+ },
+ "farBounds": {
+  "x0": -12040.86,
+  "x1": 12959.14,
+  "z0": -12831.2,
+  "z1": 12168.8
+ },
+ "bounces": 8,
+ "architectureScale": 2.25,
+ "roadSize": [
+  256,
+  8192
+ ],
+ "terrainSize": [
+  2048,
+  2048
+ ],
+ "architectureSize": [
+  3072,
+  3072
+ ]
+}

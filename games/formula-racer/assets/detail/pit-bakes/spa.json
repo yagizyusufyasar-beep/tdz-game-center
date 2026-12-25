@@ -1,0 +1,16 @@
+{
+  "track": "spa",
+  "u0": -16.07332649230957,
+  "u1": 8.87308349609375,
+  "v0": 6790,
+  "v1": 7556,
+  "encoding": "sqrt(indirect/4), direct irradiance alpha",
+  "layout": "floor:left half; outer wall:third quarter; inner wall:last quarter",
+  "width": 1024,
+  "height": 2048,
+  "samples": 128,
+  "bounces": 8,
+  "day": true,
+  "meshes": 20,
+  "receiver_meshes": 6
+}

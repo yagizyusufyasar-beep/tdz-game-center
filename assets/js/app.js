@@ -13,7 +13,10 @@
   const IS_FILE = location.protocol === 'file:';
   const REDUCED_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const HERO_INTERVAL = 6500;
-  const MODAL_IDS = ['detailModal', 'controlsModal', 'serverModal'];
+  const MODAL_IDS = [
+    'detailModal', 'controlsModal', 'serverModal', 'helpModal',
+    'plansModal', 'planConfirmModal', 'accountModal', 'adminModal', 'friendsModal'
+  ];
   const STORE = {
     fav: 'tdzgc_favorites_v1',
     recent: 'tdzgc_recent_v1',
@@ -115,6 +118,9 @@
     el.hero = $('#hero');
     el.popularSection = $('#popularSection');
     el.popularGrid = $('#popularGrid');
+    el.collectionsSection = $('#collectionsSection');
+    el.collectionsGrid = $('#collectionsGrid');
+    el.collectionsCount = $('#collectionsCount');
     el.grid = $('#gameGrid');
     el.gridTitle = $('#gridTitle');
     el.gridCount = $('#gridCount');
@@ -167,6 +173,13 @@
   }
 
   /* ------------------------------ Toast ------------------------------ */
+  function notifyGameverse(event, detail) {
+    try {
+      const gv = window.TDZGameverse;
+      if (gv && typeof gv[event] === 'function') gv[event](detail);
+    } catch (_) { /* Gameverse katmanı yoksa portal çalışmaya devam eder */ }
+  }
+
   function showToast(message, iconName) {
     if (!el.toastWrap) return;
     const toast = document.createElement('div');
@@ -183,6 +196,7 @@
   /* ------------------------------ Kategori / Sayılar ------------------------------ */
   function categoryCount(catId) {
     if (catId === 'all' || catId === 'popular') return GAMES.length;
+    if (catId === 'new') return GAMES.filter((g) => g.isNew).length;
     if (catId === 'favorites') return state.favorites.size;
     if (catId === 'recent') return state.recent.length;
     return GAMES.filter((g) => g.genres.indexOf(catId) !== -1).length;
@@ -210,7 +224,7 @@
     el.favTopCount.textContent = String(state.favorites.size);
   }
   function updateMetaCounts() {
-    if (el.sideFootMeta) el.sideFootMeta.textContent = 'v1.1 · ' + GAMES.length + ' oyun · Yerel arşiv';
+    if (el.sideFootMeta) el.sideFootMeta.textContent = 'v1.3 · ' + GAMES.length + ' oyun · Yerel arşiv';
     if (el.footerMeta) el.footerMeta.textContent = 'Yerel oyun portalı · ' + GAMES.length + ' oyun · Tek tıkla oyna';
   }
 
@@ -344,10 +358,54 @@
     el.popularGrid.innerHTML = top.map((g, i) => buildCard(g, { rank: i + 1 })).join('');
   }
 
+  /* ------------------------------ Koleksiyonlar ------------------------------ */
+  function renderCollections(show) {
+    const collections = Array.isArray(window.TDZ_COLLECTIONS) ? window.TDZ_COLLECTIONS : [];
+    if (!el.collectionsSection) return;
+    el.collectionsSection.hidden = !show || !collections.length;
+    if (!show || !collections.length) {
+      if (el.collectionsGrid) el.collectionsGrid.innerHTML = '';
+      return;
+    }
+    if (el.collectionsCount) el.collectionsCount.textContent = collections.length + ' liste';
+    el.collectionsGrid.innerHTML = collections.map((c, i) => {
+      const count = (c.games || []).filter((id) => GAME_MAP.has(id)).length;
+      if (!count) return '';
+      return '<article class="coll-card" style="--g:' + (c.accent || '#7c5cff') + ';--g2:' + (c.accent2 || '#34d3ff') + ';animation-delay:' + (i * 55) + 'ms">' +
+        '<div class="coll-art"><img src="' + esc(c.cover || '') + '" alt="" decoding="async" loading="lazy"></div>' +
+        '<div class="coll-shade"></div>' +
+        '<div class="coll-body">' +
+          '<span class="coll-ico">' + icon(c.icon || 'sparkles') + '</span>' +
+          '<div class="coll-text"><h3>' + esc(c.title) + '</h3><p>' + esc(c.tagline || '') + '</p></div>' +
+          '<div class="coll-foot">' +
+            '<span>' + count + ' oyun</span>' +
+            '<button class="coll-play" type="button" data-collection="' + esc(c.id) + '" aria-label="' + esc(c.title) + ' koleksiyonundan rastgele oyun aç">' + icon('play', 'fill') + ' Oyna</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  function openCollection(id) {
+    const collections = Array.isArray(window.TDZ_COLLECTIONS) ? window.TDZ_COLLECTIONS : [];
+    const coll = collections.find((c) => c.id === id);
+    if (!coll) return;
+    let pool = (coll.games || []).map((gid) => GAME_MAP.get(gid)).filter(Boolean);
+    if (IS_FILE) {
+      const playable = pool.filter((g) => g.fileOk);
+      if (!playable.length) { openModal('serverModal'); return; }
+      pool = playable;
+    }
+    if (pool.length > 1 && state.currentGame) pool = pool.filter((g) => g.id !== state.currentGame.id);
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pick) openGame(pick.id);
+  }
+
   function getSectionTitle() {
     if (state.query) return 'Arama Sonuçları';
     if (state.category === 'all') return 'Tüm Oyunlar';
     if (state.category === 'popular') return 'Popüler Oyunlar';
+    if (state.category === 'new') return 'Yeni Çıkanlar';
     if (state.category === 'favorites') return 'Favorilerim';
     if (state.category === 'recent') return 'Son Oynadıklarım';
     const cat = CAT_MAP.get(state.category);
@@ -364,6 +422,8 @@
     } else if (state.category === 'recent') {
       list = state.recent.map((id) => GAME_MAP.get(id)).filter(Boolean);
       if (state.sort === 'recommended') return list; // son oynanma sırası korunur
+    } else if (state.category === 'new') {
+      list = GAMES.filter((g) => g.isNew || /yeni/i.test(g.badge || ''));
     } else if (state.category === 'all' || state.category === 'popular') {
       list = GAMES.slice();
     } else {
@@ -371,7 +431,7 @@
     }
 
     let sort = state.sort;
-    if (state.category === 'popular' && !hasQuery && sort === 'recommended') sort = 'popular';
+    if ((state.category === 'popular' || state.category === 'new') && !hasQuery && sort === 'recommended') sort = 'popular';
 
     list = list.slice();
     if (sort === 'az') list.sort((a, b) => a.title.localeCompare(b.title, 'tr'));
@@ -443,6 +503,7 @@
     const hasQuery = state.query.length > 0;
     const showHero = !hasQuery && (state.category === 'all' || state.category === 'popular');
     const showPopular = !hasQuery && state.category === 'all';
+    const showCollections = !hasQuery && state.category === 'all';
 
     if (el.hero.hidden === showHero) {
       el.hero.hidden = !showHero;
@@ -451,6 +512,7 @@
     el.popularSection.hidden = !showPopular;
 
     renderPopularRow(showPopular);
+    renderCollections(showCollections);
     renderGrid();
     renderSidebar();
     updateFavTop();
@@ -742,6 +804,7 @@
     el.playerNewTab.href = IS_FILE ? game.url + 'index.html' : game.url;
     updatePlayerFav();
 
+    notifyGameverse('onGameStart', { id: game.id, title: game.title });
     showLoading(game);
     loadFrame(game);
 
@@ -767,6 +830,7 @@
 
   function closePlayerNow() {
     if (!state.currentGame) return;
+    notifyGameverse('onGameEnd', { id: state.currentGame.id });
     state.currentGame = null;
     el.player.hidden = true;
     el.player.setAttribute('aria-hidden', 'true');
@@ -858,7 +922,7 @@
       return;
     }
     if (state.currentGame) closePlayerNow();
-    const match = hash.match(/^#tur\/([a-z]+)$/);
+    const match = hash.match(/^#tur\/([a-z0-9-]+)$/);
     const cat = match && CAT_MAP.has(match[1]) ? match[1] : 'all';
     applyCategory(cat, { fromHash: true });
   }
@@ -931,6 +995,9 @@
 
       const detailEl = target.closest('[data-detail]');
       if (detailEl) { e.preventDefault(); openDetail(detailEl.getAttribute('data-detail')); return; }
+
+      const collEl = target.closest('[data-collection]');
+      if (collEl) { e.preventDefault(); openCollection(collEl.getAttribute('data-collection')); return; }
 
       const catEl = target.closest('[data-cat]');
       if (catEl) { e.preventDefault(); selectCategory(catEl.getAttribute('data-cat')); return; }
@@ -1014,6 +1081,59 @@
     }, true);
   }
 
+  /* ------------------------------ Katalog Yenileme (Gameverse Admin) ------------------------------ */
+  /* Yönetim paneli oyun/kategori eklediğinde veya kaldırdığında çağrılır. */
+  function refreshCatalog() {
+    const nextGames = Array.isArray(window.TDZ_GAMES) ? window.TDZ_GAMES : [];
+    const nextCats = Array.isArray(window.TDZ_CATEGORIES) ? window.TDZ_CATEGORIES : [];
+
+    GAMES.length = 0;
+    nextGames.forEach((g) => GAMES.push(g));
+    CATEGORIES.length = 0;
+    nextCats.forEach((c) => CATEGORIES.push(c));
+    GAME_MAP.clear();
+    GAMES.forEach((g) => GAME_MAP.set(g.id, g));
+    CAT_MAP.clear();
+    CATEGORIES.forEach((c) => CAT_MAP.set(c.id, c));
+
+    state.favorites = new Set(Array.from(state.favorites).filter((id) => GAME_MAP.has(id)));
+    state.recent = sanitizeIdList(state.recent);
+    state.plays = sanitizePlays(state.plays);
+    saveJSON(STORE.fav, Array.from(state.favorites));
+    saveJSON(STORE.recent, state.recent);
+    saveJSON(STORE.plays, state.plays);
+
+    if (state.detailId && !GAME_MAP.has(state.detailId)) { state.detailId = null; closeModal('detailModal', true); }
+    if (state.controlsId && !GAME_MAP.has(state.controlsId)) { state.controlsId = null; closeModal('controlsModal', true); }
+    if (state.currentGame && !GAME_MAP.has(state.currentGame.id)) {
+      const wasPushed = state.playerPushed;
+      state.playerPushed = false;
+      if (wasPushed) history.replaceState(null, '', '#/');
+      closePlayerNow();
+    }
+    if (!CAT_MAP.has(state.category)) {
+      state.category = 'all';
+      if ((location.hash || '').indexOf('#tur/') === 0) history.replaceState(null, '', '#/');
+    }
+
+    stopHeroTimer();
+    updateMetaCounts();
+    if (el.hero) renderHero();
+    updateSearchUI();
+    renderAll();
+    if (state.currentGame) updatePlayerFav();
+  }
+
+  /* ------------------------------ Gameverse Köprüsü ------------------------------ */
+  window.TDZApp = {
+    openModal: openModal,
+    closeModal: closeModal,
+    toast: showToast,
+    refreshCatalog: refreshCatalog,
+    openGame: openGame,
+    openDetail: openDetail
+  };
+
   /* ------------------------------ Başlat ------------------------------ */
   function init() {
     if (!GAMES.length) return;
@@ -1034,6 +1154,7 @@
     } else {
       syncFromHash();
     }
+    notifyGameverse('onAppReady', {});
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

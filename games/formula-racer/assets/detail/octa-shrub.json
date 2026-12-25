@@ -1,0 +1,50 @@
+{
+  "views": 8,
+  "tile": 96,
+  "size": 1536,
+  "models": 4,
+  "bound": 4.6,
+  "center": [
+    0.0,
+    1.399999976158142,
+    0.0
+  ],
+  "height": 2.6,
+  "species": [
+    {
+      "name": "Hazel / Laurel Bush",
+      "height": 2.6,
+      "radius": 2.0,
+      "polygons": 5148
+    },
+    {
+      "name": "Hedgerow / Bramble Scrub",
+      "height": 2.2,
+      "radius": 2.05,
+      "polygons": 5653
+    },
+    {
+      "name": "Woodland Bracken / Fern",
+      "height": 1.65,
+      "radius": 1.95,
+      "polygons": 2052
+    },
+    {
+      "name": "Roadside Meadow Grass",
+      "height": 1.85,
+      "radius": 1.95,
+      "polygons": 3934
+    }
+  ],
+  "method": "Blender 4.0.2 Cycles CUDA GPU full-sphere 8x8 octahedral undergrowth bake",
+  "color": {
+    "file": "octa-shrub-color.webp",
+    "sha256": "25272e9db8391edeb07357c9ff5582586c3aa5588f41728f37e95009cfef8ce5",
+    "bytes": 685220
+  },
+  "normal": {
+    "file": "octa-shrub-normal.webp",
+    "sha256": "0bfeb75328ef5d1ae5785668a11ada49fc4ebe2040cb971c6d6b22e3c35301e2",
+    "bytes": 725976
+  }
+}

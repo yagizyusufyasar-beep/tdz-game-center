@@ -1,0 +1,18 @@
+{
+  "seating": {
+    "file": "brdc-stand.jpg",
+    "source_url": "https://upload.wikimedia.org/wikipedia/commons/5/55/Silverstone_Circuit_BRDC_Grandstand_2026.jpg",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Silverstone_Circuit_BRDC_Grandstand_2026.jpg",
+    "author": "BWard 1997",
+    "license": "CC BY 4.0",
+    "date": "2026-09-27",
+    "subject": "Permanent steel grandstand outside Brooklands (T6) with a striped roof",
+    "spot": "Brooklands / Luffield (T6-T7)",
+    "station": 2000,
+    "side": "right",
+    "camera": "from the opposite side of the track, about level with the track",
+    "notes": "2026. Permanent stand: pitched lean-to roof in green and white stripes, green seats, green fascia panels with white crests, low concrete wall and board band in front, white concrete wall section."
+  },
+  "changes": "The seating texture uses two cropped sections with exposure correction.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+}

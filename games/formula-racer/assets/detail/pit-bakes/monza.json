@@ -1,0 +1,16 @@
+{
+  "track": "monza",
+  "u0": -9.014742279052735,
+  "u1": 5.967089080810547,
+  "v0": 5590,
+  "v1": 6243,
+  "encoding": "sqrt(indirect/4), direct irradiance alpha",
+  "layout": "floor:left half; outer wall:third quarter; inner wall:last quarter",
+  "width": 1024,
+  "height": 2048,
+  "samples": 128,
+  "bounces": 8,
+  "day": true,
+  "meshes": 40,
+  "receiver_meshes": 6
+}

@@ -1,0 +1,50 @@
+{
+  "views": 8,
+  "tile": 128,
+  "size": 2048,
+  "models": 4,
+  "bound": 14.0,
+  "center": [
+    0.0,
+    5.900000095367432,
+    0.0
+  ],
+  "height": 12.0,
+  "species": [
+    {
+      "name": "Norway Spruce",
+      "height": 12.0,
+      "radius": 3.5,
+      "polygons": 21362
+    },
+    {
+      "name": "Scots Pine",
+      "height": 11.7,
+      "radius": 4.7,
+      "polygons": 17057
+    },
+    {
+      "name": "European Beech",
+      "height": 11.6,
+      "radius": 5.2,
+      "polygons": 25687
+    },
+    {
+      "name": "Silver Birch",
+      "height": 11.7,
+      "radius": 4.4,
+      "polygons": 9285
+    }
+  ],
+  "method": "Blender 4.0.2 Cycles CUDA GPU full-sphere 8x8 octahedral orthographic bake; direction-neutral hemisphere AO + blended volumetric world-normal AOV + ortho depth",
+  "color": {
+    "file": "octa-eu-color.webp",
+    "sha256": "05d6f72e78af94661e6f1ab289927bd56aca3a28ad2b99c198c6b803aa15044b",
+    "bytes": 941312
+  },
+  "normal": {
+    "file": "octa-eu-normal.png",
+    "sha256": "699146e1c5ca9df72eb7c98ec230c4a971b6aad0e5712c62163d1147146cc551",
+    "bytes": 3039339
+  }
+}

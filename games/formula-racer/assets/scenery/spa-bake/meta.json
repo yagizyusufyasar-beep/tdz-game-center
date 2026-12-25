@@ -1,0 +1,33 @@
+{
+ "track": "spa",
+ "lengthM": 7004.0,
+ "sunAzimuthDeg": 246.0,
+ "sunElevationDeg": 46,
+ "roadMaxRU": 13.0,
+ "roadCols": 2,
+ "nearBounds": {
+  "x0": -1258.3,
+  "x1": 1641.7,
+  "z0": -1147.11,
+  "z1": 2527.8900000000003
+ },
+ "farBounds": {
+  "x0": -12318.93,
+  "x1": 12681.07,
+  "z0": -11812.46,
+  "z1": 13187.54
+ },
+ "hasGI": true,
+ "giScale": 3.2,
+ "envGiScale": 1.6,
+ "bounces": 8,
+ "architectureScale": 2.2,
+ "roadSize": [
+  512,
+  8192
+ ],
+ "terrainSize": [
+  2048,
+  2048
+ ]
+}

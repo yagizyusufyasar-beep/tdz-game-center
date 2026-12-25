@@ -1,0 +1,19 @@
+{
+  "device": "CPU",
+  "track": "marinabay",
+  "u0": -7.20000114440918,
+  "u1": 15.07459774017334,
+  "v0": 4546.0,
+  "v1": 5464.0,
+  "encoding": "sqrt(indirect/4), direct irradiance alpha",
+  "layout": "floor:left half; outer wall:third quarter; inner wall:last quarter",
+  "width": 1024,
+  "height": 2048,
+  "samples": 128,
+  "bounces": 8,
+  "day": false,
+  "meshes": 20,
+  "receiver_meshes": 6,
+  "geometry_sha256": "7d0b77d9ecdaf525e7b2e571d8a051a943f9cfc176d81011853e4b53cd756d47",
+  "survey_sha256": "3fbb88e8ed84f7a31196ed07f705d83e478f5d9349c2da7cee814857903ed3b7"
+}

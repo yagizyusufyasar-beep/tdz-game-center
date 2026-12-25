@@ -10,6 +10,7 @@
   window.TDZ_CATEGORIES = [
     { id: 'all',        label: 'Tüm Oyunlar',     icon: 'grid',      group: 'discover' },
     { id: 'popular',    label: 'Popüler',         icon: 'fire',      group: 'discover' },
+    { id: 'new',        label: 'Yeni Çıkanlar',   icon: 'sparkles',  group: 'discover' },
     { id: 'favorites',  label: 'Favorilerim',     icon: 'heart',     group: 'discover', special: 'favorites' },
     { id: 'recent',     label: 'Son Oynadıklarım', icon: 'history',  group: 'discover', special: 'recent' },
     { id: 'action',     label: 'Aksiyon',         icon: 'zap',       group: 'genres' },
@@ -28,6 +29,7 @@
       id: 'project-abyss',
       title: 'Project Abyss',
       subtitle: 'The Lost Ocean',
+      isNew: true,
       genreLabel: 'Sualtı Hayatta Kalma · Keşif',
       tagline: 'Kayıp okyanusun derinliklerinde hayatta kal, keşfet, dönüş yolunu bul.',
       description:
@@ -82,17 +84,18 @@
       id: 'saltwater',
       title: 'Saltwater',
       subtitle: 'Maravista Edition',
+      isNew: true,
       genreLabel: 'Açık Dünya · Macera',
       tagline: 'Herkes cennetten bir parça ister.',
       description:
-        "Maravista'nın güneşli sokaklarında geçen açık dünya sürüş, aksiyon ve macera oyunu. Alex Vega'nın hikâyesine atıl; 7 bölgeyi keşfet, 14 kariyerde çalış, araçlara bin, silah çarkını kullan, polisten kaç ve Maravista'nın kontrolünü ele geçir. Three.js ve Rapier fiziğiyle geliştirildi.",
+        "Maravista'nın güneşli sokaklarında geçen açık dünya sürüş, aksiyon ve macera oyunu. Alex Vega'nın hikâyesine atıl; 7 bölgeyi keşfet, 21 görevde madalya topla, Calder Arms 2.0 silahlarıyla atış poligonuna gir, Chop Shop'ta araç sat, garaj yükseltmelerini yap ve polisten kaç. Three.js ve Rapier fiziğiyle geliştirilen Maravista Edition v0.5.",
       genres: ['action', 'openworld', 'adventure'],
       primaryGenre: 'Açık Dünya',
       tags: ['3D', 'Açık Dünya', 'Sürüş', 'Aksiyon', 'Macera', 'Tek Oyunculu'],
-      keywords: 'gta araba sürüş yarış polis şehir görev maravista açık dünya hikâye alex vega silah ateş kariyer iş garaj',
+      keywords: 'gta araba sürüş yarış polis şehir görev maravista açık dünya hikâye alex vega silah ateş kariyer iş garaj chop shop calder arms poligon nişancılık',
       players: 'Tek Oyunculu',
       engine: 'Three.js + Rapier',
-      version: 'v0.3',
+      version: 'v0.5',
       rank: 95,
       featured: true,
       badge: 'Öne Çıkan',
@@ -105,9 +108,10 @@
       fileOk: false,
       features: [
         "Maravista'nın 7 bölgesini kapsayan açık dünya: şehir, sahil, sokaklar ve simgesel noktalar",
-        "Alex Vega'nın hikâyesi, 14 kariyer, işler ve serbest dolaşım",
-        'Araçlar, sürüş fiziği, nitro, silahlar, nişan alma ve silah çarkı',
-        'Polis kovalamacaları, gündüz-gece döngüsü, telefon, banka, garaj, envanter ve harita'
+        "Alex Vega'nın hikâyesi, 21 görev ve bronz / gümüş / altın madalya sistemi",
+        'Calder Arms 2.0: iki şube, Dockside Bat, Tarpon Carbine, Marlin .338, Frag Grenade ve atış poligonu',
+        'Dockside Chop Shop, garaj performans yükseltmeleri (motor, yol tutuş, zırh) ve araç satışı',
+        '8 slotlu silah çarkı, polis kovalamacaları, gündüz-gece döngüsü, telefon, banka, garaj ve harita'
       ],
       controls: [
         { keys: ['W', 'A', 'S', 'D'], label: 'Hareket / sürüş' },
@@ -117,13 +121,14 @@
         { keys: ['Alt'], label: 'Yavaş yürüme' },
         { keys: ['Ctrl', 'C'], label: 'Çömelme' },
         { keys: ['Sağ Tık'], label: 'Nişan al' },
-        { keys: ['Sol Tık'], label: 'Ateş / saldırı' },
-        { keys: ['Tab'], label: 'Silah çarkı (basılı tut)' },
+        { keys: ['Sol Tık'], label: 'Ateş / saldırı / bomba fırlat' },
+        { keys: ['Tab'], label: '8 slotlu silah çarkı (basılı tut, fareyle seç)' },
+        { keys: ['1', '-', '8'], label: 'Silah çarkı hızlı seçim' },
         { keys: ['R'], label: 'Şarjör değiştir / yavaş araçta yol yardımı (150$)' },
-        { keys: ['F'], label: 'Etkileşim / araca bin ve in' },
+        { keys: ['F'], label: 'Etkileşim / araca bin ve in / Chop Shop’ta araç sat' },
         { keys: ['V'], label: 'Kamera modu' },
         { keys: ['M'], label: 'Harita' },
-        { keys: ['J'], label: 'İşler / görevler' },
+        { keys: ['J'], label: 'İşler / görev panosu' },
         { keys: ['I'], label: 'Envanter' },
         { keys: ['G'], label: 'Garaj' },
         { keys: ['T'], label: 'Telefon (banka, mülk, taksi)' },
@@ -132,7 +137,7 @@
         { keys: ['L'], label: 'Farlar' },
         { keys: ['P', 'Esc'], label: 'Duraklat' }
       ],
-      tip: 'Araç kullanırken Shift + W nitro verir; yavaşken R ile 150$ karşılığında aracını tamir edebilirsin. Tab tuşunu basılı tutarak silah çarkını aç, F ile araçlara bin, J ile iş panosuna bak.'
+      tip: 'J ile 21 görevi incele ve madalya hedefle; Calder Arms poligonunda nişan çalış, Chop Shop’ta çalıntı araç satıp garaj yükseltmelerine yatırım yap. Araçta Shift + W nitro verir, Tab ile 8 slotlu silah çarkını açabilirsin.'
     },
 
     {
@@ -187,19 +192,20 @@
       id: 'donercim-3d',
       title: 'Dönercim 3D',
       subtitle: 'Dönerci Simülatörü',
+      isNew: true,
       genreLabel: 'Simülasyon · 3D',
-      tagline: 'Döneri bıçakla kes, dürümü sarıp paketle, müşterileri kasada ağırla.',
+      tagline: 'Döneri bıçakla kes, dürümü sarıp paketle, müşterileri ağırla ve Usta Dönerci ol.',
       description:
-        'Three.js ve Rapier fizik motoruyla geliştirilen birinci şahıs dönerci işletme simülasyonu. Döneri fiziksel olarak dilimle, lavaşa malzeme ve sos ekle, dürümü sarıp paketle; kapıdan giren müşterileri karşıla, kasa kuyruğunda servis et ve ödemeleri al.',
+        'Three.js ve Rapier fizik motoruyla geliştirilen birinci şahıs dönerci işletme simülasyonunun tam sürümü. Döneri fiziksel olarak dilimle, lavaşa malzeme ve sos ekleyip dürümü sar, içecekli menüyü yetiştir; müşterileri ağırla, kasada ödeme al, günlük ciro hedeflerini tut ve mutfak yükseltmeleriyle Usta Dönerci finaline ulaş. 10 aşamanın tamamı tek pakette.',
       genres: ['simulation'],
       primaryGenre: 'Simülasyon',
-      tags: ['3D', 'Simülasyon', 'Fizik', 'Birinci Şahıs', 'Müşteri Servisi', 'Tek Oyunculu'],
-      keywords: 'döner dürüm yemek mutfak restoran işletme simülasyon fizik bıçak lavaş müşteri kasa kuyruk servis sipariş ödeme',
+      tags: ['3D', 'Simülasyon', 'Fizik', 'Birinci Şahıs', 'Müşteri Servisi', '10 Aşama', 'Tek Oyunculu'],
+      keywords: 'döner dürüm yemek mutfak restoran işletme simülasyon fizik bıçak lavaş müşteri kasa kuyruk servis sipariş ödeme içecek menü tarif vardiya ciro yükseltme usta dönerci',
       players: 'Tek Oyunculu',
       engine: 'Three.js + Rapier',
-      version: 'v0.4',
-      rank: 93,
-      badge: 'Müşteri & Kasa',
+      version: 'v1.0',
+      rank: 94,
+      badge: 'Tam Sürüm',
       accent: '#ff9f43',
       accent2: '#e2481f',
       icon: 'flame',
@@ -207,22 +213,24 @@
       url: 'games/donercim-3d/',
       fileOk: false,
       features: [
-        'Fiziksel döner kesimi: bıçakla dilim dilim kes, etler gerçekten düşsün',
-        'Dürüm hazırlama: malzeme, sos, kâğıda sarma ve poşetleme adımları',
-        'Müşteriler kapıdan girer, kasa önünde kuyruk olur, sipariş verir ve paketini alınca ödeme yapar',
-        'Kasa ve Müşteri Siparişleri HUD panelleri, sabır göstergesi ve PBR grafikler'
+        '10 aşamalı tam oyun: fiziksel döner kesimi, dürüm hazırlama, sos, kâğıda sarma ve poşetleme',
+        'Müşteri kuyruğu, kasa, tarifli siparişler, içecekli menü, bahşiş ve masa servisi',
+        'Günlük vardiya, ciro hedefi, yıldız raporu ve 4 farklı mutfak yükseltmesi',
+        'Usta Dönerci finali, WebAudio prosedürel sesler, PBR grafikler ve kalite kademeleri'
       ],
       controls: [
         { keys: ['W', 'A', 'S', 'D'], label: 'Hareket' },
         { keys: ['Fare'], label: 'Etrafa bakış (Pointer Lock)' },
         { keys: ['Shift'], label: 'Koşma' },
         { keys: ['Space'], label: 'Zıplama' },
-        { keys: ['E'], label: 'Boşken nesne al / kasadan taze malzeme al / elindeyken nazikçe bırak' },
+        { keys: ['E'], label: 'Nesne al / bırak / içecek dolabı / geliştirme panosu' },
         { keys: ['Sol Tık'], label: 'Eldekini kullan: bıçak, sos, kâğıda sarma, poşetleme; boş elle lavaşta basılı tut: dürüm sar' },
         { keys: ['Sağ Tık'], label: 'Elde tutulan nesneyi fırlat' },
+        { keys: ['1', '-', '4'], label: 'Geliştirme panosunda mutfak yükseltmesi satın al' },
+        { keys: ['M'], label: 'Sesi aç / kapat' },
         { keys: ['Esc'], label: 'Duraklat / mola menüsü (devam et, tezgâha dön, sıfırla, kalite)' }
       ],
-      tip: 'Döneri kes, lavaşa malzeme ve sos ekleyip sar; hazır paketi teslim tepsisine bırak. Müşteriler kapıdan girer, kasa önünde bekler ve paketini alınca ödeme yapar; sabırları tükenmeden servis et.'
+      tip: 'Döneri kes, tarife uygun malzeme ve soslarla dürümü sarıp teslim tepsisine bırak. Menü isteyen müşteriye soğuk içecek de götür; günlük ciro hedefini tutup mutfak yükseltmelerini açarak Usta Dönerci finaline ulaş.'
     },
 
     {
@@ -276,6 +284,7 @@
       id: 'primal-survival',
       title: 'Primal Survival',
       subtitle: 'Ada Hayatta Kalma',
+      isNew: true,
       genreLabel: 'Hayatta Kalma · Açık Dünya',
       tagline: 'Bir gemi enkazı, keşfedilmemiş bir ada ve oraya önce gelen otuz tür.',
       description:
@@ -465,6 +474,247 @@
         { keys: ['Esc'], label: 'Duraklat / menü' }
       ],
       tip: "Montaja başlamak için bir kasanın başına geçip E tuşuna bas. Uyumsuz parçaları takmadan önce P menüsünden PC'yi kontrol et."
+    },
+
+    {
+      id: 'black-rain',
+      title: 'Black Rain',
+      subtitle: 'Requiem',
+      isNew: true,
+      genreLabel: 'FPS · Dalga Hayatta Kalma',
+      tagline: 'Old Quarter’ın karanlığında hayatta kal: dalga dalga gelen 12 enfekteye karşı savaş.',
+      description:
+        "Black Rain: Requiem, yağmurun ve karanlığın hükmettiği Old Quarter’da geçen tek oyunculu birinci şahıs hayatta kalma aksiyonu. VXR-30 otomatik tüfeğinle dalga dalga gelen 12 enfekteye karşı savaş; nişan al, şarjör değiştir, yakın dövüşle it ve işaretli sandıklardan erzak topla. Sinematik ara sahneler, dinamik ışıklandırma, yağmur ve ayarlanabilir grafik kalitesiyle atmosferik bir gece hayatta kalma deneyimi seni bekliyor.",
+      genres: ['action', 'fps', 'survival'],
+      primaryGenre: 'FPS',
+      tags: ['3D', 'FPS', 'Hayatta Kalma', 'Dalga', 'Korku', 'Tek Oyunculu'],
+      keywords: 'black rain requiem fps zombi enfekte dalga hayatta kalma birinci sahis silah tufek karanlik yagmur old quarter',
+      players: 'Tek Oyunculu',
+      engine: 'Three.js',
+      version: 'v1.0',
+      rank: 91,
+      badge: 'Yeni',
+      accent: '#e03924',
+      accent2: '#5a1f1f',
+      icon: 'target',
+      cover: 'assets/img/screens/black-rain.jpg',
+      heroPos: '50% 50%',
+      url: 'games/black-rain/',
+      fileOk: false,
+      features: [
+        'Birinci şahıs dalga hayatta kalma: Old Quarter’da enfekte sürülerine karşı savaş',
+        'VXR-30 otomatik tüfeği, nişan alma, şarjör değiştirme, yakın dövüş ve sağlık sistemi',
+        'Erzak sandıkları, dalga sayacı, pusula, sinematik mod ve etkileyici yağmur / ışık efektleri',
+        'Mobil dokunmatik kontroller, ayarlanabilir hassasiyet, ses ve grafik kalitesi'
+      ],
+      controls: [
+        { keys: ['W', 'A', 'S', 'D'], label: 'Hareket' },
+        { keys: ['Fare'], label: 'Etrafa bakış' },
+        { keys: ['Sol Tık', 'Sağ Tık'], label: 'Ateş / nişan al' },
+        { keys: ['R'], label: 'Şarjör değiştir' },
+        { keys: ['Shift', 'C'], label: 'Sprint / çömel' },
+        { keys: ['Space'], label: 'Zıpla' },
+        { keys: ['V'], label: 'Yakın dövüşle it' },
+        { keys: ['Q'], label: 'Sağlık kiti kullan' },
+        { keys: ['F'], label: 'El fenerini aç / kapat' },
+        { keys: ['H'], label: 'HUD’ı gizle' },
+        { keys: ['B'], label: 'Sinematik mod' },
+        { keys: ['M'], label: 'Sesi aç / kapat' },
+        { keys: ['Esc'], label: 'Duraklat / ayarlar' }
+      ],
+      tip: 'Dalga başlamadan önce işaretli erzak sandıklarını topla; R ile şarjör değiştir, Q ile sağlık kiti kullan. Kalabalık grup yaklaşınca V ile it ve Shift ile sprint at; karanlıkta F el fenerini açar.'
+    },
+
+    {
+      id: 'blacktide',
+      title: 'Blacktide',
+      subtitle: 'Kara Yelken Düellosu',
+      isNew: true,
+      genreLabel: 'Deniz Savaşı · Düello',
+      tagline: 'Korsan yelkenlileriyle adalar arasında düello et: yelken aç, nişan al, rakibini batır.',
+      description:
+        "Japon deniz düellosu estetiğiyle tasarlanmış, tek oyunculu 3D yelkenli savaş oyunu. Kara Yelkenli korsan gemini yönet; rüzgârı ve dalgaları hesaba katarak manevra yap, düşman gemisinin gövdesini nişan al ve toplarını ateşle. Yelken hızını ayarla, dümen kır, adaların arasında mesafeni koru ve rakibini batırmadan önce kendi gövdeni savun. Klavye, fare ve dokunmatik destekli; oyun içi arayüz Japoncadır.",
+      genres: ['action', 'adventure'],
+      primaryGenre: 'Deniz Savaşı',
+      tags: ['3D', 'Deniz Savaşı', 'Korsan', 'Yelkenli', 'Nişancılık', 'Tek Oyunculu'],
+      keywords: 'blacktide korsan gemi yelkenli deniz savasi top atesi duello ada firtina japon',
+      players: 'Tek Oyunculu',
+      engine: 'Three.js',
+      version: 'v1.0',
+      rank: 97,
+      featured: true,
+      badge: 'Yeni',
+      accent: '#1fa6c9',
+      accent2: '#0a3f66',
+      icon: 'anchor',
+      cover: 'assets/img/screens/blacktide.jpg',
+      heroPos: '50% 45%',
+      url: 'games/blacktide/',
+      fileOk: false,
+      features: [
+        'Tek oyunculu 3D korsan gemisi düellosu: rüzgârı ve dalgaları kullanarak manevra yap',
+        'Nişan alma ve top ateşi: düşman gemisinin gövdesini hedef al, mesafeyi ve açıyı ayarla',
+        'Yelken hızı, dümen ve kamera kontrolleri; klavye, fare ve dokunmatik destek',
+        'Japon deniz düello estetiği, adalar, fırtınalı deniz ve etkileyici ışıklandırma'
+      ],
+      controls: [
+        { keys: ['Space'], label: 'Düelloyu başlat' },
+        { keys: ['A', 'D'], label: 'Dümen / yön değiştir' },
+        { keys: ['W', 'S'], label: 'Yelken hızını artır / azalt' },
+        { keys: ['Fare'], label: 'Denizde nişan al' },
+        { keys: ['Sol Tık', 'Space'], label: 'Topları ateşle' },
+        { keys: ['C'], label: 'Kamera görüşünü değiştir' },
+        { keys: ['Dokunmatik'], label: 'Mobil dokunmatik kontroller desteklenir' }
+      ],
+      tip: 'Oyun içi arayüz Japoncadır. Başlamak için Space’e bas; W/S ile yelken hızını ayarla, A/D ile dümen kır, fareyle denizdeki nişangâhı düşman gemisine getirip tıkla veya Space ile ateş et. C kamera açısını değiştirir.'
+    },
+
+    {
+      id: 'formula-racer',
+      title: 'Formula Racer',
+      subtitle: 'Las Vegas at Night',
+      isNew: true,
+      genreLabel: 'Yarış · Formula',
+      tagline: 'Las Vegas’ın ışıklı gece pistinde 8 sürücüye karşı iki turluk formula mücadelesi.',
+      description:
+        "Mindblown Motorsport imzalı bağımsız formula yarışı. Las Vegas Strip Circuit’in 6.201 km’lik gece pistinde 8 araçlık gridde iki tur boyunca mücadele et; ERS / boost, DRS, pit stop, lastik ve aero ayarlarını yönet. Hızlı yarış, kariyer, botlarla lobi, hayalet yarış, liderlik tablosu ve özel etkinliklerle klavye veya gamepad ile pistte yerini al. Three.js ile tamamen tarayıcıda çalışan, sinematik ışıklandırmaya sahip bir gece yarışı.",
+      genres: ['action', 'simulation'],
+      primaryGenre: 'Yarış',
+      tags: ['3D', 'Yarış', 'Formula', 'Las Vegas', 'Gece Yarışı', 'Gamepad'],
+      keywords: 'formula racer f1 yaris araba las vegas gece pist hiz boost ers drs pit stop kariyer mindblown',
+      players: 'Tek Oyunculu · 8 sürücü',
+      engine: 'Three.js',
+      version: 'v1.0',
+      rank: 99,
+      featured: true,
+      badge: 'Yeni',
+      accent: '#ff7a2f',
+      accent2: '#b91c4a',
+      icon: 'flame',
+      cover: 'assets/img/screens/formula-racer.jpg',
+      heroPos: '65% 50%',
+      url: 'games/formula-racer/',
+      fileOk: false,
+      features: [
+        'Las Vegas Strip Circuit: 6.201 km, iki turluk gece yarışı ve 8 sürücülük grid',
+        'ERS / boost, DRS, pit stop, lastik ve aero ayarlarıyla formula stratejisi',
+        'Hızlı yarış, kariyer, botlarla lobi, hayalet yarış, liderlik tablosu ve özel modlar',
+        'Klavye ve gamepad desteği, üç grafik kalitesi ve sinematik gece atmosferi'
+      ],
+      controls: [
+        { keys: ['W', 'A', 'S', 'D'], label: 'Sürüş (veya yön tuşları)' },
+        { keys: ['Space'], label: 'Fren' },
+        { keys: ['Shift'], label: 'ERS / boost' },
+        { keys: ['E'], label: 'DRS (kanat açma)' },
+        { keys: ['Q'], label: 'Pit stop' },
+        { keys: ['C'], label: 'Kamera' },
+        { keys: ['F'], label: 'Aracı pistte kurtar' },
+        { keys: ['R'], label: 'Yarışı sıfırla (Hızlı Yarış)' },
+        { keys: ['H'], label: 'Kontrolleri göster' },
+        { keys: ['Esc'], label: 'Duraklat' }
+      ],
+      tip: 'Formula araçlarında ABS yoktur; fren yaparken ön lastikler kilitlenirse freni bırak. Düzlüklerde E ile DRS’yi, Shift ile ERS / boost’u kullan; Q ile pit stop yap, R ile aracı sıfırla, F ile pistte kal.'
+    },
+
+    {
+      id: 'whitepass-4x4',
+      title: 'Whitepass 4×4',
+      subtitle: 'Alpine Off-Road Simulator',
+      isNew: true,
+      genreLabel: 'Simülasyon · Arazi Sürüşü',
+      tagline: 'Karlı Alp yollarında 4×4 SUV’unu sür, zorlu görevleri tamamla ve vinçle kurtul.',
+      description:
+        'Whitepass 4×4, karlı Alp dağlarında geçen detaylı bir arazi sürüş simülatörü. 4×4 SUV’unu kar, çamur ve dik yamaçlarda kontrol et; AWD, diferansiyel kilidi, takviye vitesi, el freni ve kurtarma vinci gibi gerçekçi arazi sistemlerini kullan. Kereste taşıma, kurtarma, kargo teslimi ve altın kapı parkurlarında görevleri tamamla; garajda Ridgeback V8, Talon R ve Lynx Scout gibi araçlar arasında geçiş yap. Dinamik hava ve gündüz-gece döngüsü, hasar ve yakıt takibi, Türkçe / İngilizce arayüz ve klavye + dokunmatik kontrollerle tam bir dağ macerası.',
+      genres: ['simulation', 'adventure'],
+      primaryGenre: 'Simülasyon',
+      tags: ['3D', 'Simülasyon', 'Arazi', '4×4', 'Off-Road', 'Türkçe', 'Tek Oyunculu'],
+      keywords: 'whitepass 4x4 arazi offroad suv dag kar camur vinces simülasyon jeep alp',
+      players: 'Tek Oyunculu',
+      engine: 'Three.js',
+      version: 'v1.0',
+      rank: 92,
+      badge: 'Yeni',
+      accent: '#ffbc32',
+      accent2: '#145b73',
+      icon: 'camp',
+      cover: 'assets/img/screens/whitepass-4x4.jpg',
+      heroPos: '50% 50%',
+      url: 'games/whitepass-4x4/',
+      fileOk: false,
+      features: [
+        'Karlı Alp dağlarında görev tabanlı arazi sürüşü: kereste taşıma, kurtarma, kargo teslimi ve altın kapı parkurları',
+        'Gerçekçi 4×4 sistemleri: AWD, diferansiyel kilidi, takviye vitesi, el freni ve kurtarma vinci',
+        'Ridgeback V8, Talon R ve Lynx Scout gibi araç filosu; garajda araç değiştirme ve donanım seçenekleri',
+        'Dinamik hava durumu, gündüz-gece döngüsü, çamur / kar tutuşu, hasar ve yakıt takibi',
+        'Türkçe ve İngilizce arayüz; klavye, fare ve dokunmatik kontroller'
+      ],
+      controls: [
+        { keys: ['W', 'A', 'S', 'D'], label: 'Sürüş (veya yön tuşları)' },
+        { keys: ['Space'], label: 'Fren' },
+        { keys: ['C'], label: 'Kamera' },
+        { keys: ['R'], label: 'Aracı kurtar' },
+        { keys: ['U'], label: 'Ücretsiz garaj' },
+        { keys: ['J'], label: 'Görevler ve garaj' },
+        { keys: ['F'], label: 'Kurtarma vinci' },
+        { keys: ['G'], label: 'Aktarma sistemi paneli' },
+        { keys: ['Q'], label: 'Vites döngüsü (Otomatik / Takviye / Yüksek / Geri)' },
+        { keys: ['X'], label: 'AWD aç / kapat' },
+        { keys: ['Z'], label: 'Diferansiyel kilidi' },
+        { keys: ['L'], label: 'Takviye vitesi (low range)' },
+        { keys: ['B'], label: 'El freni' },
+        { keys: ['H'], label: 'Farlar / sis / ışık barı' },
+        { keys: ['V'], label: 'Dörtlü flaşör' },
+        { keys: ['K'], label: 'Amber tepe lambası' },
+        { keys: ['I'], label: 'Silecekler' },
+        { keys: ['N'], label: 'Korna' },
+        { keys: ['M'], label: 'Sesi aç / kapat' },
+        { keys: ['Esc'], label: 'Duraklat / menü' }
+      ],
+      tip: 'Zorlu tırmanışlarda Q ile vitesi, X ile AWD’yi, Z ile diferansiyel kilidini devreye al; saplandığında F ile kurtarma vincini kullan. J ile görevleri ve garajı, U ile ücretsiz garajı açabilirsin.'
+    }
+  ];
+
+  /* Koleksiyonlar — ruh haline göre seçilmiş oyun listeleri */
+  window.TDZ_COLLECTIONS = [
+    {
+      id: 'open-world',
+      title: 'Açık Dünyada Kaybol',
+      tagline: 'Adalar, şehirler ve okyanuslar; sınır yok.',
+      icon: 'globe',
+      accent: '#2fe6c8',
+      accent2: '#0b5f87',
+      cover: 'assets/img/screens/saltwater.jpg',
+      games: ['saltwater', 'project-abyss', 'primal-survival', 'island-royale', 'voxel-haven', 'whitepass-4x4']
+    },
+    {
+      id: 'survive',
+      title: 'Hayatta Kalma Ustası',
+      tagline: 'Açlık, oksijen, yırtıcılar... Kaç gün dayanırsın?',
+      icon: 'camp',
+      accent: '#e8a545',
+      accent2: '#7a3b1c',
+      cover: 'assets/img/screens/primal-survival.jpg',
+      games: ['primal-survival', 'project-abyss', 'voxel-haven', 'island-royale', 'black-rain']
+    },
+    {
+      id: 'action',
+      title: 'Nefesini Tut',
+      tagline: 'FPS, yarış, deniz savaşı ve battle royale.',
+      icon: 'crosshair',
+      accent: '#ff6a3d',
+      accent2: '#7c1f3a',
+      cover: 'assets/img/screens/override-fps.jpg',
+      games: ['override-fps', 'island-royale', 'blacktide', 'formula-racer', 'celik-ufuk', 'black-rain']
+    },
+    {
+      id: 'chill',
+      title: 'Rahatla & Yönet',
+      tagline: 'Döner kes, PC topla, dükkânını büyüt.',
+      icon: 'wrench',
+      accent: '#45dcff',
+      accent2: '#2a3bb5',
+      cover: 'assets/img/screens/donercim-3d.jpg',
+      games: ['donercim-3d', 'pc-tycoon-3d']
     }
   ];
 })();

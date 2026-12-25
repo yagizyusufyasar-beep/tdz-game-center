@@ -1,0 +1,15 @@
+{
+ "giScale": 4.2,
+ "modes": {
+  "wingProw": "full",
+  "wingBay": "full",
+  "bridge": "full",
+  "natPits": "full",
+  "brdc": "gi_sun",
+  "standCov": "gi_sun",
+  "standOpen": "gi_sun",
+  "marshal": "gi_sun",
+  "paddock": "gi_sun",
+  "hosp": "gi_sun"
+ }
+}

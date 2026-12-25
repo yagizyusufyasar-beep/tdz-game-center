@@ -1,0 +1,172 @@
+{
+  "grid": [
+    2,
+    2
+  ],
+  "tile": 128,
+  "viewsPerModel": 64,
+  "models": [
+    {
+      "views": 8,
+      "tile": 128,
+      "size": 1024,
+      "bound": 13,
+      "center": [
+        0,
+        4.55,
+        0
+      ],
+      "height": 9.1,
+      "leaf_count": 7320,
+      "clusters": 120,
+      "method": "full-sphere octahedral orthographic views; real branch and leaf shadows, 40 sky rays per cluster; normal and depth atlas",
+      "triangles": 64128,
+      "model_bounds": {
+        "min": [
+          -4.775153640925922,
+          -0.057114530126243124,
+          -5.107838395329042
+        ],
+        "max": [
+          5.016869764340105,
+          8.602397167207977,
+          5.227187542072248
+        ]
+      },
+      "color": {
+        "file": "0-color.png",
+        "sha256": "950a262a7015dfdf5aac2883e48352e6d25c376f1a15c436d23f52bd1a06d749",
+        "bytes": 790947
+      },
+      "normal": {
+        "file": "0-normal.png",
+        "sha256": "023825bf45a698c8e6c6b850d1784aa2baee4bbfc02c2a58d52ae2edd68ca93f",
+        "bytes": 898867
+      }
+    },
+    {
+      "views": 8,
+      "tile": 128,
+      "size": 1024,
+      "bound": 13,
+      "center": [
+        0,
+        4.55,
+        0
+      ],
+      "height": 9.1,
+      "leaf_count": 6588,
+      "clusters": 108,
+      "method": "full-sphere octahedral orthographic views; real branch and leaf shadows, 40 sky rays per cluster; normal and depth atlas",
+      "triangles": 57728,
+      "model_bounds": {
+        "min": [
+          -4.196494094258076,
+          -0.057114530126243124,
+          -3.7109714441412636
+        ],
+        "max": [
+          4.708061128289087,
+          8.822453475089887,
+          4.398155919314417
+        ]
+      },
+      "color": {
+        "file": "1-color.png",
+        "sha256": "b5aec90b065f507e3b5ba85c74b54c222e77d6b63df2f0bfbccbf7684860322f",
+        "bytes": 710633
+      },
+      "normal": {
+        "file": "1-normal.png",
+        "sha256": "81b223e22373ecc6685755f8fd893f3efe3b497e5ea34b6f4ed4c4c050c3e0b9",
+        "bytes": 807150
+      }
+    },
+    {
+      "views": 8,
+      "tile": 128,
+      "size": 1024,
+      "bound": 13,
+      "center": [
+        0,
+        4.55,
+        0
+      ],
+      "height": 9.1,
+      "leaf_count": 8784,
+      "clusters": 144,
+      "method": "full-sphere octahedral orthographic views; real branch and leaf shadows, 40 sky rays per cluster; normal and depth atlas",
+      "triangles": 76928,
+      "model_bounds": {
+        "min": [
+          -5.383203921918381,
+          -0.057114530126243124,
+          -5.079076865833109
+        ],
+        "max": [
+          4.850312237082967,
+          8.806736385175213,
+          5.057897491601936
+        ]
+      },
+      "color": {
+        "file": "2-color.png",
+        "sha256": "39cf14a457aa411ff133c9372aac3dc00989ad3a59897454f2f39574435341cb",
+        "bytes": 822533
+      },
+      "normal": {
+        "file": "2-normal.png",
+        "sha256": "2fff7aa20d8541b02cddf78aff1662cb42d5f7ae630ca577ae479f7b88c7163a",
+        "bytes": 948505
+      }
+    },
+    {
+      "views": 8,
+      "tile": 128,
+      "size": 1024,
+      "bound": 13,
+      "center": [
+        0,
+        4.55,
+        0
+      ],
+      "height": 9.1,
+      "leaf_count": 6588,
+      "clusters": 108,
+      "method": "full-sphere octahedral orthographic views; real branch and leaf shadows, 40 sky rays per cluster; normal and depth atlas",
+      "triangles": 57728,
+      "model_bounds": {
+        "min": [
+          -5.019165696293101,
+          -0.057114530126243124,
+          -5.174334828790849
+        ],
+        "max": [
+          5.034663561494125,
+          8.94393084927595,
+          5.2583660058629
+        ]
+      },
+      "color": {
+        "file": "3-color.png",
+        "sha256": "9146e60d2839df5cd140e8696aa47a942bfccbcad552ead9e62c98ef15af097f",
+        "bytes": 818981
+      },
+      "normal": {
+        "file": "3-normal.png",
+        "sha256": "833a43565b2afee8f522da1e6f1f9be1255e833d6127db5dceb16ced3f33f9c5",
+        "bytes": 921002
+      }
+    }
+  ],
+  "color": {
+    "file": "octa-tree-color.webp",
+    "bytes": 1045660,
+    "sha256": "00901cf72dcbc88420de5b79190dd13568e3354ef20750ab072a701d426822f8"
+  },
+  "normal": {
+    "file": "octa-tree-normal.png",
+    "bytes": 3399163,
+    "sha256": "571f176e5d85a90f6c1658d0ff2075460364f6a6646cbbea403b5b6b6a950618"
+  }
+}

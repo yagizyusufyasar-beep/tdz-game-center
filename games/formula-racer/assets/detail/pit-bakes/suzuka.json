@@ -1,0 +1,16 @@
+{
+  "track": "suzuka",
+  "u0": -7.470000171661377,
+  "u1": 4.892754936218262,
+  "v0": 5725,
+  "v1": 6270,
+  "encoding": "sqrt(indirect/4), direct irradiance alpha",
+  "layout": "floor:left half; outer wall:third quarter; inner wall:last quarter",
+  "width": 1024,
+  "height": 2048,
+  "samples": 128,
+  "bounces": 8,
+  "day": true,
+  "meshes": 46,
+  "receiver_meshes": 6
+}

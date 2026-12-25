@@ -1,0 +1,16 @@
+{
+  "track": "interlagos",
+  "u0": -7.20000114440918,
+  "u1": 13.436574363708496,
+  "v0": 3999,
+  "v1": 5175,
+  "encoding": "sqrt(indirect/4), direct irradiance alpha",
+  "layout": "floor:left half; outer wall:third quarter; inner wall:last quarter",
+  "width": 1024,
+  "height": 2048,
+  "samples": 128,
+  "bounces": 8,
+  "day": true,
+  "meshes": 48,
+  "receiver_meshes": 8
+}

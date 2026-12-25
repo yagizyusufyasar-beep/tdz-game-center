@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>SALTWATER — Maravista</title>
-  <script type="module" crossorigin src="./assets/index-Bx0CZV0U.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-ayRXqU8J.css">
+  <script type="module" crossorigin src="./assets/index-BTCjl0qZ.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BVrzq59J.css">
 </head>
 <body>
   <canvas id="game"></canvas>
@@ -40,12 +40,13 @@
         <button id="homeSettings">SETTINGS</button>
       </div>
       <div id="homeDesc">Continue Alex Vega's story. Your save in Maravista is loaded automatically.</div>
-      <div class="version">MARAVISTA EDITION • 0.3</div>
+      <div class="version">MARAVISTA EDITION • 0.5</div>
     </div>
     <div class="homeCard">
       <div class="hcTitle">WELCOME TO THE COAST</div>
       <div class="hcRow"><span>DISTRICTS</span><b>07</b></div>
-      <div class="hcRow"><span>CAREERS</span><b>14 JOBS</b></div>
+      <div class="hcRow"><span>CAREERS</span><b>21 JOBS</b></div>
+      <div class="hcRow"><span>ARSENAL</span><b>8 WEAPONS</b></div>
       <div class="hcRow"><span>FREEROAM</span><b>OPEN WORLD</b></div>
       <div class="hcKeys">WASD move &nbsp;•&nbsp; RMB aim &nbsp;•&nbsp; LMB fire &nbsp;•&nbsp; TAB weapon wheel &nbsp;•&nbsp; F enter vehicle</div>
     </div>
@@ -134,6 +135,14 @@
       <span id="locationName"></span>
       <small id="locationSub">MARAVISTA</small>
     </div>
+
+
+    <div id="rangeHud" hidden>
+      <div><small>RANGE SCORE</small><b id="rangeScore">0</b></div>
+      <div><small>TIME</small><b id="rangeTime">30s</b></div>
+      <div><small>STREAK</small><b id="rangeStreak">x1</b></div>
+      <div id="rangeGain"></div>
+    </div>
   </div>
 
 
@@ -146,25 +155,45 @@
   <div id="weaponWheel">
     <div class="wheelBack"></div>
     <div class="wheelRing"></div>
-    <div class="wheelSlot" data-dir="up">
+    <div class="wheelSlot" data-dir="up" data-weapon="fists">
       <div class="wsKey">1</div>
       <div class="wsIcon" data-icon="fists"></div>
       <div class="wsName">Unarmed</div>
     </div>
-    <div class="wheelSlot" data-dir="right">
+    <div class="wheelSlot" data-dir="upright" data-weapon="bat">
       <div class="wsKey">2</div>
+      <div class="wsIcon" data-icon="bat"></div>
+      <div class="wsName">Dockside Bat</div>
+    </div>
+    <div class="wheelSlot" data-dir="right" data-weapon="pistol">
+      <div class="wsKey">3</div>
       <div class="wsIcon" data-icon="pistol"></div>
       <div class="wsName">P-9 Sidearm</div>
     </div>
-    <div class="wheelSlot" data-dir="down">
-      <div class="wsKey">3</div>
+    <div class="wheelSlot" data-dir="lowright" data-weapon="smg">
+      <div class="wsKey">4</div>
       <div class="wsIcon" data-icon="smg"></div>
       <div class="wsName">Cyclone SMG</div>
     </div>
-    <div class="wheelSlot" data-dir="left">
-      <div class="wsKey">4</div>
+    <div class="wheelSlot" data-dir="down" data-weapon="shotgun">
+      <div class="wsKey">5</div>
       <div class="wsIcon" data-icon="shotgun"></div>
       <div class="wsName">Breakwater 12G</div>
+    </div>
+    <div class="wheelSlot" data-dir="lowleft" data-weapon="carbine">
+      <div class="wsKey">6</div>
+      <div class="wsIcon" data-icon="carbine"></div>
+      <div class="wsName">Tarpon Carbine</div>
+    </div>
+    <div class="wheelSlot" data-dir="left" data-weapon="rifle">
+      <div class="wsKey">7</div>
+      <div class="wsIcon" data-icon="rifle"></div>
+      <div class="wsName">Marlin .338</div>
+    </div>
+    <div class="wheelSlot" data-dir="upleft" data-weapon="grenade">
+      <div class="wsKey">8</div>
+      <div class="wsIcon" data-icon="grenade"></div>
+      <div class="wsName">Frag Grenade</div>
     </div>
     <div class="wheelCenter">
       <div id="wheelCenterName">P-9 Sidearm</div>

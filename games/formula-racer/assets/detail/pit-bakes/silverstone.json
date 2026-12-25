@@ -1,0 +1,16 @@
+{
+  "track": "silverstone",
+  "u0": -7.264564895629883,
+  "u1": 18.3825382232666,
+  "v0": 5365,
+  "v1": 6480,
+  "encoding": "sqrt(indirect/4), direct irradiance alpha",
+  "layout": "floor:left half; outer wall:third quarter; inner wall:last quarter",
+  "width": 1024,
+  "height": 2048,
+  "samples": 128,
+  "bounces": 8,
+  "day": true,
+  "meshes": 25,
+  "receiver_meshes": 6
+}

@@ -1,0 +1,19 @@
+{
+  "track": "vegas",
+  "u0": -7.20000114440918,
+  "u1": 6.89941635131836,
+  "v0": 5879.0,
+  "v1": 6579.0,
+  "encoding": "sqrt(indirect/4), direct irradiance alpha",
+  "layout": "floor:left half; outer wall:third quarter; inner wall:last quarter",
+  "width": 1024,
+  "height": 2048,
+  "samples": 128,
+  "bounces": 8,
+  "day": false,
+  "meshes": 30,
+  "receiver_meshes": 6,
+  "device": "GPU",
+  "geometry_sha256": "476bfa02bb37c0643007015ff41998efef0e5d8aa633cbd3dbdb96b254fbcd2e",
+  "survey_sha256": "d35b155ecf52ddd791aae6ecb369dac0f5a30974d99feda3fbc751c166040726"
+}

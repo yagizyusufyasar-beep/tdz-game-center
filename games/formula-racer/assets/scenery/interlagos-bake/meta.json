@@ -1,0 +1,36 @@
+{
+ "track": "interlagos",
+ "lengthM": 4309.0,
+ "sunAzimuthDeg": 18.0,
+ "sunElevationDeg": 62.0,
+ "roadMaxRU": 13.0,
+ "roadCols": 2,
+ "hasGI": true,
+ "bounces": 8,
+ "nearBounds": {
+  "x0": -849.6,
+  "x1": 1425.4,
+  "z0": -1489.97,
+  "z1": 1160.03
+ },
+ "farBounds": {
+  "x0": -12215.69,
+  "x1": 12784.31,
+  "z0": -12666.12,
+  "z1": 12333.88
+ },
+ "giScale": 3.2,
+ "architectureScale": 2.25,
+ "roadSize": [
+  256,
+  8192
+ ],
+ "terrainSize": [
+  2048,
+  2048
+ ],
+ "architectureSize": [
+  3072,
+  3072
+ ]
+}
